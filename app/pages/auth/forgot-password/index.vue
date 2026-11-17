@@ -1,6 +1,7 @@
 <script lang="ts" setup>
+
 useHead({
-  title: "Move taxi - Service de moto taxi à Paris - Mot de passe oublié",
+  title: "Mot de passe oublié",
 });
 
 const formErrors = ref<any>({});
@@ -29,12 +30,12 @@ const submit = async () => {
 </script>
 
 <template>
-  <section class="forgot-password">
+  <section class="forgot-password auth-scene">
     <v-row class="align-center">
       <v-col cols="12">
-        <v-card max-width="470" class="pa-5 mx-auto">
+        <v-card max-width="470" class="auth-card mx-auto">
           <v-card-title
-            ><h2>Récuperation de votre mot de passe</h2></v-card-title
+            ><h1 class="card-heading">Récupération de votre mot de passe</h1></v-card-title
           >
           <hr class="mt-2 mb-4 mx-4" />
           <v-card-subtitle>
@@ -72,13 +73,7 @@ const submit = async () => {
 
 <style lang="scss" scoped>
 .forgot-password {
-  background: linear-gradient(
-      (0deg, rgba(0, 0, 0, 0.37) 0%, rgba(0, 0, 0, 0.37) 100%)
-    ),
-    url("/images/auth/banner.webp");
-  min-height: 100vh;
-  background-size: cover;
-  background-position: 50% 100%;
+  min-height: calc(100svh - 80px);
   z-index: 1;
   display: flex;
 
@@ -88,7 +83,7 @@ const submit = async () => {
 
     .v-card-title {
       color: var(--gray-900, #18181b);
-      font-family: "Gilda Display", sans-serif;
+      font-family: var(--font-display);
       font-size: 18px;
       font-style: normal;
       font-weight: 400;
@@ -98,7 +93,7 @@ const submit = async () => {
     .v-card-subtitle {
       color: var(--gray-900, #18181b);
       /* text-base/Regular */
-      font-family: "Barlow", sans-serif;
+      font-family: var(--font-sans);
       font-size: 16px;
       font-style: normal;
       font-weight: 400;

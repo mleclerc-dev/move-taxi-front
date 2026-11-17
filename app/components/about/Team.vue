@@ -1,118 +1,143 @@
+<script setup lang="ts">
+const members = [
+  {
+    name: "Chloé Guillemare",
+    role: "Présidente",
+    photo: "/images/about/team-1.webp",
+    linkedin: "https://www.linkedin.com/in/chlo%C3%A9-guillemare-0b867413b",
+    quote:
+      "Ma passion pour l'entrepreneuriat a toujours été guidée par un désir profond de résoudre les problèmes de mobilité. Avec Move Taxi Moto, mon objectif est simple : offrir aux citadins une alternative de transport rapide et pratique.",
+  },
+  {
+    name: "Nicolas Leclerc",
+    role: "Directeur général",
+    photo: "/images/about/team-2.webp",
+    linkedin: "https://www.linkedin.com/in/nicolas-lclc",
+    quote:
+      "Je suis un entrepreneur passionné par le monde de la moto et fervent défenseur de la mobilité urbaine efficace. Mon parcours m'a conduit à réaliser mon rêve : créer une société de moto taxi qui réinvente la façon dont nous nous déplaçons en ville.",
+  },
+];
+</script>
+
 <template>
-  <section class="team">
-    <div class="pt-10 pb-15 bg-beige-100">
-      <v-container>
-        <h2 class="text-center text-lg-left">Notre équipe</h2>
-      </v-container>
-    </div>
-    <v-container class="container-team">
-      <v-row>
-        <v-col cols="12" lg="6">
-          <v-card color="white" flat>
-            <v-row>
-              <v-col cols="12" sm="5">
-                <v-img class="mx-auto" max-width="300" src="/images/about/team-1.webp" alt="Chloé Guillemare, présidente de Move Taxi Moto" />
-              </v-col>
-              <v-col class="pt-0" cols="12" sm="7">
-                <h3 class="title">Chloé Guillemare</h3>
-                <h4 class="subtitle">Présidente</h4>
-                <p class="description">
-                  Ma passion pour l'entrepreneuriat a toujours été guidée par un
-                  désir profond de résoudre les problèmes de mobilité. Avec Move
-                  Taxi Moto, mon objectif est simple : offrir aux citadins une
-                  alternative de transport rapide et pratique.
-                </p>
-                <div class="social-links">
-                  <a href="https://www.linkedin.com/in/chlo%C3%A9-guillemare-0b867413b" target="_blank" rel="noopener noreferrer"><img src="/images/icons/linkedin.svg" alt="LinkedIn de Chloé Guillemare"/></a>
-                </div>
-              </v-col>
-            </v-row>
-          </v-card>
-        </v-col>
-        <v-col cols="12" lg="6">
-          <v-card color="white" flat>
-            <v-row>
-              <v-col cols="12" sm="5">
-                <v-img class="mx-auto" max-width="300"  src="/images/about/team-2.webp" alt="Nicolas Leclerc, directeur général de Move Taxi Moto" />
-              </v-col>
-              <v-col class="pt-0" cols="12" sm="7">
-                <h3 class="title">Nicolas Leclerc</h3>
-                <h4 class="subtitle">Directeur général</h4>
-                <p class="description">
-                  Je suis un entrepreneur passionné par le monde de la moto et
-                  fervent défenseur de la mobilité urbaine efficace. Mon
-                  parcours professionnel m'a conduit à réaliser mon rêve : créer
-                  une société de moto taxi qui réinvente la façon dont nous nous
-                  déplaçons en ville.
-                </p>
-                <div class="social-links">
-                  <a href="https://www.linkedin.com/in/nicolas-lclc" target="_blank" rel="noopener noreferrer"><img src="/images/icons/linkedin.svg" alt="LinkedIn de Nicolas Leclerc"/></a>
-                </div>
-              </v-col>
-            </v-row>
-          </v-card>
-        </v-col>
-      </v-row>
+  <section class="section section--sand team">
+    <v-container>
+      <div v-reveal class="team__header">
+        <p class="eyebrow">Notre équipe</p>
+        <h2 class="title">Les fondateurs</h2>
+      </div>
+      <ul class="team__grid">
+        <li v-for="(member, index) in members" :key="member.name" v-reveal="index * 150" class="member">
+          <NuxtImg
+            class="member__photo"
+            :src="member.photo"
+            :alt="`${member.name}, ${member.role.toLowerCase()} de Move Taxi Moto`"
+            width="130"
+            height="162"
+            format="webp"
+            loading="lazy"
+          />
+          <div>
+            <blockquote class="member__quote">« {{ member.quote }} »</blockquote>
+            <div class="member__identity">
+              <div>
+                <h3 class="member__name">{{ member.name }}</h3>
+                <p class="member__role">{{ member.role }}</p>
+              </div>
+              <a
+                :href="member.linkedin"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="member__linkedin"
+                :aria-label="`LinkedIn de ${member.name}`"
+              >
+                <v-icon icon="mdi-linkedin" size="22" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </li>
+      </ul>
     </v-container>
   </section>
 </template>
 
 <style lang="scss" scoped>
-.team {
-  padding: 60px 0;
+.team__header {
+  margin-bottom: var(--space-6);
+}
 
-  .container-team {
-    margin-top: -75px;
+.team__grid {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .bg-beige-100 {
-    background: var(--beige-100, #f2eeef);
+}
+
+.member {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid var(--color-border);
+
+  @media (min-width: 600px) {
+    grid-template-columns: 130px 1fr;
   }
+}
 
-  h2 {
-    color: var(--gray-800, #27272a);
-    /* text-5xl/Medium */
-    font-family: "Gilda Display", sans-serif;
-    font-size: 48px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%; /* 72px */
-  }
+.member__photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
 
-  .v-card {
-    padding: 20px;
-    border: 1px solid var(--gray-400, #a1a1aa);
+.member__quote {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text);
+}
 
-    h3 {
-      color: #000;
-      font-family: "Gilda Display", sans-serif;
-      font-size: 30px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-    }
+.member__identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
 
-    h4 {
-      color: #000;
-      font-family: "Barlow", sans-serif;
-      font-size: 24px;
-      font-style: normal;
-      font-weight: 300;
-      line-height: 150%;
-    }
+.member__name {
+  font-size: 22px;
+}
 
-    .description {
-      color: #000;
-      font-family: "Gilda Display", sans-serif;
-      font-size: 16px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-      padding-top: 25px;
-    }
+.member__role {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
 
-    .social-links {
-      padding-top: 20px;
-    }
+.member__linkedin {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+
+  &:hover {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
   }
 }
 </style>

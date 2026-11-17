@@ -1,8 +1,48 @@
-.v-input.v-text-field .v-field--variant-solo .v-field__overlay {
-  background-color: white;
-  border-radius: 0px;
-  border: none;
-  opacity: 1;
+// Champs « solo » : fond sable, filet bas contrasté (≥ 3:1), état actif lisible sur tout le champ
+.v-field.v-field--variant-solo {
+  --field-line: #8a7f74;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-sm) var(--radius-sm);
+  background: var(--color-cream);
+  box-shadow: inset 0 -1px 0 var(--field-line) !important;
+  transition:
+    box-shadow var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out);
+
+  .v-field__overlay {
+    display: none;
+  }
+
+  &:hover {
+    --field-line: var(--color-text);
+  }
+
+  &.v-field--focused {
+    background: #fff;
+    box-shadow:
+      inset 0 -2px 0 var(--color-brand),
+      0 0 0 1px var(--color-border),
+      0 0 0 4px rgba(87, 16, 25, 0.1) !important;
+  }
+
+  &.v-field--error {
+    --field-line: rgb(var(--v-theme-error));
+    box-shadow: inset 0 -2px 0 var(--field-line) !important;
+  }
+
+  &.v-field--disabled {
+    box-shadow: inset 0 -1px 0 var(--color-border) !important;
+  }
+}
+
+.v-field--focused .v-field-label {
+  color: var(--color-brand) !important;
+}
+
+// Listes de suggestions : même langage que les cartes
+.v-overlay__content > .v-list {
+  padding-block: 6px;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-raised) !important;
 }
 
 .v-field__prepend-inner > .v-icon,
@@ -17,4 +57,11 @@
 
 form.v-form .v-row + .v-row {
   margin-top: 0px;
+}
+
+// Libellés de champs lisibles (contraste AA) : Vuetify les atténue par défaut
+.v-field-label,
+.v-field__input::placeholder {
+  opacity: 1 !important;
+  color: var(--color-text-muted) !important;
 }

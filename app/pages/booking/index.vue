@@ -2,10 +2,10 @@
 import GoogleMap from "~/components/shared/maps/GoogleMap.vue";
 
 useSeoMeta({
-  title: "Move taxi - Service de moto taxi à Paris - Réservation",
-  description: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, prise en charge à l'heure souhaitée.",
-  ogTitle: "Move Taxi Moto - Réservation",
-  ogDescription: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, prise en charge à l'heure souhaitée.",
+  title: "Réserver un taxi moto à Paris",
+  description: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, forfaits aéroports et gares, prise en charge à l'heure souhaitée.",
+  ogTitle: "Réserver un taxi moto à Paris",
+  ogDescription: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, forfaits aéroports et gares, prise en charge à l'heure souhaitée.",
 });
 </script>
 
@@ -18,21 +18,25 @@ useSeoMeta({
 </template>
 
 <style lang="scss">
+.booking {
+  position: relative;
+}
+
+// Carte de réservation alignée sur la grille du site
 .floating-card {
   position: absolute;
   z-index: 8;
-  right: 15px;
-  top: 15px;
+  top: var(--space-3);
+  right: max(16px, calc((100vw - 1200px) / 2));
 }
 
-@media (max-width: 960px) {
-  .floating-card {
-    position: absolute;
-    z-index: 8;
-    left: 0;
+@media (max-width: 1023px) {
+  .floating-card.v-card {
+    position: relative;
+    top: 0;
     right: 0;
-    top: calc(50% - 120px);
-    overflow-y: auto;
+    width: calc(100% - 2 * var(--space-2)) !important;
+    margin: var(--space-2) auto;
   }
 }
 </style>

@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import dayjs from "dayjs";
 definePageMeta({
   middleware: ["verified"],
   layout: "auth",
@@ -7,209 +6,100 @@ definePageMeta({
 
 const { orders, fetchOrders } = useOrder();
 
-const pastOrders = computed(() => {
-  return orders.value?.filter((order: any) => order.is_past === true);
-});
+const { user } = useUser();
 
-const incomingOrders = computed(() => {
-  return orders.value?.filter((order: any) => order.is_past === false);
-});
+const pastOrders = computed(() => (orders.value ?? []).filter((order: any) => order.is_past === true));
+
+// Prochaines courses : la plus proche en premier
+const incomingOrders = computed(() =>
+  (orders.value ?? [])
+    .filter((order: any) => order.is_past === false)
+    .sort((a: any, b: any) => `${a.race_date}${a.race_time}`.localeCompare(`${b.race_date}${b.race_time}`))
+);
 
 fetchOrders();
 </script>
 
 <template>
-  <v-container>
-    <section class="coming-orders">
-      <h2>Commandes à venir</h2>
-      <template v-if="incomingOrders.length > 0">
-        <template v-for="order in incomingOrders">
-          <v-card flat class="mt-5 px-2 elevation-1" color="white">
-            <v-card-text class="pt-0">
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12" lg="4">
-                  <v-icon color="primary">mdi-calendar-outline</v-icon
-                  ><strong class="ml-4">Date</strong>
-                  <div>
-                    <span class="ml-10">{{
-                      dayjs(order.race_date).format("DD/MM/YYYY")
-                    }}</span>
-                  </div>
-                </v-col>
-                <v-col justify-content="center" cols="12" lg="4">
-                  <v-icon color="primary">mdi-clock-outline</v-icon
-                  ><strong class="ml-4">Horaire</strong>
-                  <div>
-                    <span class="ml-10">{{
-                      order.race_time?.substring(0, 5)
-                    }}</span>
-                  </div>
-                </v-col>
-                <v-col justify-content="center" cols="12" lg="4">
-                  <v-icon color="primary">mdi-ticket-outline</v-icon>
-                  <strong class="ml-4">Billet n°</strong>
-                  <div>
-                    <span class="ml-10">-</span>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12">
-                  <v-icon color="primary">mdi-map-marker-outline</v-icon
-                  ><strong class="ml-4">Départ</strong>
-                  <div>
-                    <span class="ml-10">{{ order.departure || "-" }}</span>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12">
-                  <v-icon color="primary">mdi-flag-outline</v-icon
-                  ><strong class="ml-4">Arrivée</strong>
-                  <div>
-                    <span class="ml-10">{{ order.arrival || "-" }}</span>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12">
-                  <v-icon color="primary">mdi-currency-eur</v-icon
-                  ><strong class="ml-4">Montant</strong>
-                  <div>
-                    <span class="ml-10">{{
-                      order.amount ? `${order.amount} €` : "-"
-                    }}</span>
-                  </div>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-        </template>
-      </template>
-      <template v-else>
-        <v-card flat class="mt-5 py-5 elevation-1" color="white">
-          <v-card-subtitle>
-            <v-icon color="primary">mdi-information-outline</v-icon
-            ><span class="ml-4">Vous n'avez pas de commandes à venir.</span>
-          </v-card-subtitle>
-        </v-card>
-      </template>
+  <v-container class="account-page">
+    <AccountPageHeader
+      eyebrow="Espace client"
+      :title="user?.first_name ? `Bonjour ${user.first_name}` : 'Mes courses'"
+      lead="Retrouvez vos courses à venir et l'historique de vos trajets."
+    >
+      <v-btn to="/booking" class="btn btn-primary" flat prepend-icon="mdi-plus">Nouvelle course</v-btn>
+    </AccountPageHeader>
+
+    <section class="account-section" aria-labelledby="incoming-title">
+      <h2 id="incoming-title" class="account-section__title">
+        Courses à venir <span class="account-section__count">{{ incomingOrders.length }}</span>
+      </h2>
+      <div v-if="incomingOrders.length" class="account-section__grid">
+        <AccountOrderCard v-for="order in incomingOrders" :key="order.id" :order="order" />
+      </div>
+      <div v-else class="account-empty">
+        <v-icon icon="mdi-calendar-blank-outline" size="32" aria-hidden="true" />
+        <p>Aucune course prévue pour le moment.</p>
+        <v-btn to="/booking" class="btn" variant="text">Réserver une course</v-btn>
+      </div>
     </section>
-    <section class="past-orders">
-      <h2>Commandes passées</h2>
-      <template v-if="pastOrders.length > 0">
-        <template v-for="order in pastOrders">
-          <v-card flat class="mt-5 px-2 elevation-1" color="white">
-            <v-card-text class="pt-0">
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12">
-                  <v-icon color="primary">mdi-information-outline</v-icon
-                  ><strong class="ml-4">Statut</strong>
-                  <div>
-                    <span class="ml-10">
-                      {{ order.current_workflow?.name }}
-                    </span>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12" lg="4">
-                  <v-icon color="primary">mdi-calendar-outline</v-icon
-                  ><strong class="ml-4">Date</strong>
-                  <div>
-                    <span class="ml-10">{{
-                      dayjs(order.race_date).format("DD/MM/YYYY")
-                    }}</span>
-                  </div>
-                </v-col>
-                <v-col justify-content="center" cols="12" lg="4">
-                  <v-icon color="primary">mdi-clock-outline</v-icon
-                  ><strong class="ml-4">Horaire</strong>
-                  <div>
-                    <span class="ml-10">{{
-                      order.race_time?.substring(0, 5)
-                    }}</span>
-                  </div>
-                </v-col>
-                <v-col justify-content="center" cols="12" lg="4">
-                  <v-icon color="primary">mdi-ticket-outline</v-icon>
-                  <strong class="ml-4">Billet n°</strong>
-                  <div>
-                    <span class="ml-10">-</span>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12">
-                  <v-icon color="primary">mdi-map-marker-outline</v-icon
-                  ><strong class="ml-4">Départ</strong>
-                  <div>
-                    <span class="ml-10">{{ order.departure || "-" }}</span>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12">
-                  <v-icon color="primary">mdi-flag-outline</v-icon
-                  ><strong class="ml-4">Arrivée</strong>
-                  <div>
-                    <span class="ml-10">{{ order.arrival || "-" }}</span>
-                  </div>
-                </v-col>
-              </v-row>
-              <v-row class="mt-0">
-                <v-col justify-content="center" cols="12">
-                  <v-icon color="primary">mdi-currency-eur</v-icon
-                  ><strong class="ml-4">Montant</strong>
-                  <div>
-                    <span class="ml-10">{{
-                      order.amount ? `${order.amount} €` : "-"
-                    }}</span>
-                  </div>
-                </v-col>
-              </v-row>
-            </v-card-text>
-          </v-card>
-        </template>
-      </template>
-      <template v-else>
-        <v-card flat class="mt-5 py-5 elevation-1" color="white">
-          <v-card-subtitle>
-            <v-icon color="primary">mdi-information-outline</v-icon
-            ><span class="ml-4">Vous n'avez pas de commandes passées.</span>
-          </v-card-subtitle>
-        </v-card>
-      </template>
+
+    <section v-if="pastOrders.length" class="account-section" aria-labelledby="past-title">
+      <h2 id="past-title" class="account-section__title">
+        Historique <span class="account-section__count">{{ pastOrders.length }}</span>
+      </h2>
+      <div class="account-section__grid">
+        <AccountOrderCard v-for="order in pastOrders" :key="order.id" :order="order" />
+      </div>
     </section>
   </v-container>
 </template>
 
-<style style="scss" scoped>
-section.coming-orders,
-section.past-orders {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 50px;
+<style lang="scss" scoped>
+.account-page {
+  padding-bottom: var(--space-12);
+}
 
-  h2 {
-    color: var(--gray-900, #18181b);
-    /* text-xl/Medium */
-    font-family: "Gilda Display", sans-serif;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
+.account-section + .account-section {
+  margin-top: var(--space-8);
+}
+
+.account-section__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--space-3);
+}
+
+.account-section__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  background: var(--color-sand);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.account-section__grid {
+  display: grid;
+  gap: var(--space-3);
+
+  @media (min-width: 840px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.v-card-subtitle,
-.v-card-text {
-  color: var(--gray-900, #18181b);
-  /* text-base/Regular */
-  font-family: "Barlow", sans-serif;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 150%;
+.account-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
 }
 </style>

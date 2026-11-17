@@ -1,122 +1,103 @@
+<script setup lang="ts">
+const features = [
+  {
+    icon: "mdi-seat-recline-extra",
+    title: "Selle ergonomique",
+    text: "Un soutien optimal pour le passager, même sur les trajets les plus longs.",
+  },
+  {
+    icon: "mdi-weather-windy",
+    title: "Carénage et pare-brise réglable",
+    text: "Le carénage complet réduit les turbulences et les bruits du vent, pour un trajet paisible.",
+  },
+  {
+    icon: "mdi-speaker",
+    title: "Enceintes passager",
+    text: "Une qualité audio de premier ordre pour profiter de votre trajet.",
+  },
+  {
+    icon: "mdi-weather-pouring",
+    title: "Jupe de protection",
+    text: "Une protection spéciale contre la pluie, le vent et les débris de la route, quelle que soit la météo.",
+  },
+];
+</script>
+
 <template>
-  <section class="vehicles">
-    <v-container>
-      <v-row>
-        <v-col cols="12" lg="6">
-          <h2>Honda Goldwing</h2>
-          <p class="description">
-            La Honda 1800 Golding est un modèle de moto qui incarne l’excellence
-            en matière de sécurité, de confort, de praticité et de rapidité.
-            Cette moto emblématique offre une expérience de conduite
-            exceptionnelle grâce à ses caractéristiques haut de gamme.
-          </p>
-          <v-img
-            class="d-xs-flex mt-10 d-sm-none"
-            src="/images/equipments/vehicles/banner2.webp"
-            alt="Moto de la flotte Move Taxi Moto"
-          ></v-img>
-        </v-col>
-      </v-row>
+  <section class="section vehicles">
+    <v-container class="vehicles__intro">
+      <div v-reveal>
+        <p class="eyebrow">Notre flotte</p>
+        <h2 class="title">Honda Goldwing 1800</h2>
+      </div>
+      <div v-reveal="120">
+        <p class="lead">
+          La Honda Goldwing 1800 incarne l'excellence en matière de sécurité, de confort,
+          de praticité et de rapidité. Cette moto emblématique offre une expérience de
+          trajet exceptionnelle grâce à ses caractéristiques haut de gamme.
+        </p>
+      </div>
     </v-container>
-    <div class="hero-section">
-      <v-container>
-        <v-row class="align-center">
-          <v-col cols="12">
-            <p>
-              La Goldwing 1800 se distingue par ses caractéristiques innovantes
-              qui rehaussent le confort de conduite !
-            </p>
-          </v-col>
-        </v-row>
-      </v-container>
-    </div>
+
     <v-container>
-      <v-row>
-        <v-col cols="12" lg="6">
-          <p>
-            Voyager à bord d'une Honda Goldwing 1800 est une expérience
-            inégalée, grâce à ses atouts exceptionnels. Les enceintes passager
-            offrent une qualité audio de premier ordre. La selle ergonomique
-            assure un soutien optimal, tandis que le carénage complet et le
-            pare-brise réglable réduisent les turbulences et les bruits du vent,
-            pour une conduite paisible.
-          </p>
-        </v-col>
-        <v-col cols="12" lg="6"
-          ><p>
-            De plus, la Goldwing 1800 est équipée d'une jupe de protection
-            spéciale contre la pluie, le vent et les débris de la route. Vous
-            pouvez ainsi voyager sereinement, quelles que soient les conditions
-            météorologiques. Une expérience de conduite incomparable vous
-            attend.
-          </p></v-col
-        >
-      </v-row>
+      <ul class="vehicles__features">
+        <li v-for="(feature, index) in features" :key="feature.title" v-reveal="index * 100" class="feature">
+          <v-icon class="feature__icon" :icon="feature.icon" size="28" aria-hidden="true" />
+          <h3 class="feature__title">{{ feature.title }}</h3>
+          <p class="feature__text">{{ feature.text }}</p>
+        </li>
+      </ul>
     </v-container>
   </section>
 </template>
 
 <style lang="scss" scoped>
-.vehicles {
-  padding: 30px 0;
+.vehicles__intro {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+  margin-bottom: var(--space-6);
 
-  .hero-section {
-    margin: 50px 0;
-    background: linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.65) 0%,
-        rgba(0, 0, 0, 0.6) 100%
-      ),
-      url("/images/equipments/vehicles/hero-section.webp"),
-      lightgray 50% / cover no-repeat;
-    min-height: 350px;
-    background-size: cover;
-    background-position: 70% 40%;
-    text-align: center;
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+  }
+}
 
-    p {
-      color: var(--white, #fff);
-      font-family: "Gilda Display", sans-serif;
-      font-size: 30px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 350px;
-      max-width: 900px;
-      margin: 0 auto;
-      height: 350px;
-    }
+.vehicles__features {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  h2 {
-    color: var(--gray-900, #18181b);
-    font-family: "Gilda Display", sans-serif;
-    font-size: 48px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
-    padding-bottom: 20px;
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
 
-  p {
-    color: var(--black, #000);
-    font-family: "Barlow", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 300;
-    line-height: 150%;
-  }
+.feature {
+  padding: var(--space-4) var(--space-3);
+  border-top: 2px solid var(--color-brand);
+  background: #fff;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
 
-  p.description {
-    color: var(--black, #000);
-    font-family: "Gilda Display", sans-serif;
-    font-size: 22px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
-  }
+.feature__icon {
+  color: var(--color-brand);
+}
+
+.feature__title {
+  margin-top: var(--space-2);
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.feature__text {
+  margin-top: var(--space-1);
+  line-height: 1.7;
+  color: var(--color-text-muted);
 }
 </style>

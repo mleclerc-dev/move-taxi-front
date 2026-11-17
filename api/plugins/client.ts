@@ -160,8 +160,15 @@ export default defineNuxtPlugin(async () => {
     orderService: new OrderService(client),
   };
 
-  if (user.value === null) {
-    await initUser(() => api.authenticationService.user());
+  // L'utilisateur n'est chargé qu'au rendu serveur, et seulement si une session existe :
+  // évite un appel /api/user (et une erreur 401) pour chaque visiteur anonyme.
+  // Côté client, l'état est récupéré via le payload ; connexion/déconnexion le mettent à jour.
+  if (import.meta.server && user.value === null) {
+    const cookieHeader = useRequestHeaders(["cookie"]).cookie ?? "";
+
+    if (/_session=/.test(cookieHeader)) {
+      await initUser(() => api.authenticationService.user());
+    }
   }
 
   return { provide: { api } };

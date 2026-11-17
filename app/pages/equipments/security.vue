@@ -1,72 +1,57 @@
 <script lang="ts" setup>
+
 useSeoMeta({
-  title: "Move taxi - Service de moto taxi à Paris - Sécurité",
-  description: "Sécurité Move Taxi Moto : casque, veste, gants et protection anti-pluie fournis à chaque passager, chauffeurs professionnels expérimentés.",
-  ogTitle: "Move Taxi Moto - Sécurité",
-  ogDescription: "Sécurité Move Taxi Moto : casque, veste, gants et protection anti-pluie fournis à chaque passager, chauffeurs professionnels expérimentés.",
+  title: "Sécurité et équipements du taxi moto",
+  description: "Sécurité du taxi moto Move : casque homologué, veste, gants, gilet airbag et chauffeurs expérimentés. Voyagez à moto dans Paris en toute sérénité.",
+  ogTitle: "Sécurité et équipements du taxi moto",
+  ogDescription: "Sécurité du taxi moto Move : casque homologué, veste, gants, gilet airbag et chauffeurs expérimentés. Voyagez à moto dans Paris en toute sérénité.",
 });
+
+// Repères clés affichés en pied de hero
+const heroHighlights = [
+  { icon: "mdi-shield-check-outline", label: "Casque homologué fourni" },
+  { icon: "mdi-lifebuoy", label: "Gilet airbag pour chaque passager" },
+  { icon: "mdi-account-tie-hat-outline", label: "Plus de 10 ans de conduite à Paris" },
+];
+
+// Fiche du hero : équipements fournis à chaque passager
+const heroRows = [
+  { label: "Casque homologué", detail: "Intercom intégré pour échanger avec votre pilote" },
+  { label: "Veste et gants", detail: "Des matériaux résistants aux intempéries" },
+  { label: "Gilet airbag", detail: "Un coussin d'air autour du torse, du cou et du dos" },
+  { label: "Protection anti-pluie" },
+];
 </script>
 
 <template>
-    <section class="hero-banner">
-      <v-container>
-        <v-row>
-          <v-col
-            cols="12"
-            lg="6"
-            class="hero-section d-flex flex-column justify-center"
-          >
-            <h2 class="hero-subtitle">Équipements</h2>
-            <h1 class="title hero-title">Sécurité</h1>
-          </v-col>
-          <v-col cols="12" lg="6" class="d-none d-lg-flex justify-end">
-            <img src="/images/equipments/security/banner2.webp" alt="Équipements de sécurité fournis aux passagers" />
-          </v-col>
-        </v-row>
-      </v-container>
-    </section>
+  <SharedPageHero
+    eyebrow="Sécurité du taxi moto"
+    title="Votre sécurité, notre priorité"
+    lead="Casque, veste, gants et protection anti-pluie sont fournis à chaque passager, et nos chauffeurs sont des professionnels expérimentés."
+    :highlights="heroHighlights"
+    :breadcrumbs="[{ label: 'Équipements' }, { label: 'Sécurité' }]"
+  >
+    <template #aside>
+      <SharedHeroCard
+        eyebrow="Fourni à chaque passager"
+        title="Votre équipement"
+        :rows="heroRows"
+        :link="{ to: '/booking', label: 'Réserver une course' }"
+      />
+    </template>
+  </SharedPageHero>
     <EquipmentsSecurity />
-    <SharedSectionReviews/>
+    <SharedSectionReviews />
+    <SharedSectionSupport>
+      <template #title>Une question sur nos équipements&nbsp;?</template>
+    </SharedSectionSupport>
   </template>
   
   <style lang="scss" scoped>
-  .hero-banner {
-    background: linear-gradient(
-        (0deg, rgba(0, 0, 0, 0.27) 0%, rgba(0, 0, 0, 0.27) 100%)
-      ),
-      url("/images/equipments/security/banner.webp");
-    height: 350px;
-    background-size: cover;
-    background-position: 50% 20%;
   
-    .hero-subtitle {
-      color: var(--white, #fff);
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 18px;
-      font-style: normal;
-      font-weight: 300;
-      line-height: 150%;
-      position: absolute;
-      top: 100px;
-      text-transform: uppercase;
-   
-    }
-  
-    img {
-      max-height: 470px;
-    }
-  
-    .hero-title {
-      top: 120px;
-      position: absolute;
-      color: var(--white, #fff);
-    }
-  }
 
   @media (max-width: 960px) {
-    .hero-banner {
-      background-position: 15% 0%;
-    }
+    
     .title {
       color: var(--white, #fff);
       font-size: 35px;

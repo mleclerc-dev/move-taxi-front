@@ -1,4 +1,7 @@
+import { fileURLToPath } from "node:url";
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
+
+const PURGE_VUETIFY_UTILITIES = fileURLToPath(new URL("./build/purge-vuetify-utilities.mjs", import.meta.url));
 
 export default defineNuxtConfig({
   compatibilityDate: "2026-11-17",
@@ -10,22 +13,25 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "fr",
       },
-      // Polices chargées dans le <head> (et non via @import CSS) pour éviter une requête bloquante en chaîne
-      link: [
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Barlow:wght@300;400;500;600;700&family=Gilda+Display&display=swap",
-        },
-      ],
     },
   },
   site: {
     url: "https://www.movetaxi.fr",
-    name: "Move Taxi",
+    name: "Move Taxi Moto",
+    description: "Service de taxi moto à Paris et en Île-de-France : aéroports, gares et mise à disposition.",
+    defaultLocale: "fr",
+  },
+  // Pages privées ou sans intérêt de recherche : noindex (et exclues du sitemap)
+  routeRules: {
+    "/account/**": { robots: false },
+    "/auth/**": { robots: false },
+    // Photos sources : cache navigateur long (les images optimisées /_ipx sont réglées dans image.ipx)
+    "/images/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
   },
   modules: [
+    "@nuxt/fonts",
+    "@vite-pwa/nuxt",
+    "@nuxt/image",
     "nuxt-security",
     "@nuxtjs/robots",
     "@nuxtjs/sitemap",
@@ -48,8 +54,78 @@ export default defineNuxtConfig({
     // La limitation de débit est gérée par l'API Laravel
     rateLimiter: false,
   },
+  // Polices auto-hébergées (téléchargées au build) : plus de requête bloquante vers Google Fonts
+  fonts: {
+    families: [
+      { name: "Jost", provider: "google", weights: [400, 500, 600], styles: ["normal"] },
+      { name: "Gilda Display", provider: "google", weights: [400], styles: ["normal"] },
+    ],
+    defaults: { subsets: ["latin", "latin-ext"] },
+  },
+  pwa: {
+    registerType: "autoUpdate",
+    manifest: {
+      name: "Move Taxi Moto",
+      short_name: "Move Taxi",
+      description: "Réservez votre taxi moto à Paris et en Île-de-France.",
+      lang: "fr",
+      start_url: "/",
+      scope: "/",
+      display: "standalone",
+      orientation: "portrait",
+      theme_color: "#571019",
+      background_color: "#faf7f4",
+      categories: ["travel", "navigation"],
+      icons: [
+        { src: "/icons/pwa-192x192.png", sizes: "192x192", type: "image/png" },
+        { src: "/icons/pwa-512x512.png", sizes: "512x512", type: "image/png" },
+        { src: "/icons/maskable-icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      ],
+      shortcuts: [
+        { name: "Réserver une course", url: "/booking", icons: [{ src: "/icons/pwa-192x192.png", sizes: "192x192" }] },
+        { name: "Tarifs", url: "/pricing", icons: [{ src: "/icons/pwa-192x192.png", sizes: "192x192" }] },
+      ],
+    },
+    generateSW: {
+      // Rendu serveur : les pages HTML et l'API (données personnelles, session) ne sont jamais mises en cache
+      navigateFallback: null,
+      globPatterns: ["**/*.{js,css,svg,png,ico,woff2}"],
+      runtimeCaching: [
+        {
+          urlPattern: /\/(?:_ipx|images)\//,
+          handler: "CacheFirst",
+          options: {
+            cacheName: "images",
+            expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 },
+          },
+        },
+        {
+          urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//,
+          handler: "StaleWhileRevalidate",
+          options: {
+            cacheName: "google-fonts",
+            expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+          },
+        },
+      ],
+    },
+    client: {
+      installPrompt: true,
+    },
+    devOptions: {
+      enabled: false,
+    },
+  },
+  image: {
+    // WebP redimensionné à la taille d'affichage (mesuré plus léger que l'AVIF à qualité égale sur ces photos)
+    format: ["webp"],
+    // 85 : photos nettes (une seule compression, faite par IPX à partir des originaux)
+    quality: 85,
+    // Cache navigateur des images optimisées : 30 jours (IPX : 60 s par défaut)
+    ipx: { maxAge: 2592000 },
+  },
   sitemap: {
-    exclude: ["/account/**", "/auth/verify-account"],
+    exclude: ["/account/**", "/auth/**"],
   },
   vite: {
     vue: {
@@ -71,8 +147,29 @@ export default defineNuxtConfig({
       googleMapApiKey: "",
     },
   },
+  postcss: {
+    plugins: {
+      // Ne garde que les classes utilitaires Vuetify réellement utilisées (cf. build/purge-vuetify-utilities.mjs)
+      [PURGE_VUETIFY_UTILITIES]: {},
+    },
+    // Nuxt n'exécute que les plugins listés ici : le nôtre passe en premier, cssnano reste en dernier
+    order: (names: string[]) => [PURGE_VUETIFY_UTILITIES, ...names.filter((name) => name !== PURGE_VUETIFY_UTILITIES)],
+  },
   build: {
     transpile: ["vuetify", "@googlemaps/js-api-loader"],
   },
   devtools: { enabled: true },
+  experimental: {
+    // Transitions natives entre pages (View Transitions API) : fondu léger, sans JS supplémentaire
+    viewTransition: true,
+  },
+  features: {
+    // CSS des composants (y compris ceux de Vuetify) inline dans le HTML :
+    // supprime une dizaine de requêtes bloquantes avant le premier affichage
+    inlineStyles: () => true,
+  },
+  nitro: {
+    // Fichiers statiques pré-compressés (gzip + brotli)
+    compressPublicAssets: true,
+  },
 });

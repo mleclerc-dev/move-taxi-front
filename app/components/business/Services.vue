@@ -1,82 +1,84 @@
 <template>
-  <section class="services">
-    <v-container>
-      <v-row>
-        <v-col class="d-flex justify-center justify-lg-end" cols="12" md="6">
-          <img
-            class="mt-10 d-none d-md-flex"
-            width="500"
-            src="/images/business/services.webp"
-            alt="Chauffeur Move Taxi Moto prenant en charge un client professionnel"
-          />
-          <img
-            class="d-md-none d-flex mt-5"
-            width="450"
-            src="/images/business/services.webp"
-            alt="Chauffeur Move Taxi Moto prenant en charge un client professionnel"
-          />
-        </v-col>
-        <v-col cols="12" md="6">
-          <v-card class="mb-10" max-width="600">
-            <v-card-subtitle class="text-label-medium text-uppercase">
-              Chauffeurs
-            </v-card-subtitle>
-            <v-card-title>Des professionnels à votre service</v-card-title>
-            <v-card-text>
-              <p>
-                Les chauffeurs de Move Taxi Moto sont des professionnels
-                courtois et discrets, maîtrisant parfaitement la conduite et
-                ayant une connaissance approfondie de Paris.
-              </p>
-              <p class="mt-5">
-                Installé confortablement à l'arrière de nos Goldwing, vous
-                apprécierez la capacité de votre chauffeur à éviter les
-                embouteillages, vous permettant ainsi de vous détendre avant
-                votre prochain rendez-vous.
-              </p>
-              <v-btn block to="/equipments/security" class="mt-8 btn"
-                >En savoir plus sur nos équipements</v-btn
-              >
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
+  <section class="section section--sand drivers">
+    <v-container class="drivers__grid">
+      <div v-reveal class="drivers__media">
+        <NuxtImg
+          src="/images/business/services.webp"
+          alt="Chauffeur Move Taxi Moto prenant en charge un client professionnel"
+          format="webp"
+          sizes="xs:100vw md:50vw lg:520px"
+          loading="lazy"
+        />
+      </div>
+      <div v-reveal="150" class="drivers__content">
+        <p class="eyebrow">Chauffeurs</p>
+        <h2 class="title">Des professionnels à votre service</h2>
+        <p class="lead">
+          Les chauffeurs de Move Taxi Moto sont des professionnels courtois et discrets,
+          maîtrisant parfaitement la conduite et ayant une connaissance approfondie de Paris.
+        </p>
+        <p class="drivers__text">
+          Installé confortablement à l'arrière de nos Goldwing, vous apprécierez la capacité
+          de votre chauffeur à éviter les embouteillages, vous permettant ainsi de vous
+          détendre avant votre prochain rendez-vous.
+        </p>
+        <ul class="drivers__points">
+          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Paiement par virement pour l'offre Business</li>
+          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Équipements de sécurité fournis à chaque passager</li>
+          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Une heure, une demi-journée ou une journée complète</li>
+        </ul>
+        <v-btn to="/equipments/security" class="btn mt-8" variant="text" append-icon="mdi-arrow-right">
+          Nos équipements de sécurité
+        </v-btn>
+      </div>
     </v-container>
   </section>
 </template>
 
 <style lang="scss" scoped>
-.services {
-  margin-top: -80px;
+.drivers__grid {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
 
-  .v-card {
-    margin-top: 100px;
-    margin-left: -80px;
-    padding: 50px;
-
-    .v-card-title {
-      color: var(--black, #000);
-      font-family: "Gilda Display", sans-serif;
-      font-size: 30px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-    }
-    .v-card-text {
-      color: var(--black, #000);
-      font-family: "Barlow", sans-serif;
-      font-size: 16px;
-      padding-top: 20px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-    }
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+}
 
-  @media (max-width: 960px) {
-    .v-card {
-      margin: 0 auto;
-      padding: 30px;
+.drivers__media img {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.drivers__content .lead {
+  margin-top: var(--space-3);
+}
+
+.drivers__text {
+  margin-top: var(--space-2);
+  max-width: 60ch;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.drivers__points {
+  display: grid;
+  gap: 12px;
+  margin-top: var(--space-4);
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .v-icon {
+      color: var(--color-brand);
     }
   }
 }

@@ -3,15 +3,12 @@ export const usePriceEstimation = () => {
 
   const priceEstimation = useState<any>("priceEstimation", () => []);
 
-  const priceDistanceEstimation = async (params: any) => {
-    priceEstimation.value =
-      await priceEstimationService.priceDistanceEstimation(params);
-  };
+  // Retournent le devis : l'appelant décide de l'appliquer (permet d'ignorer une réponse périmée)
+  const priceDistanceEstimation = async (params: any) =>
+    await priceEstimationService.priceDistanceEstimation(params);
 
-  const priceDurationEstimation = async (params: any) => {
-    priceEstimation.value =
-      await priceEstimationService.priceDurationEstimation(params);
-  };
+  const priceDurationEstimation = async (params: any) =>
+    await priceEstimationService.priceDurationEstimation(params);
 
   return {
     priceDistanceEstimation,

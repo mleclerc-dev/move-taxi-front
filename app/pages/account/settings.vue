@@ -54,8 +54,13 @@ const submitUpdateUserPassword = async () => {
 </script>
 
 <template>
-  <v-container>
-    <section class="general">
+  <v-container class="account-page">
+    <AccountPageHeader
+      eyebrow="Espace client"
+      title="Paramètres du compte"
+      lead="Vos coordonnées, vos tailles d'équipement et votre mot de passe."
+    />
+    <section class="account-panel general">
       <h2>Informations générales</h2>
       <v-form @submit.prevent="submitUpdateUser()" class="mt-5">
         <v-row>
@@ -166,7 +171,7 @@ const submitUpdateUserPassword = async () => {
         </v-row>
       </v-form>
     </section>
-    <section class="password">
+    <section class="account-panel password">
       <h2>Mot de passe</h2>
       <v-form @submit.prevent="submitUpdateUserPassword()" class="mt-5">
         <v-row>
@@ -253,11 +258,28 @@ section.password {
   h2 {
     color: var(--gray-900, #18181b);
     /* text-xl/Medium */
-    font-family: "Gilda Display", sans-serif;
+    font-family: var(--font-display);
     font-size: 20px;
     font-style: normal;
     font-weight: 400;
     line-height: 150%;
+  }
+}
+</style>
+
+<style lang="scss" scoped>
+.account-page {
+  padding-bottom: var(--space-12);
+}
+
+.account-panel {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+
+  & + & {
+    margin-top: var(--space-4);
   }
 }
 </style>

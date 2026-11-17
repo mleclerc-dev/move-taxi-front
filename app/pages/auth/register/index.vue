@@ -4,7 +4,7 @@ definePageMeta({
 });
 
 useHead({
-  title: "Move taxi - Service de moto taxi à Paris - Inscription",
+  title: "Inscription",
 });
 
 interface Register {
@@ -44,10 +44,10 @@ const submit = async () => {
 </script>
 
 <template>
-  <section class="register">
+  <section class="register auth-scene">
     <v-row class="align-center">
       <v-col cols="12">
-        <v-card max-width="500" class="pa-5 mx-auto">
+        <v-card max-width="500" class="auth-card mx-auto">
           <v-card-title><h1 class="card-heading">Création du compte</h1></v-card-title>
           <hr class="mt-2 mb-4 mx-4" />
           <v-card-text>
@@ -123,28 +123,21 @@ const submit = async () => {
               </v-row>
               <v-row>
                 <v-col cols="12">
-                  <v-row>
-                    <v-col class="pt-0" cols="1">
-                      <v-checkbox
-                        v-model="acceptTos"
-                        color="primary"
-                        variant="solo"
-                        flat
-                      />
-                    </v-col>
-                    <v-col class="pt-4" cols="11">
+                  <!-- Le texte d'information sert de libellé à la case (accessibilité) -->
+                  <v-checkbox v-model="acceptTos" color="primary" hide-details class="accept-tos-field">
+                    <template #label>
                       <span class="accept-tos">
                         Move taxi moto collecte vos données pour la création et
                         la gestion de votre compte. En savoir plus sur
-                        <NuxtLink target="_blank" rel="noopener noreferrer" to="/files/rgpd.pdf"
+                        <NuxtLink target="_blank" rel="noopener noreferrer" to="/files/rgpd.pdf" @click.stop
                           >la protection de vos données</NuxtLink
                         >. En continuant votre inscription, vous acceptez
-                        <NuxtLink target="_blank" rel="noopener noreferrer" to="/files/cgu.pdf"
+                        <NuxtLink target="_blank" rel="noopener noreferrer" to="/files/cgu.pdf" @click.stop
                           >nos conditions générales d'utilisations</NuxtLink
                         >.
                       </span>
-                    </v-col>
-                  </v-row>
+                    </template>
+                  </v-checkbox>
                 </v-col>
               </v-row>
               <v-row>
@@ -178,13 +171,7 @@ const submit = async () => {
 
 <style lang="scss" scoped>
 .register {
-  background: linear-gradient(
-      (0deg, rgba(0, 0, 0, 0.37) 0%, rgba(0, 0, 0, 0.37) 100%)
-    ),
-    url("/images/auth/banner.webp");
-  min-height: 100vh;
-  background-size: cover;
-  background-position: 50% 100%;
+  min-height: calc(100svh - 80px);
   z-index: 1;
   display: flex;
 
@@ -194,7 +181,7 @@ const submit = async () => {
 
     .v-card-title {
       color: var(--gray-900, #18181b);
-      font-family: "Gilda Display", sans-serif;
+      font-family: var(--font-display);
       font-size: 18px;
       font-style: normal;
       font-weight: 400;
@@ -203,7 +190,7 @@ const submit = async () => {
 
     .accept-tos {
       color: var(--blue-gray-700, #334155);
-      font-family: "Barlow", sans-serif;
+      font-family: var(--font-sans);
       font-size: 16px;
       font-style: normal;
       font-weight: 400;
@@ -212,7 +199,7 @@ const submit = async () => {
       a {
         color: var(--brand-900, #571019);
         text-align: justify;
-        font-family: "Barlow", sans-serif;
+        font-family: var(--font-sans);
         font-size: 16px;
         font-style: normal;
         font-weight: 700;
@@ -222,7 +209,7 @@ const submit = async () => {
 
     .v-card-subtitle {
       color: var(--gray-900, #18181b);
-      font-family: "Barlow", sans-serif;
+      font-family: var(--font-sans);
       font-size: 16px;
       font-style: normal;
       font-weight: 400;
@@ -239,7 +226,7 @@ const submit = async () => {
       a {
         color: var(--blue-gray-600, #475569);
         text-align: justify;
-        font-family: "Barlow", sans-serif;
+        font-family: var(--font-sans);
         font-size: 16px;
         font-style: normal;
         font-weight: 400;
@@ -247,5 +234,13 @@ const submit = async () => {
       }
     }
   }
+}
+.accept-tos-field :deep(.v-selection-control) {
+  align-items: flex-start;
+}
+
+.accept-tos-field :deep(.v-label) {
+  opacity: 1;
+  padding-top: 8px;
 }
 </style>

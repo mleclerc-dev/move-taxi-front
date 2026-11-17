@@ -43,7 +43,7 @@ const submit = async () => {
 </script>
 
 <template>
-  <v-card max-width="470" class="pa-5 mx-auto">
+  <v-card max-width="470" class="auth-card mx-auto">
     <v-card-title><h1 class="card-heading">Connexion</h1></v-card-title>
     <v-card-subtitle
       >Pas encore membre ?
@@ -131,7 +131,7 @@ const submit = async () => {
     background: white;
 
     .v-alert__content {
-      font-family: "Barlow";
+      font-family: var(--font-sans);
       font-weight: 500;
       font-size: 15px;
     }
@@ -139,7 +139,7 @@ const submit = async () => {
 
   .v-card-title {
     color: var(--gray-900, #18181b);
-    font-family: "Gilda Display", sans-serif;
+    font-family: var(--font-display);
     font-size: 18px;
     font-style: normal;
     font-weight: 400;
@@ -147,17 +147,17 @@ const submit = async () => {
   }
 
   .v-card-subtitle {
-    font-family: "Barlow", sans-serif;
+    font-family: var(--font-sans);
     color: var(--blue-gray-700, #334155);
     font-size: 16px;
     font-style: normal;
-    font-weight: 300;
+    font-weight: 400;
     line-height: 150%;
 
     a.link {
       color: var(--brand-900, #571019);
       text-align: justify;
-      font-family: "Barlow", sans-serif;
+      font-family: var(--font-sans);
       font-size: 16px;
       font-style: normal;
       font-weight: 700;
@@ -175,7 +175,7 @@ const submit = async () => {
     a {
       color: var(--blue-gray-600, #475569);
       text-align: justify;
-      font-family: "Barlow", sans-serif;
+      font-family: var(--font-sans);
       font-size: 16px;
       font-style: normal;
       font-weight: 400;

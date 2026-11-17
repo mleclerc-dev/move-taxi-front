@@ -25,3 +25,9 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   text-overflow: inherit;
   white-space: normal;
 }
+
+// Les images ne dépassent jamais leur conteneur (ex : attribut width fixe sur mobile)
+img {
+  max-width: 100%;
+  height: auto;
+}

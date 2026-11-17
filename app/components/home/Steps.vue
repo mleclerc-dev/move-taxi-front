@@ -1,100 +1,157 @@
+<script setup lang="ts">
+const steps = [
+  {
+    title: "Réservez en toute simplicité",
+    text: "Commandez votre course en seulement 3 clics via notre site web : le prix s'affiche immédiatement.",
+  },
+  {
+    title: "Laissez-vous conduire",
+    text: "Nos chauffeurs professionnels vous équipent et prennent en charge le trajet jusqu'à destination.",
+  },
+  {
+    title: "Arrivez en toute sérénité",
+    text: "Nous anticipons précisément la durée de vos trajets pour garantir une arrivée à l'heure désirée.",
+  },
+];
+</script>
+
 <template>
-  <section class="steps">
+  <section class="section section--sand how-it-works">
     <v-container>
-      <v-row class="my-7">
-        <v-col cols="12" lg="5">
-          <h3 class="title text-center text-lg-left">Comment ça marche ?</h3>
-          <div class="step">
-            <img src="/images/icons/ellipse.svg" alt="" />
-            <span class="step-title">Réservez en toute simplicité</span>
-            <div class="step-description">
-              Commandez votre course en seulement 3 clics via notre site web
-            </div>
-          </div>
-          <div class="step">
-            <img src="/images/icons/ellipse.svg" alt="" />
-            <span class="step-title">Laissez vous conduire</span>
-            <div class="step-description">
-              Nos chauffeurs professionnels prennent en charge le trajet jusqu'à
-              destination
-            </div>
-          </div>
-          <div class="step">
-            <img src="/images/icons/ellipse.svg" alt="" />
-            <span class="step-title">Arrivez en toute sérénité</span>
-            <div class="step-description">
-              Grâce à notre expertise en matière de gestion du trafic, nous
-              anticipons précisément la durée de vos trajets et garantissons une
-              arrivée à l'heure désirée
-            </div>
-          </div>
-        </v-col>
-        <v-col cols="12" lg="7">
-          <div class="img-steps">
-            <img class="step-1" src="/images/home/working-1.webp" alt="Passager à moto avec un chauffeur Move Taxi Moto" />
-            <img class="d-none d-sm-flex step-2" src="/images/home/working-2.webp" alt="Arrivée à destination en moto taxi à La Défense" />
-          </div>
-        </v-col>
-      </v-row>
+      <div class="how-it-works__grid">
+        <div>
+          <p class="eyebrow">Comment ça marche&nbsp;?</p>
+          <h2 class="title">Trois étapes, zéro stress</h2>
+          <ol class="steps">
+            <li v-for="(step, index) in steps" :key="step.title" v-reveal="index * 120" class="step">
+              <span class="step__number" aria-hidden="true">{{ index + 1 }}</span>
+              <div>
+                <h3 class="step__title">{{ step.title }}</h3>
+                <p class="step__text">{{ step.text }}</p>
+              </div>
+            </li>
+          </ol>
+          <v-btn to="/booking" class="btn btn-primary mt-8" flat>Réserver une course</v-btn>
+        </div>
+
+        <div v-reveal="200" class="how-it-works__media" aria-hidden="true">
+          <NuxtImg
+            format="webp"
+            class="how-it-works__image how-it-works__image--main"
+            src="/images/home/working-1.webp"
+            alt=""
+            width="237"
+            height="397"
+            loading="lazy"
+          />
+          <NuxtImg
+            format="webp"
+            class="how-it-works__image how-it-works__image--secondary"
+            src="/images/home/working-2.webp"
+            alt=""
+            width="237"
+            height="375"
+            loading="lazy"
+          />
+        </div>
+      </div>
     </v-container>
   </section>
 </template>
 
-<style lang="scss">
-.steps {
-  padding-bottom: 50px;
-  padding-top: 20px;
-  background: var(--beige-100, #f2eeef);
+<style lang="scss" scoped>
+.how-it-works__grid {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
 
-  .v-container {
-    padding: 0 40px;
-
-    h3 {
-      font-size: 32px;
-      padding-bottom: 20px;
-    }
-
-    .step {
-      .step-title {
-        margin-left: 24px;
-        color: var(--gray-800, #27272a);
-        font-family: "Gilda Display", sans-serif;
-        font-size: 26px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 150%;
-      }
-
-      .step-description {
-        color: var(--gray-800, #27272a);
-        font-family: "Barlow", sans-serif;
-        font-size: 16px;
-        font-weight: 400;
-        font-style: normal;
-        line-height: 150%;
-        margin-left: 7px;
-        padding: 15px 35px;
-        border-left: 3px solid #571019;
-      }
-    }
-
-    .img-steps {
-        display: flex;
-        justify-content: center;
-        margin-top: 30px;
-
-      .step-1 {
-        flex-shrink: 0;
-        display: inline-flex;
-        margin-bottom: 30px;
-      }
-      .step-2 {
-        flex-shrink: 0;
-        display: inline-flex;
-        margin-left: 30px;
-        margin-top: 30px;
-      }
-    }
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: var(--space-3);
+  align-items: start;
+
+  // Les étapes sont reliées comme les points d'un trajet
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 52px;
+    bottom: calc(-1 * var(--space-4) + 4px);
+    left: 23.5px;
+    border-left: 1px dashed var(--color-accent);
+  }
+}
+
+.step__number {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-brand);
+  border-radius: 50%;
+  background: var(--color-sand);
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--color-brand);
+}
+
+.step__title {
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.step__text {
+  margin-top: 6px;
+  max-width: 46ch;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+.how-it-works__media {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  min-height: 460px;
+  margin-inline: auto;
+
+  @media (max-width: 599px) {
+    display: none;
+  }
+}
+
+.how-it-works__image {
+  position: absolute;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.how-it-works__image--main {
+  top: 0;
+  left: 0;
+  width: 58%;
+  height: 86%;
+}
+
+.how-it-works__image--secondary {
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  height: 66%;
+  border: 6px solid var(--color-sand);
 }
 </style>

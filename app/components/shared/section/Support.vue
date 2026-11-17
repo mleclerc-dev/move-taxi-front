@@ -1,55 +1,84 @@
 <template>
-  <section class="support">
-    <v-container class="bg-gray-800">
-      <v-row>
-        <v-col cols="12" lg="7">
-          <div class="call-us">
-            <slot name="title"></slot>
-          </div>
-        </v-col>
-        <v-col cols="12" lg="5">
-          <div class="opening-hours">Du lundi au Samedi de 7h00 A 20h00</div>
-          <div class="phone-number">(+33) 6 81 93 78 25</div>
-        </v-col>
-      </v-row>
+  <section class="section support">
+    <v-container>
+      <div v-reveal class="support__card">
+        <div>
+          <p class="eyebrow">Une question&nbsp;?</p>
+          <h2 class="support__title">
+            <slot name="title">Notre équipe vous répond</slot>
+          </h2>
+          <p class="support__hours">
+            <v-icon icon="mdi-clock-outline" size="18" aria-hidden="true" />
+            Du lundi au samedi, de 7h00 à 20h00
+          </p>
+        </div>
+        <div class="support__actions">
+          <v-btn href="tel:+33681937825" class="btn" variant="text" prepend-icon="mdi-phone-outline">
+            06 81 93 78 25
+          </v-btn>
+          <v-btn to="/booking" class="btn btn-primary" flat>Réserver en ligne</v-btn>
+        </div>
+      </div>
     </v-container>
   </section>
 </template>
 
-<style lang="scss" scoped>
-.support {
-  .v-row {
-    padding: 40px;
+<style lang="scss">
+.support__card {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  padding: clamp(32px, 5vw, 64px);
+  border-radius: var(--radius-lg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--color-text);
+  background: var(--color-sand);
+  border: 1px solid var(--color-border);
 
-    .call-us {
-      font-family: "Gilda Display", sans-serif;
-      font-size: 26px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-    }
+  // Même trame de points que les heros (plan de ville), en fondu vers la gauche
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 40%;
+    z-index: -1;
+    background-image: radial-gradient(circle, rgba(87, 16, 25, 0.2) 1.2px, transparent 1.6px);
+    background-size: 22px 22px;
+    background-repeat: repeat;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 70%);
+    pointer-events: none;
+  }
 
-    .opening-hours {
-      color: var(--white, #fff);
-      font-family: "Barlow", sans-serif;
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 300;
-      line-height: 150%; /* 21px */
-      letter-spacing: 2.8px;
-      text-transform: uppercase;
-    }
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
 
-    .phone-number {
-      color: var(--white, #fff);
-      font-family: "Barlow", sans-serif;
-      font-size: 22px;
-      font-style: normal;
-      font-weight: 600;
-      line-height: 150%; /* 33px */
-      letter-spacing: 4.4px;
-      text-transform: uppercase;
-    }
+.support__title {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.2;
+}
+
+.support__hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+
+  .v-icon {
+    color: var(--color-brand);
+  }
+}
+
+.support__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  .v-btn {
+    font-variant-numeric: tabular-nums;
   }
 }
 </style>

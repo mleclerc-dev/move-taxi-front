@@ -77,6 +77,10 @@ watch(
     item-value="description"
     variant="solo"
     flat
+    no-filter
+    hide-no-data
+    menu-icon=""
+    prepend-inner-icon="mdi-map-marker-path"
     required
     clearable
   ></v-autocomplete>

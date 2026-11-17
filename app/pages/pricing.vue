@@ -1,59 +1,74 @@
 <script lang="ts" setup>
+
 useSeoMeta({
-  title: "Move taxi - Service de moto taxi à Paris - Tarifs",
-  description: "Tarifs Move Taxi Moto : forfaits aéroports et gares, mise à disposition à l'heure et prix au kilomètre, connus dès la réservation.",
-  ogTitle: "Move Taxi Moto - Tarifs",
-  ogDescription: "Tarifs Move Taxi Moto : forfaits aéroports et gares, mise à disposition à l'heure et prix au kilomètre, connus dès la réservation.",
+  title: "Tarifs du taxi moto à Paris",
+  description: "Tarifs du taxi moto à Paris : forfaits aéroports et gares, mise à disposition à l'heure, prix connus dès la réservation. Estimez votre course en ligne.",
+  ogTitle: "Tarifs du taxi moto à Paris",
+  ogDescription: "Tarifs du taxi moto à Paris : forfaits aéroports et gares, mise à disposition à l'heure, prix connus dès la réservation. Estimez votre course en ligne.",
+});
+
+// Repères clés affichés en pied de hero
+const heroHighlights = [
+  { icon: "mdi-tag-check-outline", label: "Prix affiché avant de confirmer" },
+  { icon: "mdi-ticket-outline", label: "Forfaits aéroports et gares" },
+  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu'à 24 h avant" },
+];
+
+// Fiche du hero : forfaits réels publiés dans l'administration
+const { prices } = usePrice();
+
+const euros = (amount: unknown) =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(amount));
+
+const heroRows = computed(() => {
+  const races = [...(prices.value?.airport_prices ?? []), ...(prices.value?.train_station_prices ?? [])]
+    .slice(0, 4)
+    .map((race: any) => ({ label: `${race.from_location} → ${race.to_location}`, value: euros(race.amount) }));
+  const firstHour = [...(prices.value?.setting_prices?.price_duration_scales ?? [])].sort(
+    (a: any, b: any) => Number(a.hour) - Number(b.hour)
+  )[0];
+  return firstHour
+    ? [...races, { label: "Mise à disposition", detail: `${firstHour.hour} h avec chauffeur`, value: euros(firstHour.amount) }]
+    : races;
 });
 </script>
 
 <template>
-  <section class="hero-banner">
-    <v-container>
-      <v-row>
-        <v-col cols="12" class="d-flex flex-column justify-center">
-          <h2 class="hero-subtitle">Tarifs</h2>
-          <h1 class="title hero-title">Nos forfaits</h1>
-        </v-col>
-      </v-row>
-    </v-container>
-  </section>
-  <PricingMoveAirport />
-  <PricingMoveTrainStation />
-  <PricingMoveDisposal />
+  <SharedPageHero
+    eyebrow="Tarifs du taxi moto à Paris"
+    title="Des prix clairs, connus dès la réservation"
+    lead="Forfaits aéroports et gares, mise à disposition à l'heure ou course au kilomètre : vous connaissez le montant avant de confirmer."
+    :highlights="heroHighlights"
+    :breadcrumbs="[{ label: 'Tarifs' }]"
+  >
+    <template #actions>
+      <v-btn to="/booking" class="btn btn-primary" flat>Estimer ma course</v-btn>
+      <v-btn href="tel:+33681937825" class="btn" variant="text" prepend-icon="mdi-phone-outline">06 81 93 78 25</v-btn>
+    </template>
+    <template #aside>
+      <SharedHeroCard
+        v-if="heroRows.length"
+        eyebrow="Forfaits au départ de Paris"
+        title="Nos tarifs repères"
+        :rows="heroRows"
+        note="Montants HT, TVA ajoutée au devis"
+        :link="{ to: '/booking', label: 'Estimer mon trajet' }"
+      />
+    </template>
+  </SharedPageHero>
+  <PricingOffers />
   <PricingPriceDetail />
+  <SharedSectionQuestions />
+  <SharedSectionSupport>
+    <template #title>Un trajet sur mesure&nbsp;?</template>
+  </SharedSectionSupport>
 </template>
 
 <style lang="scss" scoped>
-.hero-banner {
-  background: linear-gradient(
-      (0deg, rgba(0, 0, 0, 0.37) 0%, rgba(0, 0, 0, 0.37) 100%)
-    ),
-    url("/images/pricing/banner.webp");
-  min-height: 380px;
-  background-size: cover;
-  background-position: 50% 20%;
 
-  .hero-subtitle {
-    color: var(--white, #fff);
-    font-family: "Barlow Condensed", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 300;
-    line-height: 150%;
-    margin-top: 100px;
-    text-transform: uppercase;
-  }
-
-  .hero-title {
-    color: var(--white, #fff);
-  }
-}
 
 @media (max-width: 960px) {
-  .hero-banner {
-    background-position: 40% 0%;
-  }
+  
   .title {
     color: var(--white, #fff);
     font-size: 35px;

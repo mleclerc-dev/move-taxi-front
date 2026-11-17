@@ -1,259 +1,159 @@
 <script setup lang="ts">
+const props = withDefaults(defineProps<{ overlay?: boolean }>(), { overlay: false });
+
 const drawer = ref<boolean>(false);
+
+// Header transparent tant que l'on est en haut d'une page à hero sombre
+const scrolled = ref(false);
+const onScroll = () => (scrolled.value = window.scrollY > 24);
+
+onMounted(() => {
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+});
+
+onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
+
+const isTransparent = computed(() => props.overlay && !scrolled.value && !drawer.value);
 
 const route = useRoute();
 
 const { isAuthenticated } = useAuth();
 
+const PHONE_NUMBER = "+33681937825";
+const PHONE_LABEL = "06 81 93 78 25";
+
 const isActiveEquipmentMenu = computed((): boolean =>
-  route.matched.some(({ path }) => path.startsWith("/equipments"))
+  route.path.startsWith("/equipments")
 );
 
-const navigationItems = ref<Array<any>>([
+const accountLink = computed(() =>
+  isAuthenticated.value
+    ? { to: "/account/home", label: "Mon compte" }
+    : { to: "/auth/login", label: "Connexion" }
+);
+
+const navigationItems = [
+  { title: "Accueil", href: "/" },
+  { title: "Business", href: "/business" },
+  { title: "Tarifs", href: "/pricing" },
   {
-    title: "Accueil",
-    href: "/",
+    title: "Équipements",
+    children: [
+      { title: "Véhicules", href: "/equipments/vehicles" },
+      { title: "Sécurité", href: "/equipments/security" },
+    ],
   },
-  {
-    title: "Business",
-    href: "/business",
-  },
-  {
-    title: "Tarifs",
-    href: "/pricing",
-  },
-  {
-    title: "Equipements",
-    href: "/equipments",
-  },
-  {
-    title: "À propos",
-    href: "/about",
-  },
-]);
+  { title: "À propos", href: "/about" },
+];
+
+// Installation de l'application (PWA), proposée lorsque le navigateur le permet
+const { $pwa } = useNuxtApp();
+const canInstallApp = computed(() => Boolean($pwa?.showInstallPrompt?.value && !$pwa?.isPWAInstalled?.value));
+const installApp = () => $pwa?.install();
+
+// Referme le menu mobile à chaque navigation
+watch(
+  () => route.fullPath,
+  () => (drawer.value = false)
+);
 </script>
 
 <template>
-  <v-app-bar fixed flat color="white" height="80">
-    <v-container class="d-inline-flex align-center">
-      <NuxtLink class="mr-5 flex-shrink-0" to="/">
-        <v-img width="150" src="/images/logo.svg" alt="Move Taxi Moto" />
+  <v-app-bar flat height="80" class="site-header" :class="{ 'site-header--transparent': isTransparent }">
+    <v-container class="site-header__inner">
+      <NuxtLink class="site-header__logo" to="/" aria-label="Move Taxi Moto, accueil">
+        <img src="/images/logo.svg" width="150" height="48" alt="Move Taxi Moto" />
       </NuxtLink>
-      <v-spacer />
-      <nav
-        aria-label="main-navigation"
-        class="main-nav d-none d-md-flex d-lg-flex"
-      >
+
+      <nav aria-label="Navigation principale" class="site-nav">
         <ul>
-          <li v-for="navItem in navigationItems">
-            <template v-if="navItem.title == 'Equipements'">
-              <v-menu>
-                <template v-slot:activator="{ props }">
-                  <a
-                    href="#"
-                    :class="{ active: isActiveEquipmentMenu }"
-                    @click.prevent
-                    v-bind="props"
-                    >Equipements
-                  </a>
-                </template>
-                <v-list class="mt-3">
-                  <v-list-item>
-                    <NuxtLink to="/equipments/vehicles" activeClass="active">
-                      Véhicules
-                    </NuxtLink>
-                  </v-list-item>
-                  <v-list-item>
-                    <NuxtLink to="/equipments/security" activeClass="active">
-                      Sécurité
-                    </NuxtLink>
-                  </v-list-item>
-                </v-list>
-              </v-menu>
-            </template>
-            <template v-else>
-              <NuxtLink activeClass="active" :href="navItem.href">
-                {{ navItem.title }}
-              </NuxtLink>
-            </template>
+          <li v-for="navItem in navigationItems" :key="navItem.title">
+            <v-menu v-if="navItem.children" location="bottom start" offset="12">
+              <template #activator="{ props, isActive }">
+                <button
+                  type="button"
+                  class="site-nav__link"
+                  :class="{ active: isActiveEquipmentMenu }"
+                  :aria-expanded="isActive"
+                  v-bind="props"
+                >
+                  {{ navItem.title }}
+                  <v-icon size="16" icon="mdi-chevron-down" aria-hidden="true" />
+                </button>
+              </template>
+              <v-list class="site-nav__submenu" density="comfortable">
+                <v-list-item
+                  v-for="child in navItem.children"
+                  :key="child.href"
+                  :to="child.href"
+                  :title="child.title"
+                />
+              </v-list>
+            </v-menu>
+            <NuxtLink v-else class="site-nav__link" active-class="active" exact-active-class="active" :to="navItem.href">
+              {{ navItem.title }}
+            </NuxtLink>
           </li>
         </ul>
       </nav>
-      <v-spacer />
-      <span class="phone-action">
-        <a href="tel:+33681937825">
-          <v-btn
-            class="mr-2"
-            color="primary"
-            density="compact"
-            icon="mdi-phone-outline"
-            variant="outlined"
-            size="small"
-          ></v-btn>
-          <span class="phone-number">(+33) 6 81 93 78 25</span>
+
+      <div class="site-header__actions">
+        <a class="site-header__phone" :href="`tel:${PHONE_NUMBER}`">
+          <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
+          {{ PHONE_LABEL }}
         </a>
-      </span>
-      <v-spacer />
-      <nav aria-label="actions" class="actions">
-        <template v-if="isAuthenticated">
-          <v-btn to="/auth/login" class="d-none d-sm-flex btn"
-            >Mon compte</v-btn
-          >
-        </template>
-        <template v-else>
-          <v-btn to="/auth/login" class="d-none d-md-flex btn">Connexion</v-btn>
-        </template>
-        <v-btn to="/booking" class="d-none d-md-flex btn btn-primary"
-          >Réserver</v-btn
-        >
-      </nav>
-      <v-spacer />
-      <span class="d-flex d-md-none d-lg-none">
-        <v-app-bar-nav-icon
-          aria-label="Ouvrir le menu"
-          @click="drawer = !drawer"
-          color="primary"
-        ></v-app-bar-nav-icon>
-      </span>
+        <NuxtLink class="site-nav__link site-header__account" :to="accountLink.to">
+          {{ accountLink.label }}
+        </NuxtLink>
+        <v-btn to="/booking" class="btn btn-primary site-header__cta" flat>Réserver</v-btn>
+      </div>
+
+      <v-app-bar-nav-icon
+        class="site-header__burger"
+        aria-label="Ouvrir le menu"
+        :aria-expanded="drawer"
+        @click="drawer = !drawer"
+      />
     </v-container>
   </v-app-bar>
-  <v-navigation-drawer
-    app
-    style="height: 500px"
-    v-model="drawer"
-    temporary
-    location="top"
-  >
-    <nav class="mobile-nav" aria-label="main-navigation">
-      <v-list class="text-center">
-        <template v-for="navItem in navigationItems">
-          <template v-if="navItem.title == 'Equipements'">
-            <v-list-item>
-              <NuxtLink to="/equipments/vehicles" activeClass="text-active">
-                Véhicules
-              </NuxtLink>
-            </v-list-item>
-            <v-list-item>
-              <NuxtLink to="/equipments/security" activeClass="text-active">
-                Sécurité
-              </NuxtLink>
-            </v-list-item>
+
+  <v-navigation-drawer v-model="drawer" temporary location="right" width="320" :order="-1" class="mobile-menu">
+    <div class="mobile-menu__header">
+      <img src="/images/logo.svg" width="120" height="38" alt="" />
+      <v-btn icon="mdi-close" variant="text" aria-label="Fermer le menu" @click="drawer = false" />
+    </div>
+    <nav aria-label="Navigation principale (mobile)">
+      <ul class="mobile-menu__list">
+        <template v-for="navItem in navigationItems" :key="navItem.title">
+          <template v-if="navItem.children">
+            <li v-for="child in navItem.children" :key="child.href">
+              <NuxtLink :to="child.href" active-class="active">{{ child.title }}</NuxtLink>
+            </li>
           </template>
-          <template v-else>
-            <v-list-item>
-              <NuxtLink activeClass="text-primary" :href="navItem.href">
-                {{ navItem.title }}
-              </NuxtLink>
-            </v-list-item>
-          </template>
+          <li v-else>
+            <NuxtLink :to="navItem.href" exact-active-class="active">{{ navItem.title }}</NuxtLink>
+          </li>
         </template>
-        <div class="my-5">
-          <span class="phone-action">
-            <v-btn
-              class="mr-2"
-              color="primary"
-              density="compact"
-              icon="mdi-phone-outline"
-              variant="outlined"
-              size="small"
-            ></v-btn>
-            <span class="phone-number">(+33) 6 81 93 78 25</span>
-          </span>
-        </div>
-        <div class="my-5">
-          <v-btn
-            style="max-width: 200px"
-            to="/auth/login"
-            flat
-            class="btn text-center mx-auto"
-            >{{ isAuthenticated ? "Mon compte" : "Connexion" }}</v-btn
-          >
-        </div>
-        <div class="my-5">
-          <v-btn
-            style="max-width: 200px"
-            to="/booking"
-            class="btn text-center mx-auto btn-primary"
-            >Réserver</v-btn
-          >
-        </div>
-      </v-list>
+      </ul>
     </nav>
+    <div class="mobile-menu__footer">
+      <a class="site-header__phone" :href="`tel:${PHONE_NUMBER}`">
+        <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
+        {{ PHONE_LABEL }}
+      </a>
+      <v-btn :to="accountLink.to" class="btn" variant="text" block>{{ accountLink.label }}</v-btn>
+      <v-btn to="/booking" class="btn btn-primary" flat block>Réserver une course</v-btn>
+      <v-btn
+        v-if="canInstallApp"
+        class="btn"
+        variant="text"
+        block
+        prepend-icon="mdi-cellphone-arrow-down"
+        @click="installApp"
+      >
+        Installer l'application
+      </v-btn>
+    </div>
   </v-navigation-drawer>
 </template>
-
-<style lang="scss">
-header {
-  nav.main-nav {
-    align-items: center;
-
-    ul {
-      display: inline-flex;
-      align-items: center;
-      gap: 30px;
-    }
-  }
-  nav.actions {
-    display: flex;
-    gap: 10px;
-  }
-}
-
-nav a,
-.v-list-item__content a {
-  font-family: "Barlow Condensed", sans-serif;
-  color: var(--gray-800, #27272a);
-  font-size: 18px;
-  font-weight: 300;
-  display: inline-block;
-  position: relative;
-  white-space: nowrap;
-  line-height: 150%;
-  text-transform: uppercase;
-
-  &::after,
-  &.active::after {
-    content: "";
-    position: absolute;
-    width: 50%;
-    transform: scaleX(0);
-    height: 1px;
-    bottom: -4px;
-    left: 0;
-    background-color: var(--gray-800, #27272a);
-    transform-origin: bottom right;
-    transition: transform 0.25s ease-out;
-  }
-
-  &.active::after,
-  &:hover::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
-  }
-}
-
-// Numéro affiché uniquement lorsque la largeur permet de tout aligner sur une ligne
-.phone-action {
-  display: none;
-  align-items: center;
-  white-space: nowrap;
-
-  @media (min-width: 1280px) {
-    display: inline-flex;
-  }
-
-  .phone-number {
-    color: var(--gray-800, #27272a);
-    font-family: "Barlow", sans-serif;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 150%; /* 21px */
-    letter-spacing: 2.8px;
-    text-transform: uppercase;
-  }
-}
-.v-btn--icon .v-icon {
-  --v-icon-size-multiplier: 0.85;
-}
-</style>

@@ -6,8 +6,9 @@ import AppSnackbar from "~/components/layouts/AppSnackbar.vue";
 
 <template>
   <v-app>
+    <a href="#contenu" class="skip-link">Aller au contenu</a>
     <AppAuthHeader />
-    <main class="auth-layout">
+    <main id="contenu" tabindex="-1" class="auth-layout">
       <slot />
     </main>
     <AppFooter />
@@ -15,16 +16,9 @@ import AppSnackbar from "~/components/layouts/AppSnackbar.vue";
   </v-app>
 </template>
 
-<style style="scoped">
-main.auth-layout > .v-application {
-  background: var(
-    --beige-50,
-    linear-gradient(
-      0deg,
-      rgba(242, 238, 239, 0.4) 0%,
-      rgba(242, 238, 239, 0.4) 100%
-    ),
-    #fff
-  ) !important;
+<style>
+main.auth-layout {
+  min-height: calc(100svh - 80px);
+  background: var(--color-cream);
 }
 </style>

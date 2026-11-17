@@ -1,160 +1,221 @@
 <script setup lang="ts">
 const { reviews } = useReview();
 
-const carouselProgress = ref<number>();
+const hasReviews = computed(
+  () => Array.isArray(reviews.value?.data) && reviews.value.data.length > 0
+);
 
-const progressBarValue = computed((): number => {
-  if (Array.isArray(reviews.value.data) && carouselProgress.value) {
-    return 100 * (carouselProgress.value / reviews.value.data.length);
-  } else {
-    return 0;
-  }
-});
+const averageRating = computed(() => Number(reviews.value?.average_rating ?? 0));
+
+const formattedAverage = computed(() =>
+  averageRating.value.toLocaleString("fr-FR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+);
+
+const hasGoogleReviews = computed(() => (reviews.value?.data ?? []).some((review: any) => review.source === "google"));
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 </script>
 
 <template>
-  <template v-if="Array.isArray(reviews?.data) && reviews?.data?.length > 0">
-    <section class="reviews">
-      <v-container>
-        <div class="review-container">
-          <v-row>
-            <v-col cols="12" lg="8">
-              <h2>Ce que nos clients disent de nous</h2>
-            </v-col>
-            <v-col class="d-flex align-center justify-lg-end" cols="12" lg="4">
-              <span class="text-white">
-                {{ parseFloat(reviews.average_rating).toFixed(2) }}
-              </span>
-              <v-rating
-                readonly
-                class="ml-2"
-                density="compact"
-                color="white"
-                half-increments
-                :modelValue="reviews.average_rating"
-              ></v-rating>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-card flat max-width="100%" height="200" color="transparent">
-              <v-card-text>
-                <v-carousel
-                  v-model="carouselProgress"
-                  height="200"
-                  hide-delimiters
-                  cycle
-                  :show-arrows="false"
-                >
-                  <template v-for="(review, i) in reviews.data" :key="review">
-                    <v-carousel-item :value="i + 1">
-                      <v-row>
-                        <v-col cols="12">
-                          <h3>{{ review.name }}</h3>
-                          <v-rating
-                            readonly
-                            density="compact"
-                            color="white"
-                            half-increments
-                            :modelValue="review.rating"
-                          ></v-rating>
-                        </v-col>
-                      </v-row>
-                      <v-row>
-                        <v-col cols="12">
-                          <p class="comment">
-                            {{ review.comment }}
-                          </p>
-                        </v-col>
-                      </v-row>
-                    </v-carousel-item>
-                  </template>
-                </v-carousel>
-              </v-card-text>
-            </v-card>
-          </v-row>
-          <v-row>
-            <v-col class="d-inline-flex align-center" cols="12" lg="3" md="6">
-              <v-row>
-                <v-col cols="12" md="2">
-                  <span class="current-slide"
-                    >0{{ carouselProgress }}</span
-                  ></v-col
-                >
-                <v-col class="d-inline-flex align-center">
-                  <v-progress-linear
-                    :model-value="progressBarValue"
-                    color="white"
-                  ></v-progress-linear
-                ></v-col>
-                <v-col class="d-inline-flex justify-md-end" cols="12" md="2">
-                  <span class="total-slide"
-                    >0{{ reviews?.data.length }}</span
-                  ></v-col
-                >
-              </v-row>
-            </v-col>
-          </v-row>
+  <section v-if="hasReviews" class="section reviews">
+    <v-container>
+      <div class="reviews__header">
+        <div>
+          <p class="eyebrow">Avis clients</p>
+          <h2 class="title">Ce que nos clients disent de nous</h2>
         </div>
-      </v-container>
-    </section>
-  </template>
+        <div class="reviews__score" :aria-label="`Note moyenne : ${formattedAverage} sur 5`">
+          <span class="reviews__score-value">{{ formattedAverage }}</span>
+          <div>
+            <span class="stars stars--lg" aria-hidden="true" :style="{ '--rating': averageRating }"></span>
+            <p class="reviews__score-count">{{ reviews.data.length }} avis publiés</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Défilement horizontal sur mobile : la liste doit être atteignable au clavier -->
+      <ul class="reviews__list" tabindex="0" aria-label="Avis clients">
+        <li
+          v-for="(review, index) in reviews.data"
+          :key="`${review.name}-${review.created_at}`"
+          v-reveal="(index % 3) * 120"
+          class="review-card"
+        >
+          <span class="stars" role="img" :aria-label="`Note : ${review.rating} sur 5`" :style="{ '--rating': review.rating }"></span>
+          <blockquote class="review-card__comment">{{ review.comment }}</blockquote>
+          <footer class="review-card__author">
+            <span class="review-card__avatar" aria-hidden="true">{{ review.name?.charAt(0) }}</span>
+            <span>
+              <strong>{{ review.name }}</strong>
+              <span v-if="review.created_at" class="review-card__date">{{ formatDate(review.created_at) }}</span>
+            </span>
+            <span v-if="review.source === 'google'" class="review-card__source">
+              <img src="/images/icons/google.svg" alt="" width="14" height="14" />
+              Avis Google
+            </span>
+          </footer>
+        </li>
+      </ul>
+      <p v-if="hasGoogleReviews" class="reviews__notice">
+        Les avis Google sont publiés automatiquement sur ce site, sans tri ni modération.
+      </p>
+    </v-container>
+  </section>
 </template>
 
-<style lang="scss" scoped>
-.reviews {
-  background: linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.8) 0%,
-      rgba(0, 0, 0, 0.8) 100%
-    ),
-    url("/images/reviews/banner.webp");
-  background-size: cover;
-  min-height: 500px;
-  background-position: 50% 50%;
+<style lang="scss">
+// Étoiles statiques (non interactives) : remplissage proportionnel à la note
+.stars {
+  --star-size: 16px;
+  display: inline-block;
+  font-size: var(--star-size);
+  line-height: 1;
+  letter-spacing: 3px;
 
-  .review-container {
-    padding: 80px;
+  &::before {
+    content: "★★★★★";
+    background: linear-gradient(90deg, var(--color-accent) calc(var(--rating) / 5 * 100%), var(--color-border) calc(var(--rating) / 5 * 100%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
-  h2 {
-    color: var(--white, #fff);
-    font-family: "Gilda Display", sans-serif;
-    font-size: 36px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
+  &.stars--lg {
+    --star-size: 20px;
+  }
+}
+
+.reviews__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.reviews__score {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reviews__score-value {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.reviews__score-count {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.reviews__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(280px, 85%);
+  gap: var(--space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: var(--space-2);
+
+  @media (min-width: 840px) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+
+.review-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  scroll-snap-align: start;
+  transition:
+    box-shadow var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+
+  // Guillemet doré en filigrane
+  &::after {
+    content: "”";
+    position: absolute;
+    top: 8px;
+    right: var(--space-3);
+    font-family: var(--font-display);
+    font-size: 72px;
+    line-height: 1;
+    color: var(--color-accent);
+    opacity: 0.25;
+    pointer-events: none;
   }
 
-  .v-carousel-item {
-    h3 {
-      color: var(--white, #fff);
-      font-family: "Gilda Display", sans-serif;
-      font-size: 20px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-      margin-top: 20px;
-    }
-
-    .comment {
-      color: var(--white, #fff);
-      font-family: "Barlow", sans-serif;
-      font-size: 16px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
-    }
+  &:hover {
+    box-shadow: var(--shadow-card);
+    transform: translateY(-2px);
   }
+}
 
-  .current-slide,
-  .total-slide {
-    color: var(--white, #fff);
-    font-family: "Gilda Display", sans-serif;
-    font-size: 18px;
-    font-style: normal;
+.review-card__comment {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text);
+}
 
-    font-weight: 400;
-    line-height: 150%;
+.review-card__author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+
+  strong {
+    display: block;
+    font-weight: 500;
   }
+}
+
+.review-card__avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.review-card__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.reviews__notice {
+  margin-top: var(--space-3);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.review-card__date {
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 </style>

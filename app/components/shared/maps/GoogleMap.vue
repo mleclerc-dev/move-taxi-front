@@ -4,6 +4,8 @@ import debounce from "lodash/debounce.js";
 const PARIS_CENTER = { lat: 48.866667, lng: 2.333333 };
 
 const mapElement = ref<HTMLElement | null>(null);
+// Clé refusée ou API indisponible : on affiche une alternative plutôt que l'erreur brute de Google
+const mapUnavailable = ref(false);
 let map: google.maps.Map | null = null;
 let directionsService: google.maps.DirectionsService | null = null;
 let directionsRenderer: google.maps.DirectionsRenderer | null = null;
@@ -13,9 +15,14 @@ const { load: loadGoogleMaps } = useGoogleMaps();
 const { setSnackbar } = useSnackbar();
 
 onMounted(async () => {
+  (window as any).gm_authFailure = () => {
+    mapUnavailable.value = true;
+  };
+
   try {
     await loadGoogleMaps();
   } catch {
+    mapUnavailable.value = true;
     setSnackbar({
       type: "error",
       show: true,
@@ -165,13 +172,63 @@ watch(
 </script>
 
 <template>
-  <div id="map" ref="mapElement"></div>
+  <div class="map-wrapper">
+    <div id="map" ref="mapElement"></div>
+    <div v-if="mapUnavailable" class="map-fallback">
+      <v-icon icon="mdi-map-marker-off-outline" size="40" aria-hidden="true" />
+      <p class="map-fallback__title">La carte est momentanément indisponible</p>
+      <p class="map-fallback__text">Réservez directement par téléphone, nous vous répondons du lundi au samedi de 7h00 à 20h00.</p>
+      <v-btn href="tel:+33681937825" class="btn btn-primary" flat prepend-icon="mdi-phone-outline">06 81 93 78 25</v-btn>
+    </div>
+  </div>
 </template>
 
 <style>
+.map-wrapper {
+  position: relative;
+}
+
 #map {
   display: block;
-  width: 100vw;
-  height: calc(100vh - 80px);
+  width: 100%;
+  height: calc(100svh - 80px);
+  min-height: 480px;
+}
+
+.map-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: var(--space-4) max(16px, calc((100vw - 1200px) / 2));
+  background:
+    linear-gradient(90deg, rgba(22, 19, 15, 0.92) 0%, rgba(22, 19, 15, 0.7) 60%),
+    url("/_ipx/w_1920&f_webp&q_80/images/reviews/banner.webp") center / cover;
+  color: #fff;
+
+  .v-icon {
+    color: var(--color-accent);
+  }
+}
+
+.map-fallback__title {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.2;
+}
+
+.map-fallback__text {
+  max-width: 44ch;
+  color: var(--color-text-inverse-muted);
+}
+
+@media (min-width: 1024px) {
+  .map-fallback {
+    padding-right: 560px;
+  }
 }
 </style>

@@ -36,10 +36,10 @@ onMounted(() => sendVerificationCode());
 </script>
 
 <template>
-  <section class="verify-account">
+  <section class="verify-account auth-scene">
     <v-row class="align-center">
       <v-col cols="12">
-        <v-card max-width="470" class="pa-5 mx-auto">
+        <v-card max-width="470" class="auth-card mx-auto">
           <v-card-title><h2>Validation</h2></v-card-title>
           <hr class="mt-2 mb-4 mx-4" />
           <v-card-text v-if="formErrors?.code">
@@ -94,13 +94,7 @@ onMounted(() => sendVerificationCode());
 
 <style lang="scss" scoped>
 .verify-account {
-  background: linear-gradient(
-      (0deg, rgba(0, 0, 0, 0.37) 0%, rgba(0, 0, 0, 0.37) 100%)
-    ),
-    url("/images/auth/banner.webp");
-  min-height: 100vh;
-  background-size: cover;
-  background-position: 50% 100%;
+  min-height: calc(100svh - 80px);
   z-index: 1;
   display: flex;
 
@@ -108,7 +102,7 @@ onMounted(() => sendVerificationCode());
     color: var(--gray-900, #18181b);
     text-align: center;
     /* text-3xl/Bold */
-    font-family: "Barlow", sans-serif;
+    font-family: var(--font-sans);
     font-size: 30px;
     font-style: normal;
     font-weight: 500;
@@ -121,7 +115,7 @@ onMounted(() => sendVerificationCode());
 
     .v-card-title {
       color: var(--gray-900, #18181b);
-      font-family: "Gilda Display", sans-serif;
+      font-family: var(--font-display);
       font-size: 18px;
       font-style: normal;
       font-weight: 400;
@@ -131,7 +125,7 @@ onMounted(() => sendVerificationCode());
     .v-card-subtitle {
       color: var(--gray-900, #18181b);
       /* text-base/Regular */
-      font-family: "Barlow", sans-serif;
+      font-family: var(--font-sans);
       font-size: 15px;
       font-style: normal;
       font-weight: 400;

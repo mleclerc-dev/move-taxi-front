@@ -4,12 +4,12 @@ definePageMeta({
 });
 
 useHead({
-  title: "Move taxi - Service de moto taxi à Paris - Connexion",
+  title: "Connexion",
 });
 </script>
 
 <template>
-  <section class="login">
+  <section class="login auth-scene">
     <v-row class="align-center">
       <v-col cols="12">
         <SharedAuthLoginCard />
@@ -20,13 +20,7 @@ useHead({
 
 <style lang="scss" scoped>
 .login {
-  background: linear-gradient(
-      (0deg, rgba(0, 0, 0, 0.37) 0%, rgba(0, 0, 0, 0.37) 100%)
-    ),
-    url("/images/auth/banner.webp");
-  min-height: 100vh;
-  background-size: cover;
-  background-position: 50% 100%;
+  min-height: calc(100svh - 80px);
   z-index: 1;
   display: flex;
 }

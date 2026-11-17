@@ -1,0 +1,49 @@
+// Design tokens Move Taxi Moto
+// Direction : premium sobre — noir chaud, crème, bordeaux de marque, accent champagne.
+:root {
+  // Couleurs
+  --color-brand: #571019;
+  --color-brand-hover: #6e1520;
+  --color-brand-soft: #f3e7e8;
+  --color-ink: #16130f;
+  --color-ink-soft: #2a2520;
+  --color-text: #1f1b17;
+  --color-text-muted: #5c544c; // 7:1 sur crème
+  --color-text-inverse: #f7f3ee;
+  --color-text-inverse-muted: #c9c0b5;
+  --color-cream: #faf7f4;
+  --color-sand: #f1ebe4;
+  --color-border: #e3dbd2;
+  --color-accent: #b08d57; // décoratif uniquement (filets, icônes sur fond sombre), jamais pour du texte sur fond clair
+  --color-accent-strong: #7d5f33; // doré lisible sur fond clair (≥ 4,9:1 sur blanc, crème et sable)
+
+  // Anciennes variables utilisées par les composants
+  --brand-900: var(--color-brand);
+  --gray-900: var(--color-ink);
+  --gray-800: var(--color-text);
+  --gray-700: #3f3a35;
+  --gray-600: var(--color-text-muted);
+
+  // Typographie
+  --font-display: "Gilda Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  // Espacements (rythme 8px)
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-12: 96px;
+  --section-padding: clamp(56px, 7vw, 96px);
+
+  // Formes & effets
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --shadow-card: 0 1px 2px rgba(22, 19, 15, 0.06), 0 8px 24px rgba(22, 19, 15, 0.06);
+  --shadow-raised: 0 2px 4px rgba(22, 19, 15, 0.08), 0 18px 40px rgba(22, 19, 15, 0.14);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 220ms;
+}

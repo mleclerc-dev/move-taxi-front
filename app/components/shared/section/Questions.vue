@@ -1,16 +1,46 @@
 <script setup lang="ts">
 const { questions } = useQuestion();
+
+const stripHtml = (html: string) => String(html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+// Données structurées FAQPage : à activer sur une seule page (sinon contenu FAQ dupliqué entre pages)
+const props = withDefaults(defineProps<{ structuredData?: boolean }>(), { structuredData: false });
+
+useHead({
+  script: computed(() =>
+    props.structuredData && Array.isArray(questions.value?.data) && questions.value.data.length > 0
+      ? [
+          {
+            type: "application/ld+json",
+            key: "faq",
+            innerHTML: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: questions.value.data.map((question: any) => ({
+                "@type": "Question",
+                name: stripHtml(question.question),
+                acceptedAnswer: { "@type": "Answer", text: stripHtml(question.answer) },
+              })),
+            }),
+          },
+        ]
+      : []
+  ),
+});
 </script>
 
 <template>
   <template
     v-if="Array.isArray(questions?.data) && questions?.data?.length > 0"
   >
-    <section class="faq">
-      <v-container>
-        <h2 class="text-center text-lg-left">Foire aux questions</h2>
-        <v-expansion-panels variant="accordion" class="my-5">
-          <v-expansion-panel v-for="question in questions.data">
+    <section class="section section--sand faq">
+      <v-container class="faq__container">
+        <div class="faq__intro">
+          <p class="eyebrow">FAQ</p>
+          <h2 class="title">Questions fréquentes</h2>
+        </div>
+        <v-expansion-panels variant="accordion" class="faq__panels">
+          <v-expansion-panel v-for="question in questions.data" :key="question.id ?? question.question" eager>
             <template #title>
               <div v-html="question.question"></div>
             </template>
@@ -25,38 +55,44 @@ const { questions } = useQuestion();
 </template>
 
 <style lang="scss">
-.faq {
-  padding: 20px 0px;
+.faq__container {
+  display: grid;
+  gap: var(--space-6);
 
-  h2 {
-    color: var(--gray-800, #27272a);
-    /* text-6xl/Medium */
-    font-family: "Gilda Display", sans-serif;
-    font-size: 36px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
   }
+}
 
-  .v-expansion-panel,
-  .v-expansion-panel-text__wrapper {
-    color: var(--gray-800, #27272a);
-    /* text-lg/Medium */
-    font-family: "Barlow", sans-serif;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
+.faq__panels {
+  .v-expansion-panel {
+    background: transparent !important;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0 !important;
+    color: var(--color-text);
   }
 
   .v-expansion-panel__shadow {
     box-shadow: none;
   }
 
-  .v-expansion-panel-title--active > .v-expansion-panel-title__overlay,
-  .v-expansion-panel-title[aria-haspopup="menu"][aria-expanded="true"]
-    > .v-expansion-panel-title__overlay {
-    opacity: 0;
+  .v-expansion-panel-title {
+    padding: var(--space-3) 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  .v-expansion-panel-title__overlay {
+    opacity: 0 !important;
+  }
+
+  .v-expansion-panel-text__wrapper {
+    padding: 0 0 var(--space-3);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-text-muted);
   }
 }
 </style>

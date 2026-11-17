@@ -1,23 +1,51 @@
-.v-btn {
-  &.btn {
-    display: flex;
-    padding: 8px 24px;
-    justify-content: center;
-    align-items: center;
-    border-radius: 0px;
-    gap: 10px;
-    align-self: stretch;
+// Boutons du site (API historique conservée : .btn, .btn-primary)
+.v-btn.btn {
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.12em;
+  transition:
+    background-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
 
-    .v-btn__content {
-      font-family: "Barlow Condensed", sans-serif;
-      font-weight: 300;
-      font-size: 16px;
+  .v-btn__content {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  // Bouton secondaire par défaut : contour
+  &:not(.btn-primary) {
+    border: 1px solid currentColor;
+  }
+
+  &.btn-primary {
+    background: var(--color-brand);
+    color: #fff;
+
+    &:hover {
+      background: var(--color-brand-hover);
     }
 
-    &.btn-primary {
-      background: var(--brand-900, #571019);
-      border-radius: none;
-      color: white;
+    // Désactivé : neutre et lisible plutôt qu'un bordeaux délavé
+    &.v-btn--disabled {
+      opacity: 1;
+      background: var(--color-sand);
+      color: var(--color-text-muted);
+
+      .v-btn__overlay {
+        display: none;
+      }
     }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &.btn-light {
+    color: #fff;
   }
 }

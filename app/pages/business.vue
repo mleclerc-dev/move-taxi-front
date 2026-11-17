@@ -1,9 +1,10 @@
 <script lang="ts" setup>
+
 useSeoMeta({
-  title: "Move taxi - Service de moto taxi à Paris - Business",
-  description: "Move Taxi Moto pour les entreprises : déplacements professionnels rapides en moto taxi à Paris, facturation simplifiée et chauffeurs expérimentés.",
-  ogTitle: "Move Taxi Moto - Business",
-  ogDescription: "Move Taxi Moto pour les entreprises : déplacements professionnels rapides en moto taxi à Paris, facturation simplifiée et chauffeurs expérimentés.",
+  title: "Taxi moto pour les entreprises à Paris",
+  description: "Taxi moto pour les entreprises à Paris : mise à disposition d'un chauffeur à l'heure, rendez-vous et tournées en Île-de-France, paiement par virement.",
+  ogTitle: "Taxi moto pour les entreprises à Paris",
+  ogDescription: "Taxi moto pour les entreprises à Paris : mise à disposition d'un chauffeur à l'heure, rendez-vous et tournées en Île-de-France, paiement par virement.",
 });
 
 const redirectBooking = () => {
@@ -14,32 +15,62 @@ const redirectBooking = () => {
 
   router.push({ name: "booking" });
 };
+
+// Repères clés affichés en pied de hero
+const heroHighlights = [
+  { icon: "mdi-briefcase-clock-outline", label: "À l'heure, à la demi-journée ou à la journée" },
+  { icon: "mdi-map-marker-path", label: "Paris et toute l'Île-de-France" },
+  { icon: "mdi-tag-check-outline", label: "Paiement par virement" },
+];
+
+// Fiche du hero : barème de mise à disposition configuré dans l'administration
+const { prices } = usePrice();
+
+const euros = (amount: unknown) =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(amount));
+
+const durationLabel = (hours: number) =>
+  hours === 4 ? "Demi-journée" : hours === 8 ? "Journée" : hours === 1 ? "1 heure" : `${hours} heures`;
+
+const heroRows = computed(() =>
+  [...(prices.value?.setting_prices?.price_duration_scales ?? [])]
+    .sort((a: any, b: any) => Number(a.hour) - Number(b.hour))
+    .slice(0, 4)
+    .map((scale: any) => ({
+      label: durationLabel(Number(scale.hour)),
+      // Durée précisée seulement quand le libellé ne la donne pas déjà
+      detail: [4, 8].includes(Number(scale.hour)) ? `${scale.hour} h avec chauffeur` : undefined,
+      value: euros(scale.amount),
+    }))
+);
 </script>
 
 <template>
-  <section class="hero-banner">
-    <v-container>
-      <v-row>
-        <v-col cols="12" lg="6" class="d-flex flex-column justify-center">
-          <h2 class="hero-subtitle">Mise à disposition</h2>
-          <h1 class="title hero-title">
-            Une couverture Moto Taxi dans toute l'Ile de France pour vos
-            collaborateurs
-          </h1>
-          <v-btn @click="redirectBooking()" class="mt-5 btn"
-            >Réservez votre mise à disposition</v-btn
-          >
-        </v-col>
-        <v-col cols="12" lg="6" class="d-none d-lg-flex justify-end">
-          <img src="/images/business/banner-2.webp" alt="Moto Move Taxi Moto en course dans Paris" />
-        </v-col>
-      </v-row>
-    </v-container>
-  </section>
+  <SharedPageHero
+    eyebrow="Business · Mise à disposition"
+    title="Une couverture moto taxi dans toute l'Île-de-France pour vos collaborateurs"
+    lead="Tournées vers des sites franciliens, rendez-vous professionnels dans tout Paris ou journée de courses effrénées : un chauffeur reste à votre disposition le temps qu'il faut."
+    :highlights="heroHighlights"
+    :breadcrumbs="[{ label: 'Business' }]"
+  >
+    <template #actions>
+      <v-btn class="btn btn-primary" flat @click="redirectBooking()">Réserver une mise à disposition</v-btn>
+      <v-btn to="/pricing#disposal" class="btn" variant="text">Voir les tarifs</v-btn>
+    </template>
+    <template #aside>
+      <SharedHeroCard
+        v-if="heroRows.length"
+        eyebrow="Mise à disposition"
+        title="Un chauffeur, le temps qu'il faut"
+        :rows="heroRows"
+        note="Montants HT · paiement par virement"
+        :link="{ to: '/pricing#disposal', label: 'Voir le détail' }"
+      />
+    </template>
+  </SharedPageHero>
   <BusinessOperation />
   <BusinessServices />
   <SharedSectionMoveProposal
-    class="bg-beige-100 pb-10"
     title="Tous nos services"
   ></SharedSectionMoveProposal>
   <SharedSectionSupport>
@@ -47,60 +78,3 @@ const redirectBooking = () => {
   </SharedSectionSupport>
 </template>
 
-<style lang="scss" scoped>
-.hero-banner {
-  background: linear-gradient(
-      (0deg, rgba(0, 0, 0, 0.27) 0%, rgba(0, 0, 0, 0.27) 100%)
-    ),
-    url("/images/business/banner.webp");
-  min-height: 520px;
-  background-size: cover;
-  background-position: 50% 20%;
-
-  .hero-subtitle {
-    color: var(--white, #fff);
-    font-family: "Barlow Condensed", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 300;
-    line-height: 150%;
-    margin-top: 60px;
-    text-transform: uppercase;
-  }
-
-  .btn {
-    max-width: 300px;
-  }
-
-  img {
-    position: absolute;
-    width: 470px;
-  }
-
-  .hero-title {
-    color: var(--white, #fff);
-  }
-}
-
-.bg-beige-100 {
-  background: var(
-    --beige-50,
-    linear-gradient(
-      0deg,
-      rgba(242, 238, 239, 0.4) 0%,
-      rgba(242, 238, 239, 0.4) 100%
-    ),
-    #fff
-  );
-}
-
-@media (max-width: 960px) {
-  .hero-banner {
-    background-position: 0% 0%;
-  }
-  .title {
-    color: var(--white, #fff);
-    font-size: 35px;
-  }
-}
-</style>

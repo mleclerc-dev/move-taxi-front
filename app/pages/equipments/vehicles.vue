@@ -1,85 +1,54 @@
 <script lang="ts" setup>
+
 useSeoMeta({
-  title: "Move taxi - Service de moto taxi à Paris - Véhicules",
-  description: "La flotte Move Taxi Moto : des motos confortables et entretenues, adaptées au transport de passagers à Paris.",
-  ogTitle: "Move Taxi Moto - Véhicules",
-  ogDescription: "La flotte Move Taxi Moto : des motos confortables et entretenues, adaptées au transport de passagers à Paris.",
+  title: "Nos motos taxi : Honda Goldwing",
+  description: "Voyagez en taxi moto à bord de nos Honda Goldwing : selle ergonomique, carénage, enceintes passager et protection pluie. Le confort haut de gamme à Paris.",
+  ogTitle: "Nos motos taxi : Honda Goldwing",
+  ogDescription: "Voyagez en taxi moto à bord de nos Honda Goldwing : selle ergonomique, carénage, enceintes passager et protection pluie. Le confort haut de gamme à Paris.",
 });
+
+// Repères clés affichés en pied de hero
+const heroHighlights = [
+  { icon: "mdi-seat-recline-extra", label: "Selle ergonomique et carénage" },
+  { icon: "mdi-speaker", label: "Enceintes passager" },
+  { icon: "mdi-weather-pouring", label: "Protection pluie fournie" },
+];
+
+// Fiche du hero : confort passager de la Honda Goldwing
+const heroRows = [
+  { label: "Selle ergonomique", detail: "Un soutien optimal, même sur les longs trajets" },
+  { label: "Carénage et pare-brise réglable", detail: "Moins de turbulences et de bruit du vent" },
+  { label: "Enceintes passager", detail: "Une qualité audio de premier ordre" },
+  { label: "Jupe de protection", detail: "Contre la pluie, le vent et les débris de la route" },
+];
 </script>
 
 <template>
-  <section class="hero-banner">
-    <v-container>
-      <v-row>
-        <v-col
-          cols="12"
-          lg="6"
-          class="hero-section d-flex flex-column justify-center"
-        >
-          <h2 class="hero-subtitle">Équipements</h2>
-          <h1 class="title hero-title">Véhicules</h1>
-        </v-col>
-        <v-col cols="12" lg="6" class="d-none d-lg-flex justify-end">
-          <img
-            src="/images/equipments/vehicles/banner2.webp"
-            alt="Équipements de sécurité fournis aux passagers"
-          />
-        </v-col>
-      </v-row>
-    </v-container>
-  </section>
+  <SharedPageHero
+    eyebrow="La flotte du taxi moto"
+    title="Nos motos"
+    lead="Installé confortablement à l'arrière de nos Goldwing, profitez d'un trajet fluide et serein jusqu'à destination."
+    :highlights="heroHighlights"
+    :breadcrumbs="[{ label: 'Équipements' }, { label: 'Véhicules' }]"
+  >
+    <template #aside>
+      <SharedHeroCard
+        eyebrow="Notre flotte"
+        title="Honda Goldwing 1800"
+        :rows="heroRows"
+        :link="{ to: '/equipments/security', label: 'Nos équipements de sécurité' }"
+      />
+    </template>
+  </SharedPageHero>
   <EquipmentsVehicles />
+  <HomeStatement />
   <SharedSectionMoveProposal
-    class="mb-10"
     title="Nos services"
   ></SharedSectionMoveProposal>
   <SharedSectionSupport>
     <template #title>
-      Vous avez des questions sur nos services ?
+      Vous avez des questions sur nos services&nbsp;?
     </template></SharedSectionSupport
   >
 </template>
 
-<style lang="scss" scoped>
-.hero-banner {
-  background: linear-gradient(
-      (0deg, rgba(0, 0, 0, 0.27) 0%, rgba(0, 0, 0, 0.27) 100%)
-    ),
-    url("/images/equipments/vehicles/banner.webp");
-  height: 350px;
-  background-size: cover;
-  background-position: 50% 20%;
-
-  .hero-subtitle {
-    color: var(--white, #fff);
-    font-family: "Barlow Condensed", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 300;
-    line-height: 150%;
-    position: absolute;
-    top: 100px;
-    text-transform: uppercase;
-  }
-
-  img {
-    max-height: 470px;
-  }
-
-  .hero-title {
-    top: 120px;
-    position: absolute;
-    color: var(--white, #fff);
-  }
-}
-
-@media (max-width: 960px) {
-  .hero-banner {
-    background-position: 35% 0%;
-  }
-  .title {
-    color: var(--white, #fff);
-    font-size: 35px;
-  }
-}
-</style>

@@ -1,128 +1,132 @@
+<script setup lang="ts">
+const commitments = [
+  {
+    icon: "mdi-tag-check-outline",
+    title: "Maîtrise",
+    text: "Prix forfaitaires connus dès la commande. Vous pouvez annuler gratuitement votre commande jusqu'à 24 heures avant la prise en charge.",
+  },
+  {
+    icon: "mdi-clock-fast",
+    title: "Rapidité",
+    text: "Grâce à notre expertise de la circulation parisienne, nous anticipons précisément la durée de vos trajets : fini les embouteillages et les retards.",
+  },
+  {
+    icon: "mdi-shield-check-outline",
+    title: "Sécurité",
+    text: "Tous nos chauffeurs sont des professionnels expérimentés. Casque, veste, gants et protection anti-pluie sont fournis par Move.",
+  },
+];
+</script>
+
 <template>
-  <section>
-    <v-container class="experience">
-      <v-row>
-        <v-col class="d-flex justify-center align-center" cols="12" lg="4" md="5">
-          <h2 class="title mt-0">Bien plus qu'un simple moyen de transport</h2>
-        </v-col>
-        <v-col class="d-flex justify-center align-center" cols="12" lg="8" md="7">
-          <p class="description">
-            Nous mettons un point d'honneur à vous offrir une expérience de
-            voyage luxueuse, où chaque instant est pensé pour votre
-            satisfaction. Réservez dès maintenant et laissez-nous vous faire
-            découvrir le véritable sens du service haut de gamme.
-          </p>
-        </v-col>
-      </v-row>
-    </v-container>
-  </section>
-  <section class="services">
+  <section class="section commitments">
     <v-container>
-      <h2 class="title text-white text-center text-lg-left">
-        Un service adapté à vos besoins
-      </h2>
-      <v-row class="my-7">
-        <v-col cols="12" md="4">
-          <v-card class="mx-auto pb-5" max-width="450">
-            <v-card-text class="pb-0">
-              <img src="/images/icons/currency-euro.svg" alt="" />
-            </v-card-text>
-            <v-card-title class="pt-0">Maîtrise</v-card-title>
-            <v-card-text>
-              Prix forfaitaires connus dès la commande.<br />
-              Vous avez la possibilité d'annuler gratuitement votre commande
-              jusqu'à 24 heures avant la prise en charge.
-            </v-card-text>
-          </v-card>
-        </v-col>
-        <v-col cols="12" md="4">
-          <v-card class="mx-auto pb-5" max-width="450">
-            <v-card-text class="pb-0">
-              <img src="/images/icons/clock.svg" alt="" />
-            </v-card-text>
-            <v-card-title class="pt-0">Rapidité</v-card-title>
-            <v-card-text>
-              Grâce à notre expertise en matière de gestion du trafic, nous
-              anticipons précisément la durée de vos trajets. Vous n'avez plus à
-              vous soucier des embouteillages ou des retards.
-            </v-card-text>
-          </v-card>
-        </v-col>
-        <v-col cols="12" md="4">
-          <v-card class="mx-auto pb-5" max-width="450">
-            <v-card-text class="pb-0">
-              <img
-                src="/images/icons/shield-exclamation.svg"
-                alt=""
-              />
-            </v-card-text>
-            <v-card-title class="pt-0">Sécurité</v-card-title>
-            <v-card-text>
-              Tous nos chauffeurs moto sont des professionnels expérimentés. Les
-              équipments de sécurité (casque, veste, gants, protection
-              anti-pluie etc.) sont fournis par Move.
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
+      <div v-reveal class="commitments__intro">
+        <div>
+          <p class="eyebrow">Nos engagements</p>
+          <h2 class="title">Bien plus qu'un simple moyen de transport</h2>
+        </div>
+        <p class="lead">
+          Nous mettons un point d'honneur à vous offrir une expérience de voyage
+          haut de gamme, où chaque instant est pensé pour votre satisfaction.
+        </p>
+      </div>
+
+      <ul class="commitments__list">
+        <li v-for="(commitment, index) in commitments" :key="commitment.title" v-reveal="index * 120" class="commitment">
+          <span class="commitment__icon" aria-hidden="true">
+            <v-icon :icon="commitment.icon" size="26" />
+          </span>
+          <h3 class="commitment__title">{{ commitment.title }}</h3>
+          <p class="commitment__text">{{ commitment.text }}</p>
+        </li>
+      </ul>
     </v-container>
   </section>
 </template>
 
 <style lang="scss" scoped>
-.experience {
-  background: var(--beige-100, #F2EEEF);
-  padding: 30px; 
-  margin-top: 50px;
-  position: relative;
-  z-index: 2;
+.commitments__intro {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+  margin-bottom: var(--space-8);
 
-  h2.title {
-    color: var(--gray-800, #27272a);
-    /* text-3xl/Medium */
-    font-family: "Gilda Display", sans-serif;
-    font-size: 28px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
-  }
-
-  p.description {
-    color: var(--gray-800, #27272a);
-    text-align: justify;
-    /* text-xl/Regular */
-    font-family: "Barlow", sans-serif;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 300;
-    line-height: 150%;
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
   }
 }
-.services {
-  background: var(--gray-800, #27272a);
-  margin-top: -90px;
-  padding-top: 90px;
-  z-index: 0;
 
-  .v-card {
-    padding: 10px;
+.commitments__list {
+  display: grid;
+  gap: 1px;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 
-    .v-card-title {
-      font-family: "Gilda Display", sans-serif;
-      font-size: 25px;
-      font-style: normal;
-      font-weight: 400;
-      margin: 20px 0;
+  @media (min-width: 840px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.commitment {
+  position: relative;
+  padding: var(--space-6) var(--space-4);
+  background: #fff;
+  transition: background-color var(--duration) var(--ease-out);
+
+  // Filet doré qui se trace en haut de la carte au survol (signature « route »)
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--space-4);
+    right: var(--space-4);
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 420ms var(--ease-out);
+  }
+
+  &:hover {
+    background: var(--color-cream);
+
+    &::before {
+      transform: scaleX(1);
     }
 
-    .v-card-subtitle,
-    .v-card-text {
-      font-family: "Barlow", sans-serif;
-      font-size: 16px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 150%;
+    .commitment__icon {
+      background: var(--color-brand);
+      color: #fff;
     }
   }
+}
+
+.commitment__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  transition:
+    background-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.commitment__title {
+  margin-top: var(--space-3);
+  font-size: 28px;
+}
+
+.commitment__text {
+  margin-top: var(--space-2);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
 }
 </style>

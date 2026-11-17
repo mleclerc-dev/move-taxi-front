@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import debounce from "lodash/debounce.js";
 import dayjs from "dayjs";
 import VAddressAutocomplete from "@/components/shared/forms/VAddressAutocomplete.vue";
 
@@ -22,22 +23,43 @@ const formattedDate = computed(() => {
     : "";
 });
 
+// Champs date / heure : on garde les interactions du menu mais pas ses attributs aria-* de popup,
+// que Vuetify placerait sur un <input> sans rôle « combobox » (ARIA invalide)
+const pickerActivator = (props: Record<string, any>) => {
+  const {
+    "aria-expanded": _expanded,
+    "aria-haspopup": _haspopup,
+    "aria-controls": _controls,
+    "aria-owns": _owns,
+    ...rest
+  } = props;
+  return rest;
+};
+
+// Numéro de la dernière demande : une réponse plus ancienne arrivée en retard est ignorée
+let estimationRequestId = 0;
+
 const submit = async () => {
+  const requestId = ++estimationRequestId;
+
   try {
     formErrors.value = {};
-    if (booking.value.type == "distance") {
-      await priceDistanceEstimation({
-        ...booking.value,
-        race_date: dayjs(booking.value?.race_date).format("YYYY-MM-DD"),
-      });
-    } else {
-      await priceDurationEstimation({
-        ...booking.value,
-        race_date: dayjs(booking.value?.race_date).format("YYYY-MM-DD"),
-      });
+    const params = {
+      ...booking.value,
+      race_date: dayjs(booking.value?.race_date).format("YYYY-MM-DD"),
+    };
+    const quote =
+      booking.value.type == "distance"
+        ? await priceDistanceEstimation(params)
+        : await priceDurationEstimation(params);
+
+    if (requestId === estimationRequestId) {
+      priceEstimation.value = quote;
     }
   } catch (error: any) {
-    formErrors.value = error?.errors;
+    if (requestId === estimationRequestId) {
+      formErrors.value = error?.errors;
+    }
   }
 };
 
@@ -57,19 +79,34 @@ const submitBooking = async () => {
   }
 };
 
-watch(booking.value, () => {
-  if (
-    booking.value.race_date &&
-    booking.value.race_time &&
-    booking.value.departure &&
-    ((booking.value.type == "duration" && booking.value.race_duration) ||
-      (booking.value.type == "distance" &&
-        booking.value.arrival &&
-        booking.value.estimation))
-  ) {
-    submit();
-  }
-});
+const isEstimable = () =>
+  booking.value.race_date &&
+  booking.value.race_time &&
+  booking.value.departure &&
+  ((booking.value.type == "duration" && booking.value.race_duration) ||
+    (booking.value.type == "distance" && booking.value.arrival && booking.value.estimation));
+
+const estimate = debounce(() => {
+  if (isEstimable()) submit();
+}, 300);
+
+// Réestimation uniquement quand un champ ayant un impact sur le prix change
+// (et non à chaque frappe dans le numéro de train / vol)
+watch(
+  () => [
+    booking.value.type,
+    booking.value.race_date,
+    booking.value.race_time,
+    booking.value.departure,
+    booking.value.arrival,
+    booking.value.distance,
+    booking.value.race_duration,
+    booking.value.estimation,
+  ],
+  estimate
+);
+
+onBeforeUnmount(() => estimate.cancel());
 
 watch(
   () => booking.value.type,
@@ -84,15 +121,14 @@ watch(
 
 <template>
   <v-card
-    class="booking-card mx-auto pa-5"
-    color="beige"
+    class="booking-card mx-auto"
     width="100%"
     max-width="470px"
   >
-    <v-card-title>
-      <h2>Réservation</h2>
+    <v-card-title class="booking-card__header">
+      <h2 class="booking-card__title">Réserver une course</h2>
+      <p class="booking-card__subtitle">Estimation immédiate, sans engagement</p>
     </v-card-title>
-    <hr />
     <v-card-text>
       <v-form @submit.prevent="submitBooking()">
         <v-row>
@@ -118,11 +154,12 @@ watch(
               <template v-slot:activator="{ props }">
                 <v-text-field
                   :modelValue="formattedDate"
+                  v-bind="pickerActivator(props)"
                   :error-messages="formErrors?.race_date"
+                  readonly
                   label="Date *"
                   variant="solo"
                   append-inner-icon="mdi-calendar-blank-outline"
-                  v-bind="props"
                   flat
                 ></v-text-field>
               </template>
@@ -162,15 +199,14 @@ watch(
             <v-menu
               v-model="openTimepicker"
               :close-on-content-click="false"
-              activator="parent"
               transition="scale-transition"
             >
               <template v-slot:activator="{ props }">
                 <v-text-field
                   v-model="booking.race_time"
                   :active="openTimepicker"
-                  :focus="openTimepicker"
-                  v-bind="props"
+                  :focused="openTimepicker"
+                  v-bind="pickerActivator(props)"
                   label="Horaire *"
                   variant="solo"
                   :error-messages="formErrors?.race_time"
@@ -272,7 +308,11 @@ watch(
             </template>
             <template v-for="price in priceEstimation">
               <template v-if="price.active">
-                <v-row v-if="price.active" no-gutters>
+                <v-row
+                  v-if="price.active"
+                  no-gutters
+                  :class="{ 'estimation__total': price.libelle === 'Total' }"
+                >
                   <v-col cols="12" lg="8">{{ price.libelle }}</v-col>
                   <v-col cols="12" lg="4" class="d-flex justify-end">{{
                     price.text
@@ -310,3 +350,52 @@ watch(
     </v-card-text>
   </v-card>
 </template>
+
+<style lang="scss">
+.booking-card.v-card {
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--color-text);
+  box-shadow: var(--shadow-raised);
+
+  @media (min-width: 600px) {
+    padding: var(--space-4) var(--space-3) var(--space-2);
+  }
+
+  .booking-card__header {
+    padding-bottom: var(--space-2);
+  }
+
+  .booking-card__title {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .booking-card__subtitle {
+    margin-top: 4px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--color-text-muted);
+  }
+
+  .estimation {
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    background: var(--color-cream);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .estimation__total {
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--color-brand);
+    }
+  }
+}
+</style>

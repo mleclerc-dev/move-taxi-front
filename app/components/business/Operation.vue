@@ -1,110 +1,100 @@
+<script setup lang="ts">
+const useCases = [
+  {
+    icon: "mdi-timer-sand",
+    title: "Une moto pour une heure ou plus",
+    text: "Vous devez quitter une réunion rapidement sans en connaître l'heure de fin ? Votre taxi moto vous attend le temps nécessaire et reste disponible dès que vous en avez besoin.",
+  },
+  {
+    icon: "mdi-map-marker-path",
+    title: "Plutôt que de réserver un trajet",
+    text: "Idéal pour des tournées vers différents sites d'Île-de-France ou une journée chargée : votre taxi moto reste avec vous jusqu'à ce que vous décidiez de le libérer.",
+  },
+  {
+    icon: "mdi-briefcase-clock-outline",
+    title: "Gagnez du temps dans votre journée",
+    text: "Une moto avec chauffeur vous accompagne pendant une heure, une demi-journée ou plus lors de vos déplacements professionnels à Paris et en région parisienne.",
+  },
+];
+</script>
+
 <template>
-  <section class="operation">
+  <section class="section operation">
     <v-container>
-      <v-row class="my-5">
-        <v-col lg="7" sm="12"
-          ><div class="presentation">
-            C'est la solution idéale pour des tournées vers des sites
-            franciliens, des rendez-vous professionnels dans tout Paris ou une
-            journée de courses effrénées !
-          </div>
-          <v-img
-            class="d-xs-flex mt-10 d-sm-none"
-            src="/images/business/banner-2.webp"
-            alt="Moto Move Taxi Moto en course dans Paris"
-          ></v-img> </v-col
-      ></v-row>
-      <v-row>
-        <v-col col="12">
-          <h2>Comment fonctionne une mise à disposition ?</h2>
-        </v-col>
-      </v-row>
+      <div v-reveal class="operation__header">
+        <div>
+          <p class="eyebrow">Mise à disposition</p>
+          <h2 class="title">Comment fonctionne une mise à disposition&nbsp;?</h2>
+        </div>
+        <p class="lead">
+          Votre temps est précieux : un chauffeur et sa moto restent à vos côtés pour
+          enchaîner rendez-vous et déplacements, sans contraintes.
+        </p>
+      </div>
+
+      <ol class="operation__grid">
+        <li v-for="(useCase, index) in useCases" :key="useCase.title" v-reveal="index * 120" class="use-case">
+          <span class="use-case__icon" aria-hidden="true">
+            <v-icon :icon="useCase.icon" size="26" />
+          </span>
+          <h3 class="use-case__title">{{ useCase.title }}</h3>
+          <p class="use-case__text">{{ useCase.text }}</p>
+        </li>
+      </ol>
     </v-container>
-    <div class="bg-beige-100 pt-5 pb-10">
-      <v-container>
-        <v-row>
-          <v-col cols="12" lg="4">
-            <h3>Vous avez besoin d'une moto pour une heure ou plus ?</h3>
-            <div class="description">
-              Peut-être devez-vous quitter une réunion rapidement sans connaître
-              précisément l'heure de fin. Dans ce cas, optez pour la mise à
-              disposition d'une moto qui vous attendra le temps nécessaire, vous
-              assurant ainsi d'avoir votre taxi moto à disposition quand vous en
-              avez besoin.
-            </div>
-          </v-col>
-          <v-col cols="12" lg="4">
-            <h3>Une mise à disposition plutôt que réserver un trajet ?</h3>
-            <div class="description">
-              C'est la solution idéale pour des tournées vers différents sites
-              en Île-de-France, des rendez-vous professionnels à travers Paris
-              ou une journée chargée de courses effrénées ! Votre taxi moto
-              restera avec vous jusqu'à ce que vous décidiez de le libérer.
-            </div>
-          </v-col>
-          <v-col cols="12" lg="4">
-            <h3>Comment gagner 4 heures dans votre journée ?</h3>
-            <div class="description">
-              Votre temps est précieux et vous souhaitez optimiser votre
-              journée. Nous mettons à votre disposition une moto avec chauffeur
-              pour vous accompagner pendant une heure, une demi-journée ou plus
-              lors de vos déplacements professionnels à Paris et en région
-              parisienne. Vous pouvez ainsi vous déplacer librement dans la
-              capitale, sans contraintes.
-            </div>
-          </v-col>
-        </v-row>
-      </v-container>
-    </div>
   </section>
 </template>
 
 <style lang="scss" scoped>
-section.operation {
-  .presentation {
-    color: var(--black, #000);
-    font-family: "Gilda Display", sans-serif;
-    font-size: 24px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
-    padding: 0 0 20px 10px;
-  }
+.operation__header {
+  display: grid;
+  gap: var(--space-2);
+  align-items: end;
+  margin-bottom: var(--space-6);
 
-  h2 {
-    color: var(--black, #000);
-    /* text-4xl/Medium */
-    font-family: "Gilda Display", sans-serif;
-    font-size: 36px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
-    padding: 0 0 20px 10px;
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
   }
+}
 
-  h3 {
-    color: var(--black, #000);
-    /* text-xl/Medium */
-    font-family: "Gilda Display", sans-serif;
-    font-size: 17px;
-    padding: 20px 10px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 150%;
-  }
+.operation__grid {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
 
-  .description {
-    color: #000;
-    padding: 0px 10px 20px 10px;
-    font-family: "Barlow", sans-serif;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 300;
-    line-height: 150%;
+  @media (min-width: 840px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .bg-beige-100 {
-    background: var(--beige-100, #f2eeef);
-  }
+.use-case {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+
+.use-case__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+
+.use-case__title {
+  margin-top: var(--space-3);
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.use-case__text {
+  margin-top: var(--space-2);
+  line-height: 1.7;
+  color: var(--color-text-muted);
 }
 </style>

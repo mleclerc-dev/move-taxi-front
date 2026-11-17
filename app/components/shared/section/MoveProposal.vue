@@ -4,167 +4,156 @@ type Props = {
 };
 
 defineProps<Props>();
+
+const services = [
+  {
+    title: "Move aéroport",
+    description:
+      "Besoin d'un transport sûr et fiable vers l'aéroport ? Des forfaits connus à l'avance et des chauffeurs expérimentés.",
+    image: "/images/home/airport.webp",
+    alt: "Terminal d'aéroport",
+    to: "/pricing#airport",
+  },
+  {
+    title: "Move gare",
+    description:
+      "Un transport sécurisé et ponctuel jusqu'à votre gare de départ, avec un forfait connu à l'avance.",
+    image: "/images/home/train.webp",
+    alt: "Quai de gare parisienne",
+    to: "/pricing#train-station",
+  },
+  {
+    title: "Mise à disposition",
+    description:
+      "Un chauffeur moto à votre disposition, réservé à l'heure, pour enchaîner vos déplacements.",
+    image: "/images/home/disposal.webp",
+    alt: "Chauffeur Move Taxi Moto et son passager",
+    to: "/pricing#disposal",
+  },
+];
 </script>
 
 <template>
-  <section class="move-proposal">
+  <section class="section move-proposal">
     <v-container>
-      <h2 class="title text-center text-lg-left">{{ title }}</h2>
-      <v-row class="mt-5">
-        <v-col cols="12" md="4">
-          <v-hover v-slot="{ isHovering, props }">
-            <v-card
-              class="mx-auto"
-              height="480"
-              max-width="450"
-              :elevation="isHovering ? 16 : 2"
-              v-bind="props"
-            >
-              <v-img
-                cover
-                height="400"
-                src="/images/home/airport.webp"
-                alt="Move aéroport"
-              >
-                <v-overlay
-                  :model-value="(isHovering as boolean)"
-                  contained
-                  scrim="#161616"
-                  class="align-center justify-center"
-                >
-                </v-overlay>
-              </v-img>
-              <v-card-text class="card-proposal">
-                <v-card-title>Move aéroport</v-card-title>
-                <v-card-subtitle class="subtitle">
-                  Besoin d'un transport sûr et fiable vers l'aéroport ?<br />
-                  Nous proposons des tarifs compétitifs et des chauffeurs<br />
-                  expérimentés disponibles 24/7.
-                </v-card-subtitle>
-              </v-card-text>
-            </v-card>
-          </v-hover>
-        </v-col>
-        <v-col cols="12" md="4">
-          <v-hover v-slot="{ isHovering, props }">
-            <v-card
-              class="mx-auto"
-              height="480"
-              max-width="450"
-              :elevation="isHovering ? 16 : 2"
-              v-bind="props"
-            >
-              <v-img
-                cover
-                height="400"
-                src="/images/home/train.webp"
-                alt="Move gare"
-              >
-                <v-overlay
-                  :model-value="(isHovering as boolean)"
-                  contained
-                  scrim="#161616"
-                  class="align-center justify-center"
-                >
-                </v-overlay>
-              </v-img>
-              <v-card-text class="card-proposal">
-                <v-card-title>Move gare</v-card-title>
-                <v-card-subtitle class="subtitle">
-                  Si vous avez besoin d'un transport sécurisé et <br />
-                  ponctuel vers votre gare de départ notre service de moto
-                  <br />
-                  taxi est là pour vous.
-                </v-card-subtitle>
-              </v-card-text>
-            </v-card>
-          </v-hover>
-        </v-col>
-        <v-col cols="12" md="4">
-          <v-hover v-slot="{ isHovering, props }">
-            <v-card
-              class="mx-auto"
-              height="480"
-              max-width="450"
-              :elevation="isHovering ? 16 : 2"
-              v-bind="props"
-            >
-              <v-img
-                cover
-                height="400"
-                src="/images/home/disposal.webp"
-                alt="Mise à disposition"
-              >
-                <v-overlay
-                  :model-value="(isHovering as boolean)"
-                  contained
-                  scrim="#161616"
-                  class="align-center justify-center"
-                >
-                </v-overlay>
-              </v-img>
-              <v-card-text class="card-proposal">
-                <v-card-title>Mise à disposition</v-card-title>
-                <v-card-subtitle class="subtitle">
-                  Besoin d'un transport sûr et fiable vers l'aéroport ?<br />
-                  Nous proposons des tarifs compétitifs et des chauffeurs<br />
-                  expérimentés disponibles 24/7.
-                </v-card-subtitle>
-              </v-card-text>
-            </v-card>
-          </v-hover>
-        </v-col>
-      </v-row>
+      <div v-reveal class="move-proposal__header">
+        <p class="eyebrow">Ce que nous proposons</p>
+        <h2 class="title">{{ title }}</h2>
+      </div>
+      <ul class="move-proposal__grid">
+        <li v-for="(service, index) in services" :key="service.title" v-reveal="index * 120">
+          <NuxtLink :to="service.to" class="service-card">
+            <NuxtImg
+              class="service-card__image"
+              :src="service.image"
+              :alt="service.alt"
+              width="414"
+              height="486"
+              format="webp"
+              sizes="xs:100vw md:33vw lg:400px"
+              loading="lazy"
+            />
+            <div class="service-card__body">
+              <h3 class="service-card__title">{{ service.title }}</h3>
+              <p class="service-card__text">{{ service.description }}</p>
+              <span class="service-card__link">
+                Voir les tarifs
+                <v-icon icon="mdi-arrow-right" size="18" aria-hidden="true" />
+              </span>
+            </div>
+          </NuxtLink>
+        </li>
+      </ul>
     </v-container>
   </section>
 </template>
 
-<style lang="scss" scoped>
-.move-proposal {
-  margin-top: 20px;
+<style lang="scss">
+.move-proposal__header {
+  margin-bottom: var(--space-6);
+}
 
-  .title {
-    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.1);
-    margin-left: 10px;
+.move-proposal__grid {
+  display: grid;
+  gap: var(--space-3);
+
+  @media (min-width: 840px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.service-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    // Voile renforcé : texte blanc ≥ 4,5:1 même sur les zones claires des photos
+    background: linear-gradient(180deg, rgba(22, 19, 15, 0) 20%, rgba(22, 19, 15, 0.72) 50%, rgba(22, 19, 15, 0.95) 100%);
   }
 
-  .v-card {
-    .card-proposal {
-      background: var(--beige-100, #f2eeef);
-      text-align: center;
-      position: absolute;
-      width: 100%;
-      bottom: 0px;
-      color: var(--gray-800, #27272a);
+  .service-card__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    transition: transform 600ms var(--ease-out);
+  }
 
-      .v-card-title {
-        text-align: center;
-        font-family: "Gilda Display", sans-serif;
-        font-size: 25px;
-        font-style: normal;
-        font-weight: 400;
-      }
+  .service-card__body {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    padding: var(--space-4);
+  }
 
-      .subtitle {
-        opacity: 0;
-        text-align: justify;
-        max-height: 0;
-        font-family: "Gilda Display", sans-serif;
-        margin-bottom: 10px;
-        position: relative;
-        width: 100%;
-        transition: all 0.3s ease;
-      }
+  .service-card__title {
+    font-size: 28px;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .service-card__text {
+    margin-top: var(--space-1);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .service-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: var(--space-2);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+
+    .v-icon {
+      transition: transform var(--duration) var(--ease-out);
+    }
+  }
+
+  &:hover,
+  &:focus-visible {
+    .service-card__image {
+      transform: scale(1.05);
     }
 
-    &:hover {
-      cursor: pointer;
-
-      .subtitle {
-        transition: all 0.5s ease;
-        opacity: 1;
-        max-height: 60px;
-      }
+    .service-card__link .v-icon {
+      transform: translateX(4px);
     }
   }
 }
