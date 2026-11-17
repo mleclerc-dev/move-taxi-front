@@ -40,6 +40,25 @@
     .site-nav__link.active {
       color: #fff;
     }
+
+    .site-header__divider {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .site-header__account {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.75);
+
+      &:hover {
+        color: #fff;
+        border-color: #fff;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      &:focus-visible {
+        outline-color: #fff;
+      }
+    }
   }
 }
 
@@ -146,6 +165,50 @@
   }
 }
 
+// Séparateur vertical entre le menu / téléphone et les actions de compte
+.site-header__divider {
+  width: 1px;
+  height: 28px;
+  background: var(--color-border);
+}
+
+// Connexion / Mon compte : bouton secondaire à contour, même hauteur que « Réserver »
+.site-header__account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(22, 19, 15, 0.55);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-ink);
+  transition:
+    color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out);
+
+  .v-icon {
+    opacity: 0.85;
+  }
+
+  &:hover,
+  &.router-link-active {
+    color: var(--color-brand);
+    border-color: var(--color-brand);
+    background: var(--color-brand-soft);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
 .site-header__burger {
   margin-left: auto;
   color: var(--color-brand) !important;
@@ -167,7 +230,31 @@
   }
 }
 
-@media (min-width: 1280px) {
+// Écrans moyens : navigation resserrée, bouton compte réduit à son icône (libellé conservé pour les lecteurs d'écran)
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .site-header__inner,
+  .site-nav ul {
+    gap: 20px;
+  }
+
+  .site-header__account {
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+  }
+
+  .site-header__account-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// Le téléphone s'ajoute quand la place le permet
+@media (min-width: 1440px) {
   .site-header__phone {
     display: inline-flex;
   }
@@ -208,7 +295,7 @@
     .site-header__phone {
       display: inline-flex;
       justify-content: center;
-      padding-block: 8px;
+      min-height: 44px;
     }
   }
 }

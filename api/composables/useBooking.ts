@@ -9,10 +9,6 @@ export const useBooking = () => {
       departure: null,
       arrival: null,
       ticket_number: null,
-      round_trip: false,
-      return_race_date: null,
-      return_race_time: null,
-      return_ticket_number: null,
     };
   });
 

@@ -3,7 +3,7 @@ const { prices } = usePrice();
 </script>
 
 <template>
-  <section class="section section--sand price-detail">
+  <section id="informations" class="section section--sand price-detail">
     <v-container>
       <div v-reveal class="price-detail__header">
         <p class="eyebrow">Bon à savoir</p>
@@ -61,6 +61,11 @@ const { prices } = usePrice();
 </template>
 
 <style lang="scss" scoped>
+/* Cible de la barre d'ancres de la page tarifs (sous l'en-tête et la barre) */
+#informations {
+  scroll-margin-top: 140px;
+}
+
 .price-detail__header {
   margin-bottom: var(--space-6);
 }

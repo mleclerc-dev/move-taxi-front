@@ -1,10 +1,12 @@
 // Icônes Material Design utilisées par le site, en SVG (seules celles-ci sont incluses dans le bundle).
 // Pour ajouter une icône : l'importer depuis "@mdi/js" et l'ajouter à la table ci-dessous.
 import {
+  mdiAccountCircleOutline,
   mdiAccountCogOutline,
   mdiAccountTieHatOutline,
   mdiArchiveOutline,
   mdiArrowDown,
+  mdiArrowUp,
   mdiArrowRight,
   mdiBriefcaseClockOutline,
   mdiCalendarBlankOutline,
@@ -17,6 +19,7 @@ import {
   mdiClockOutline,
   mdiClockTimeFourOutline,
   mdiClose,
+  mdiContentCopy,
   mdiCloseCircleOutline,
   mdiEmailOutline,
   mdiEyeOffOutline,
@@ -45,9 +48,11 @@ import {
 
 export const mdiIcons: Record<string, string> = {
   "mdi-account-cog-outline": mdiAccountCogOutline,
+  "mdi-account-circle-outline": mdiAccountCircleOutline,
   "mdi-account-tie-hat-outline": mdiAccountTieHatOutline,
   "mdi-archive-outline": mdiArchiveOutline,
   "mdi-arrow-down": mdiArrowDown,
+  "mdi-arrow-up": mdiArrowUp,
   "mdi-arrow-right": mdiArrowRight,
   "mdi-briefcase-clock-outline": mdiBriefcaseClockOutline,
   "mdi-calendar-blank-outline": mdiCalendarBlankOutline,
@@ -60,6 +65,7 @@ export const mdiIcons: Record<string, string> = {
   "mdi-clock-outline": mdiClockOutline,
   "mdi-clock-time-four-outline": mdiClockTimeFourOutline,
   "mdi-close": mdiClose,
+  "mdi-content-copy": mdiContentCopy,
   "mdi-close-circle-outline": mdiCloseCircleOutline,
   "mdi-email-outline": mdiEmailOutline,
   "mdi-eye-off-outline": mdiEyeOffOutline,

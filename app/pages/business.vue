@@ -49,7 +49,7 @@ const heroRows = computed(() =>
   <SharedPageHero
     eyebrow="Business · Mise à disposition"
     title="Une couverture moto taxi dans toute l'Île-de-France pour vos collaborateurs"
-    lead="Tournées vers des sites franciliens, rendez-vous professionnels dans tout Paris ou journée de courses effrénées : un chauffeur reste à votre disposition le temps qu'il faut."
+    lead="Tournées vers des sites franciliens, rendez-vous professionnels dans tout Paris ou journée de courses effrénées&nbsp;: un chauffeur reste à votre disposition le temps qu'il faut."
     :highlights="heroHighlights"
     :breadcrumbs="[{ label: 'Business' }]"
   >
@@ -74,7 +74,7 @@ const heroRows = computed(() =>
     title="Tous nos services"
   ></SharedSectionMoveProposal>
   <SharedSectionSupport>
-    <template #title> Vous avez des questions sur nos services ? </template>
+    <template #title>Vous avez des questions sur nos services&nbsp;?</template>
   </SharedSectionSupport>
 </template>
 

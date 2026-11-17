@@ -22,11 +22,28 @@ const columns = [
   },
 ];
 
+const { open: openConsent } = useConsent();
+
 const legalLinks = [
   { label: "CGU", href: "/files/cgu.pdf" },
   { label: "Politique de cookies", href: "/files/rgpd.pdf" },
   { label: "Mentions légales", href: "/files/mentions-legales.pdf" },
 ];
+
+// Copie du numéro (retour visuel 2 s)
+const phoneCopied = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout> | undefined;
+
+const copyPhone = async () => {
+  try {
+    await navigator.clipboard.writeText("06 81 93 78 25");
+    phoneCopied.value = true;
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => (phoneCopied.value = false), 2000);
+  } catch {
+    // Presse-papiers indisponible : le lien d'appel reste utilisable
+  }
+};
 </script>
 
 <template>
@@ -65,6 +82,12 @@ const legalLinks = [
           <ul>
             <li>
               <a href="tel:+33681937825" class="site-footer__phone">06 81 93 78 25</a>
+              <!-- Sur ordinateur, appeler n'est pas toujours possible : copie du numéro avec confirmation -->
+              <button type="button" class="site-footer__copy" @click="copyPhone">
+                <v-icon :icon="phoneCopied ? 'mdi-check' : 'mdi-content-copy'" size="16" aria-hidden="true" />
+                <span>{{ phoneCopied ? "Numéro copié" : "Copier le numéro" }}</span>
+              </button>
+              <span class="site-footer__sr-status" role="status">{{ phoneCopied ? "Numéro copié dans le presse-papiers" : "" }}</span>
             </li>
             <li>Du lundi au samedi<br />de 7h00 à 20h00</li>
           </ul>
@@ -77,6 +100,10 @@ const legalLinks = [
           <ul>
             <li v-for="link in legalLinks" :key="link.href">
               <a :href="link.href" target="_blank" rel="noopener noreferrer" class="link-trace">{{ link.label }}</a>
+            </li>
+            <li>
+              <!-- Rouvre le bandeau pour modifier son choix à tout moment (CNIL) -->
+              <button type="button" class="footer__cookies link-trace" @click="openConsent()">Gérer les cookies</button>
             </li>
           </ul>
         </nav>
@@ -189,11 +216,15 @@ const legalLinks = [
 
 .site-footer__column ul {
   display: grid;
-  gap: 10px;
+  gap: 0;
   line-height: 1.6;
 }
 
+// Cibles d'au moins 44 px de haut (mobile), sans changer l'espacement visuel
 .site-footer__column a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--color-text);
 }
 
@@ -202,6 +233,32 @@ const legalLinks = [
   font-size: 24px;
   color: var(--color-brand) !important;
   font-variant-numeric: tabular-nums;
+}
+
+.site-footer__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--duration) var(--ease-out);
+
+  &:hover {
+    color: var(--color-brand);
+  }
+}
+
+.site-footer__sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .site-footer__bottom {
@@ -217,7 +274,26 @@ const legalLinks = [
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    column-gap: var(--space-3);
   }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+// Bouton « Gérer les cookies » : même apparence que les liens légaux voisins
+.footer__cookies {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 </style>

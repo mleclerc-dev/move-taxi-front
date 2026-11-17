@@ -66,6 +66,7 @@ const submit = async () => {
             </v-form>
           </v-card-text>
         </v-card>
+        <SharedAuthHelp />
       </v-col>
     </v-row>
   </section>

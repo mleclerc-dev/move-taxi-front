@@ -17,6 +17,7 @@ const headerOverlay = computed(() => route.meta.headerOverlay === true);
       <slot />
     </main>
     <AppFooter />
+    <SharedBackToTop />
     <AppSnackbar />
   </v-app>
 </template>

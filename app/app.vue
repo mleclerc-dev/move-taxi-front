@@ -120,6 +120,7 @@ await callOnce("app-init", init);
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <SharedConsentBanner />
 </template>
 
 <style lang="scss">

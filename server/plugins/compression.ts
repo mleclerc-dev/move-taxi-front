@@ -13,6 +13,9 @@ export default defineNitroPlugin((nitroApp) => {
     if (typeof body !== "string" || body.length < 1024 || !type.includes("text/html")) return;
     // Pages d'erreur : Nitro reconvertit le corps en texte, ce qui corromprait le flux compressé
     if (getResponseStatus(event) >= 400) return;
+    // Rendu interne de la page d'erreur (/__nuxt_error, statut 200) : Nitro réinjecte ce corps
+    // comme texte dans la vraie réponse 404 / 500, il ne doit donc pas être compressé
+    if (event.path.startsWith("/__nuxt_error")) return;
     if (getResponseHeader(event, "content-encoding")) return;
 
     const accepted = getRequestHeader(event, "accept-encoding") ?? "";

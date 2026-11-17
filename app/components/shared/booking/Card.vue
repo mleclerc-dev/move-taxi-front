@@ -11,8 +11,7 @@ const { booking, bookingIssue } = useBooking();
 const { isAuthenticated } = useAuth();
 const { prices } = usePrice();
 const { storeOrder } = useOrder();
-const { priceEstimation, returnPriceEstimation, priceDistanceEstimation, priceDurationEstimation } =
-  usePriceEstimation();
+const { priceEstimation, priceDistanceEstimation, priceDurationEstimation } = usePriceEstimation();
 const formErrors = ref<any>({});
 const submitting = ref<boolean>(false);
 
@@ -20,6 +19,10 @@ const PHONE = { href: "tel:+33681937825", label: "06 81 93 78 25" };
 
 // Aide affichée quand le tarif ne peut pas être calculé en ligne : toujours une solution (appeler)
 const ISSUES = {
+  maps_consent: {
+    title: "Google Maps nécessite votre accord",
+    text: "Le calcul de votre trajet utilise Google Maps, qui peut déposer ses propres cookies. Autorisez-le pour obtenir votre tarif en ligne, ou appelez-nous.",
+  },
   maps_unavailable: {
     title: "Calcul d'itinéraire indisponible",
     text: "Nous ne pouvons pas calculer votre trajet en ligne pour le moment. Appelez-nous : nous vous donnons le tarif et réservons votre course.",
@@ -40,37 +43,15 @@ const ISSUES = {
 
 const issue = computed(() => (bookingIssue.value ? ISSUES[bookingIssue.value] : null));
 
-const isRoundTrip = computed(() => booking.value.type === "distance" && !!booking.value.round_trip);
+const { save: saveConsent } = useConsent();
 
-const formatDate = (date: unknown) => dayjs(date as string).format("YYYY-MM-DD");
-
-// Le retour reprend l'itinéraire en sens inverse
-const returnParams = () => {
-  const estimation = booking.value.estimation ?? {};
-  return {
-    ...booking.value,
-    departure: booking.value.arrival,
-    arrival: booking.value.departure,
-    race_date: formatDate(booking.value.return_race_date),
-    race_time: booking.value.return_race_time,
-    estimation: {
-      ...estimation,
-      start_location: estimation.end_location,
-      end_location: estimation.start_location,
-      start_address: estimation.end_address,
-      end_address: estimation.start_address,
-    },
-  };
+// Accord donné depuis le formulaire : Google Maps se charge sans repasser par le bandeau
+const allowMaps = (): void => {
+  saveConsent(true);
+  bookingIssue.value = null;
 };
 
-const formatEuros = (amount: number) =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(amount);
-
-const totalOf = (lines: any[]) => Number(lines.find((line) => line.libelle === "Total")?.amount ?? 0);
-
-const roundTripTotal = computed(() =>
-  formatEuros(totalOf(priceEstimation.value) + totalOf(returnPriceEstimation.value))
-);
+const formatDate = (date: unknown) => dayjs(date as string).format("YYYY-MM-DD");
 
 // Erreur d'API : hors zone → aide dédiée ; erreur de saisie → sous le champ ; autre → aide générique
 const handleError = (error: any) => {
@@ -96,30 +77,22 @@ const submit = async () => {
     }
 
     const params = { ...booking.value, race_date: formatDate(booking.value.race_date) };
-    const withReturn = isRoundTrip.value && booking.value.return_race_date && booking.value.return_race_time;
-
-    const [quote, returnQuote] = await Promise.all([
-      booking.value.type == "distance" ? priceDistanceEstimation(params) : priceDurationEstimation(params),
-      withReturn ? priceDistanceEstimation(returnParams()) : Promise.resolve([]),
-    ]);
+    const quote =
+      booking.value.type == "distance" ? await priceDistanceEstimation(params) : await priceDurationEstimation(params);
 
     if (requestId === estimationRequestId) {
       priceEstimation.value = quote;
-      returnPriceEstimation.value = returnQuote;
     }
   } catch (error: any) {
     if (requestId === estimationRequestId) {
       priceEstimation.value = [];
-      returnPriceEstimation.value = [];
       handleError(error);
     }
   }
 };
 
-// Réservation possible quand le(s) devis est (sont) calculé(s)
-const canBook = computed(
-  () => priceEstimation.value.length > 0 && (!isRoundTrip.value || returnPriceEstimation.value.length > 0)
-);
+// Réservation possible une fois le devis calculé
+const canBook = computed(() => priceEstimation.value.length > 0);
 
 const submitBooking = async () => {
   if (!isAuthenticated.value) {
@@ -133,9 +106,6 @@ const submitBooking = async () => {
     await storeOrder({
       ...booking.value,
       race_date: formatDate(booking.value.race_date),
-      ...(isRoundTrip.value
-        ? { round_trip: true, return_race_date: formatDate(booking.value.return_race_date) }
-        : { round_trip: false }),
     });
     router.push("/account/home");
   } catch (error: any) {
@@ -168,9 +138,6 @@ watch(
     booking.value.distance,
     booking.value.race_duration,
     booking.value.estimation,
-    booking.value.round_trip,
-    booking.value.return_race_date,
-    booking.value.return_race_time,
   ],
   estimate
 );
@@ -182,22 +149,8 @@ watch(
   () => {
     formErrors.value = {};
     priceEstimation.value = [];
-    returnPriceEstimation.value = [];
     booking.value.ticket_number = null;
     booking.value.race_duration = null;
-    booking.value.round_trip = false;
-  }
-);
-
-watch(
-  () => booking.value.round_trip,
-  (enabled) => {
-    returnPriceEstimation.value = [];
-    if (!enabled) {
-      booking.value.return_race_date = null;
-      booking.value.return_race_time = null;
-      booking.value.return_ticket_number = null;
-    }
   }
 );
 </script>
@@ -268,47 +221,6 @@ watch(
               ></v-text-field>
             </v-col>
           </v-row>
-          <v-row>
-            <v-col cols="12" class="py-0">
-              <v-switch
-                v-model="booking.round_trip"
-                color="primary"
-                label="Aller-retour"
-                :error-messages="formErrors?.round_trip"
-                inset
-                hide-details="auto"
-              ></v-switch>
-            </v-col>
-          </v-row>
-          <v-expand-transition>
-            <div v-if="booking.round_trip" class="booking-card__return">
-              <p class="booking-card__return-title">
-                <v-icon icon="mdi-map-marker-path" size="18" aria-hidden="true" />
-                Retour · {{ booking.arrival || "arrivée" }} → {{ booking.departure || "départ" }}
-              </p>
-              <BookingDateTimeFields
-                v-model:date="booking.return_race_date"
-                v-model:time="booking.return_race_time"
-                date-label="Date *"
-                time-label="Horaire *"
-                :min-date="booking.race_date ? formatDate(booking.race_date) : null"
-                :date-errors="formErrors?.return_race_date"
-                :time-errors="formErrors?.return_race_time"
-              />
-              <v-row>
-                <v-col cols="12">
-                  <v-text-field
-                    v-model="booking.return_ticket_number"
-                    :error-messages="formErrors?.return_ticket_number"
-                    append-inner-icon="mdi-ticket-outline"
-                    label="Train ou avion du retour (si nécessaire)"
-                    variant="solo"
-                    flat
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-            </div>
-          </v-expand-transition>
         </template>
         <template v-else-if="booking.type == 'duration'">
           <v-row>
@@ -339,35 +251,15 @@ watch(
               </v-row>
               <hr class="my-2" />
             </template>
-            <p v-if="isRoundTrip" class="estimation__leg">Aller</p>
-            <template v-for="price in priceEstimation" :key="`aller-${price.libelle}`">
+            <template v-for="price in priceEstimation" :key="price.libelle">
               <template v-if="price.active">
-                <v-row no-gutters :class="{ 'estimation__total': price.libelle === 'Total' && !isRoundTrip }">
+                <v-row no-gutters :class="{ 'estimation__total': price.libelle === 'Total' }">
                   <v-col cols="12" lg="8">{{ price.libelle }}</v-col>
                   <v-col cols="12" lg="4" class="d-flex justify-end">{{ price.text }}</v-col>
                 </v-row>
                 <hr class="my-2" />
               </template>
             </template>
-            <template v-if="isRoundTrip && returnPriceEstimation.length > 0">
-              <p class="estimation__leg">Retour</p>
-              <template v-for="price in returnPriceEstimation" :key="`retour-${price.libelle}`">
-                <template v-if="price.active">
-                  <v-row no-gutters>
-                    <v-col cols="12" lg="8">{{ price.libelle }}</v-col>
-                    <v-col cols="12" lg="4" class="d-flex justify-end">{{ price.text }}</v-col>
-                  </v-row>
-                  <hr class="my-2" />
-                </template>
-              </template>
-              <v-row no-gutters class="estimation__total">
-                <v-col cols="8">Total aller-retour</v-col>
-                <v-col cols="4" class="d-flex justify-end">{{ roundTripTotal }}</v-col>
-              </v-row>
-            </template>
-            <p v-else-if="isRoundTrip" class="estimation__hint">
-              Indiquez la date et l'horaire du retour pour obtenir le tarif aller-retour.
-            </p>
           </div>
         </template>
         <!-- Le tarif ne peut pas être calculé en ligne : on propose toujours de réserver par téléphone -->
@@ -376,6 +268,15 @@ watch(
           <div>
             <p class="booking-issue__title">{{ issue.title }}</p>
             <p class="booking-issue__text">{{ issue.text }}</p>
+            <v-btn
+              v-if="bookingIssue === 'maps_consent'"
+              class="btn btn-primary booking-issue__allow"
+              flat
+              size="small"
+              @click="allowMaps()"
+            >
+              Autoriser Google Maps
+            </v-btn>
             <a :href="PHONE.href" class="booking-issue__phone">
               <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
               {{ PHONE.label }}
@@ -397,7 +298,7 @@ watch(
                 flat
                 block
                 class="btn btn-primary py-6"
-                >{{ !canBook ? "Calculer votre tarif" : isRoundTrip ? "Réserver l'aller-retour" : "Réserver" }}</v-btn
+                >{{ canBook ? "Réserver" : "Calculer votre tarif" }}</v-btn
               >
             </template>
           </v-col>
@@ -435,24 +336,6 @@ watch(
     color: var(--color-text-muted);
   }
 
-  .booking-card__return {
-    margin-bottom: var(--space-1);
-    padding: var(--space-2) 12px 0;
-    border-left: 2px dotted var(--color-accent);
-    background: var(--color-cream);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  }
-
-  .booking-card__return-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: var(--space-1);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--color-text);
-  }
-
   .booking-issue {
     display: flex;
     gap: 12px;
@@ -481,6 +364,10 @@ watch(
     color: var(--color-text-muted);
   }
 
+  .booking-issue__allow {
+    margin: var(--space-1) var(--space-2) 0 0;
+  }
+
   .booking-issue__phone {
     display: inline-flex;
     align-items: center;
@@ -490,20 +377,6 @@ watch(
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--color-brand);
-  }
-
-  .estimation__leg {
-    margin: 4px 0 6px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-accent-strong);
-  }
-
-  .estimation__hint {
-    font-size: 14px;
-    color: var(--color-text-muted);
   }
 
   .estimation {

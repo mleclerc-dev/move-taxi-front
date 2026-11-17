@@ -72,6 +72,42 @@ const sections = computed(() =>
   ].filter((section) => section.offers.length > 0)
 );
 
+// Barre d'ancres collante : sections réellement affichées + informations utiles
+const ANCHOR_LABELS: Record<string, string> = {
+  airport: "Aéroports",
+  "train-station": "Gares",
+  disposal: "Mise à disposition",
+};
+
+const anchors = computed(() => [
+  ...sections.value.map((section) => ({ id: section.id, label: ANCHOR_LABELS[section.id] ?? section.eyebrow })),
+  { id: "informations", label: "Informations utiles" },
+]);
+
+// Section visible mise en évidence dans la barre (observateur léger, sans écoute du défilement)
+const activeAnchor = ref<string | null>(null);
+let anchorObserver: IntersectionObserver | null = null;
+
+const observeAnchors = () => {
+  anchorObserver?.disconnect();
+  anchorObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) activeAnchor.value = entry.target.id;
+      }
+    },
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+  anchors.value.forEach(({ id }) => {
+    const element = document.getElementById(id);
+    if (element) anchorObserver?.observe(element);
+  });
+};
+
+onMounted(() => nextTick(observeAnchors));
+watch(anchors, () => nextTick(observeAnchors));
+onBeforeUnmount(() => anchorObserver?.disconnect());
+
 // Données structurées : catalogue des offres réelles (prix HT, TVA ajoutée au devis)
 useHead({
   script: [
@@ -105,6 +141,20 @@ useHead({
 </script>
 
 <template>
+  <nav v-if="sections.length" class="pricing-anchors" aria-label="Sections de la page tarifs">
+    <v-container class="pricing-anchors__inner">
+      <a
+        v-for="anchor in anchors"
+        :key="anchor.id"
+        :href="`#${anchor.id}`"
+        class="pricing-anchors__link"
+        :class="{ 'pricing-anchors__link--active': activeAnchor === anchor.id }"
+        :aria-current="activeAnchor === anchor.id ? 'location' : undefined"
+      >
+        {{ anchor.label }}
+      </a>
+    </v-container>
+  </nav>
   <section
     v-for="(section, sectionIndex) in sections"
     :id="section.id"
@@ -132,6 +182,75 @@ useHead({
 </template>
 
 <style lang="scss" scoped>
+// Barre d'ancres collée sous l'en-tête (80 px)
+.pricing-anchors {
+  position: sticky;
+  top: 80px;
+  z-index: 6;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(250, 247, 244, 0.94);
+  backdrop-filter: saturate(140%) blur(8px);
+}
+
+.pricing-anchors__inner {
+  display: flex;
+  gap: var(--space-1);
+  padding-block: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.pricing-anchors__link {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  transition:
+    color var(--duration) var(--ease-out),
+    background-color var(--duration) var(--ease-out);
+
+  // Point d'étape (signature point – route – point)
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--color-accent);
+    border-radius: 50%;
+    transition: background-color var(--duration) var(--ease-out);
+  }
+
+  &:hover {
+    color: var(--color-brand);
+  }
+}
+
+.pricing-anchors__link--active {
+  color: var(--color-brand);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+
+  &::before {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+}
+
+// Les sections ancrées s'arrêtent sous l'en-tête et la barre d'ancres
+.offers {
+  scroll-margin-top: 140px;
+}
+
 .offers__layout {
   display: grid;
   gap: var(--space-6);

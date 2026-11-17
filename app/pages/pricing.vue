@@ -37,7 +37,7 @@ const heroRows = computed(() => {
   <SharedPageHero
     eyebrow="Tarifs du taxi moto à Paris"
     title="Des prix clairs, connus dès la réservation"
-    lead="Forfaits aéroports et gares, mise à disposition à l'heure ou course au kilomètre : vous connaissez le montant avant de confirmer."
+    lead="Forfaits aéroports et gares, mise à disposition à l'heure ou course au kilomètre&nbsp;: vous connaissez le montant avant de confirmer."
     :highlights="heroHighlights"
     :breadcrumbs="[{ label: 'Tarifs' }]"
   >

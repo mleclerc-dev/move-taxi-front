@@ -13,6 +13,7 @@ useHead({
     <v-row class="align-center">
       <v-col cols="12">
         <SharedAuthLoginCard />
+        <SharedAuthHelp />
       </v-col>
     </v-row>
   </section>

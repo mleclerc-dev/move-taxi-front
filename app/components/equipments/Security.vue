@@ -33,7 +33,7 @@ const equipments = [
         <li>
           <v-icon icon="mdi-account-tie-hat-outline" size="24" aria-hidden="true" />
           <p>
-            <strong>Plus de 10 ans de conduite à Paris</strong> et dans ses environs : nos
+            <strong>Plus de 10 ans de conduite à Paris</strong> et dans ses environs&nbsp;: nos
             chauffeurs sont experts du transport de passagers.
           </p>
         </li>

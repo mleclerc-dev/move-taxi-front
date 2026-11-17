@@ -8,7 +8,7 @@ const commitments = [
   {
     icon: "mdi-clock-fast",
     title: "Rapidité",
-    text: "Grâce à notre expertise de la circulation parisienne, nous anticipons précisément la durée de vos trajets : fini les embouteillages et les retards.",
+    text: "Grâce à notre expertise de la circulation parisienne, nous anticipons précisément la durée de vos trajets\u00A0: fini les embouteillages et les retards.",
   },
   {
     icon: "mdi-shield-check-outline",

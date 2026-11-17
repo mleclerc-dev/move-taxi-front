@@ -2,7 +2,7 @@
 const steps = [
   {
     title: "Réservez en toute simplicité",
-    text: "Commandez votre course en seulement 3 clics via notre site web : le prix s'affiche immédiatement.",
+    text: "Commandez votre course en seulement 3 clics via notre site web\u00A0: le prix s'affiche immédiatement.",
   },
   {
     title: "Laissez-vous conduire",

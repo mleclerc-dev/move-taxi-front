@@ -13,6 +13,7 @@ const suggestions = ref<Array<any>>([]);
 const search = ref("");
 
 const { load: loadGoogleMaps } = useGoogleMaps();
+const { bookingIssue } = useBooking();
 
 // Regroupe les frappes d'une même saisie en une seule session facturée par Google
 let sessionToken: google.maps.places.AutocompleteSessionToken | null = null;
@@ -21,7 +22,9 @@ let autocompleteService: google.maps.places.AutocompleteService | null = null;
 const setAutocompleteSuggestions = async () => {
   try {
     await loadGoogleMaps();
-  } catch {
+  } catch (error) {
+    // Sans accord pour Google Maps, pas de suggestions : le formulaire explique comment l'autoriser
+    bookingIssue.value = error instanceof MapsConsentError ? "maps_consent" : "maps_unavailable";
     return;
   }
 
@@ -80,7 +83,7 @@ watch(
     no-filter
     hide-no-data
     menu-icon=""
-    prepend-inner-icon="mdi-map-marker-path"
+    append-inner-icon="mdi-map-marker-path"
     required
     clearable
   ></v-autocomplete>

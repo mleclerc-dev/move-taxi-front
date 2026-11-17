@@ -19,7 +19,7 @@
           </p>
           <p class="statement__text">
             Nos chauffeurs, courtois et discrets, maîtrisent parfaitement la conduite et
-            connaissent Paris par cœur : vous profitez du trajet pour vous détendre avant
+            connaissent Paris par cœur&nbsp;: vous profitez du trajet pour vous détendre avant
             votre prochain rendez-vous.
           </p>
           <v-btn to="/equipments/vehicles" class="btn statement__cta" variant="text" append-icon="mdi-arrow-right">

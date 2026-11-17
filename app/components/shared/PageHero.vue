@@ -212,8 +212,16 @@ const ROUTE = "M -60 640 C 240 680, 520 650, 760 590 S 1010 420, 1090 300 S 1260
 .page-hero__breadcrumb ol {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 0 8px;
   padding: 0;
+
+  // Zone cliquable de 44 px pour les liens du fil d'Ariane
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   font-size: 13px;
   color: var(--color-text-muted);
 
@@ -383,6 +391,17 @@ const ROUTE = "M -60 640 C 240 680, 520 650, 760 590 S 1010 420, 1090 300 S 1260
 @media (min-width: 600px) {
   .page-hero__highlights {
     grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0;
+
+    // Filets verticaux entre les repères
+    li + li {
+      padding-left: var(--space-3);
+      border-left: 1px solid var(--color-border);
+    }
+
+    li {
+      padding-right: var(--space-2);
+    }
   }
 }
 

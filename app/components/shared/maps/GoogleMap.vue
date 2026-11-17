@@ -11,7 +11,7 @@ let directionsService: google.maps.DirectionsService | null = null;
 let directionsRenderer: google.maps.DirectionsRenderer | null = null;
 
 const { booking, bookingIssue }: any = useBooking();
-const { load: loadGoogleMaps } = useGoogleMaps();
+const { load: loadGoogleMaps, mapsAllowed } = useGoogleMaps();
 
 const startMap = async (): Promise<void> => {
   // Clé refusée par Google : sans carte, pas de calcul d'itinéraire ni de tarif en ligne
@@ -22,14 +22,30 @@ const startMap = async (): Promise<void> => {
 
   try {
     await loadGoogleMaps();
-  } catch {
+  } catch (error) {
+    if (error instanceof MapsConsentError) {
+      // Le formulaire propose d'autoriser Google Maps (ou d'appeler) ; la carte démarre dès l'accord
+      bookingIssue.value = "maps_consent";
+      return;
+    }
+
     mapUnavailable.value = true;
     bookingIssue.value = "maps_unavailable";
     return;
   }
 
+  if (bookingIssue.value === "maps_consent") {
+    bookingIssue.value = null;
+  }
+
   initGoogleMap();
 };
+
+watch(mapsAllowed, (allowed) => {
+  if (allowed && started && !map) {
+    startMap();
+  }
+});
 
 // La carte (script Google lourd) n'est utile qu'avec un itinéraire : elle est chargée à la première
 // interaction, ou immédiatement si des adresses sont déjà saisies (arrivée depuis l'accueil).

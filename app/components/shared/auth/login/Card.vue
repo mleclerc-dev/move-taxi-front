@@ -46,9 +46,9 @@ const submit = async () => {
   <v-card max-width="470" class="auth-card mx-auto">
     <v-card-title><h1 class="card-heading">Connexion</h1></v-card-title>
     <v-card-subtitle
-      >Pas encore membre ?
+      >Pas encore membre&nbsp;?
       <NuxtLink class="link" to="/auth/register"
-        >Inscrivez-vous !</NuxtLink
+        >Inscrivez-vous&nbsp;!</NuxtLink
       ></v-card-subtitle
     >
     <hr class="mt-2 mx-4" />
@@ -148,7 +148,7 @@ const submit = async () => {
 
   .v-card-subtitle {
     font-family: var(--font-sans);
-    color: var(--blue-gray-700, #334155);
+    color: var(--color-text-muted);
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
@@ -173,7 +173,19 @@ const submit = async () => {
     align-self: stretch;
 
     a {
-      color: var(--blue-gray-600, #475569);
+      color: var(--color-text-muted);
+      text-decoration: underline;
+      text-decoration-color: var(--color-border);
+      text-underline-offset: 4px;
+      transition:
+        color var(--duration) var(--ease-out),
+        text-decoration-color var(--duration) var(--ease-out);
+
+      &:hover {
+        color: var(--color-brand);
+        text-decoration-color: currentColor;
+      }
+
       text-align: justify;
       font-family: var(--font-sans);
       font-size: 16px;

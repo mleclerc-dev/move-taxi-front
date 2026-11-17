@@ -182,8 +182,9 @@ a {
   white-space: inherit !important;
 }
 
-// Vuetify 4 a réduit la largeur max des conteneurs : on garde celle de Vuetify 3 sur desktop
-@media (min-width: 1280px) {
+// Vuetify 4 a réduit la largeur max des conteneurs (700 px entre 840 et 1144 px) :
+// dès 1024 px, conteneur fluide plafonné à 1200 px (évite un en-tête et des sections comprimés)
+@media (min-width: 1024px) {
   .v-container {
     max-width: 1200px;
   }

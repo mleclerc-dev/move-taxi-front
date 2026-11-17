@@ -26,7 +26,7 @@ const heroRows = [
   <SharedPageHero
     eyebrow="À propos de Move Taxi Moto"
     title="Le service avant tout"
-    lead="Offrir aux citadins une alternative de transport rapide et pratique : c'est l'ambition qui guide Move Taxi Moto et chacun de nos chauffeurs."
+    lead="Offrir aux citadins une alternative de transport rapide et pratique&nbsp;: c'est l'ambition qui guide Move Taxi Moto et chacun de nos chauffeurs."
     :highlights="heroHighlights"
     :breadcrumbs="[{ label: 'À propos' }]"
   >

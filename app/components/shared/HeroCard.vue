@@ -207,6 +207,7 @@ withDefaults(
 .hero-card__link {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 6px;
   font-weight: 500;
   color: var(--color-brand);

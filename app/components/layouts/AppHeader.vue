@@ -103,8 +103,11 @@ watch(
           <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
           {{ PHONE_LABEL }}
         </a>
-        <NuxtLink class="site-nav__link site-header__account" :to="accountLink.to">
-          {{ accountLink.label }}
+        <!-- Action secondaire (contour), séparée du menu ; « Réserver » reste l'action principale -->
+        <span class="site-header__divider" aria-hidden="true" />
+        <NuxtLink class="site-header__account" :to="accountLink.to">
+          <v-icon icon="mdi-account-circle-outline" size="18" aria-hidden="true" />
+          <span class="site-header__account-label">{{ accountLink.label }}</span>
         </NuxtLink>
         <v-btn to="/booking" class="btn btn-primary site-header__cta" flat>Réserver</v-btn>
       </div>
@@ -142,7 +145,7 @@ watch(
         <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
         {{ PHONE_LABEL }}
       </a>
-      <v-btn :to="accountLink.to" class="btn" variant="text" block>{{ accountLink.label }}</v-btn>
+      <v-btn :to="accountLink.to" class="btn" variant="text" block prepend-icon="mdi-account-circle-outline">{{ accountLink.label }}</v-btn>
       <v-btn to="/booking" class="btn btn-primary" flat block>Réserver une course</v-btn>
       <v-btn
         v-if="canInstallApp"

@@ -164,6 +164,7 @@ const submit = async () => {
             </v-form>
           </v-card-text>
         </v-card>
+        <SharedAuthHelp />
       </v-col>
     </v-row>
   </section>
@@ -189,7 +190,7 @@ const submit = async () => {
     }
 
     .accept-tos {
-      color: var(--blue-gray-700, #334155);
+      color: var(--color-text-muted);
       font-family: var(--font-sans);
       font-size: 16px;
       font-style: normal;
@@ -224,7 +225,7 @@ const submit = async () => {
       align-self: stretch;
 
       a {
-        color: var(--blue-gray-600, #475569);
+        color: var(--color-text-muted);
         text-align: justify;
         font-family: var(--font-sans);
         font-size: 16px;

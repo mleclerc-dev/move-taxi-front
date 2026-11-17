@@ -85,6 +85,7 @@ const loop = computed(() => [...destinations.value, ...destinations.value]);
 .destination {
   display: inline-flex;
   align-items: baseline;
+  padding-block: 6px;
   gap: 12px;
   white-space: nowrap;
 

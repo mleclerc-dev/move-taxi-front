@@ -3,12 +3,12 @@ const useCases = [
   {
     icon: "mdi-timer-sand",
     title: "Une moto pour une heure ou plus",
-    text: "Vous devez quitter une réunion rapidement sans en connaître l'heure de fin ? Votre taxi moto vous attend le temps nécessaire et reste disponible dès que vous en avez besoin.",
+    text: "Vous devez quitter une réunion rapidement sans en connaître l'heure de fin\u00A0? Votre taxi moto vous attend le temps nécessaire et reste disponible dès que vous en avez besoin.",
   },
   {
     icon: "mdi-map-marker-path",
     title: "Plutôt que de réserver un trajet",
-    text: "Idéal pour des tournées vers différents sites d'Île-de-France ou une journée chargée : votre taxi moto reste avec vous jusqu'à ce que vous décidiez de le libérer.",
+    text: "Idéal pour des tournées vers différents sites d'Île-de-France ou une journée chargée\u00A0: votre taxi moto reste avec vous jusqu'à ce que vous décidiez de le libérer.",
   },
   {
     icon: "mdi-briefcase-clock-outline",
@@ -27,7 +27,7 @@ const useCases = [
           <h2 class="title">Comment fonctionne une mise à disposition&nbsp;?</h2>
         </div>
         <p class="lead">
-          Votre temps est précieux : un chauffeur et sa moto restent à vos côtés pour
+          Votre temps est précieux&nbsp;: un chauffeur et sa moto restent à vos côtés pour
           enchaîner rendez-vous et déplacements, sans contraintes.
         </p>
       </div>
