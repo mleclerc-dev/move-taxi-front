@@ -1,0 +1,27 @@
+a {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+li {
+  list-style: none;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.v-card {
+  border-radius: 0px;
+}
+
+.v-card-subtitle {
+  opacity: 1;
+}
+
+.v-card-title,
+.v-card-subtitle {
+  text-overflow: inherit;
+  white-space: normal;
+}

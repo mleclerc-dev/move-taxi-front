@@ -1,0 +1,68 @@
+@use "_reset";
+@use "_buttons";
+@use "_form";
+@use "_vuetify-display";
+
+h2,
+.card-heading {
+  color: var(--gray-800, #27272a);
+  font-family: "Gilda Display", sans-serif;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+.title {
+  margin-top: 20px;
+  font-family: "Gilda Display", sans-serif;
+  font-size: 48px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+.v-card-title {
+  white-space: inherit !important;
+}
+
+// Vuetify 4 a réduit la largeur max des conteneurs : on garde celle de Vuetify 3 sur desktop
+@media (min-width: 1280px) {
+  .v-container {
+    max-width: 1200px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .v-container {
+    max-width: 1492px !important;
+  }
+}
+
+main {
+  margin-top: 80px;
+}
+
+// Vuetify 4 : le reset CSS global a été supprimé, on restaure l'essentiel
+@layer vuetify-core.reset {
+  ul, ol, figure, details, summary {
+    padding: 0;
+    margin: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6, p {
+    margin: 0;
+  }
+}
+
+// Respect de la préférence système "réduire les animations"
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

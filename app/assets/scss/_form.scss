@@ -1,0 +1,20 @@
+.v-input.v-text-field .v-field--variant-solo .v-field__overlay {
+  background-color: white;
+  border-radius: 0px;
+  border: none;
+  opacity: 1;
+}
+
+.v-field__prepend-inner > .v-icon,
+.v-field__append-inner > .v-icon,
+.v-field__clearable > .v-icon {
+  color: var(--gray-800, #571019);
+}
+
+.v-selection-control--inline .v-label {
+  margin-left: 5px;
+}
+
+form.v-form .v-row + .v-row {
+  margin-top: 0px;
+}

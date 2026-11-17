@@ -1,0 +1,22 @@
+// Vuetify 4 : les classes utilitaires d'affichage (d-none, d-md-flex...) sont déclarées
+// dans la cascade layer "vuetify-utilities" et sans !important. Tout style non-layered
+// de l'application qui définit "display" sur le même élément les annule alors
+// (ex : menu desktop visible sur mobile). On rétablit le comportement de Vuetify 3.
+$display-values: (none, inline, inline-block, block, table, table-row, table-cell, flex, inline-flex, grid);
+$display-breakpoints: (sm: 600px, md: 840px, lg: 1145px, xl: 1545px, xxl: 2138px);
+
+@each $value in $display-values {
+  .d-#{$value} {
+    display: $value !important;
+  }
+}
+
+@each $breakpoint, $min-width in $display-breakpoints {
+  @media (min-width: $min-width) {
+    @each $value in $display-values {
+      .d-#{$breakpoint}-#{$value} {
+        display: $value !important;
+      }
+    }
+  }
+}
