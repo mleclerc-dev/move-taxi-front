@@ -10,31 +10,51 @@ let map: google.maps.Map | null = null;
 let directionsService: google.maps.DirectionsService | null = null;
 let directionsRenderer: google.maps.DirectionsRenderer | null = null;
 
-const { booking }: any = useBooking();
+const { booking, bookingIssue }: any = useBooking();
 const { load: loadGoogleMaps } = useGoogleMaps();
-const { setSnackbar } = useSnackbar();
 
-onMounted(async () => {
+const startMap = async (): Promise<void> => {
+  // Clé refusée par Google : sans carte, pas de calcul d'itinéraire ni de tarif en ligne
   (window as any).gm_authFailure = () => {
     mapUnavailable.value = true;
+    bookingIssue.value = "maps_unavailable";
   };
 
   try {
     await loadGoogleMaps();
   } catch {
     mapUnavailable.value = true;
-    setSnackbar({
-      type: "error",
-      show: true,
-      description: "Impossible de charger la carte, veuillez réessayer plus tard.",
-    });
+    bookingIssue.value = "maps_unavailable";
     return;
   }
 
   initGoogleMap();
+};
+
+// La carte (script Google lourd) n'est utile qu'avec un itinéraire : elle est chargée à la première
+// interaction, ou immédiatement si des adresses sont déjà saisies (arrivée depuis l'accueil).
+// Le premier affichage de la page n'attend donc plus Google (LCP).
+const INTERACTION_EVENTS = ["pointerdown", "keydown", "focusin"] as const;
+let started = false;
+
+const startOnce = (): void => {
+  if (started) return;
+  started = true;
+  INTERACTION_EVENTS.forEach((type) => window.removeEventListener(type, startOnce));
+  startMap();
+};
+
+onMounted(() => {
+  if (booking.value.departure || booking.value.arrival) {
+    startOnce();
+    return;
+  }
+
+  INTERACTION_EVENTS.forEach((type) => window.addEventListener(type, startOnce, { passive: true }));
 });
 
 onBeforeUnmount(() => {
+  INTERACTION_EVENTS.forEach((type) => window.removeEventListener(type, startOnce));
   calculateAndDisplayRoute.cancel();
   directionsRenderer?.setMap(null);
   map = null;
@@ -131,13 +151,9 @@ const calculateAndDisplayRoute = debounce(async (): Promise<void> => {
     booking.value.estimation = directionResponse;
     booking.value.distance = directionResponse.distance?.value;
   } catch {
+    // Le formulaire affiche une aide (vérifier les adresses ou appeler) plutôt qu'une notification éphémère
     resetMap();
-    setSnackbar({
-      type: "error",
-      show: true,
-      description:
-        "Aucun itinéraire trouvé entre ces deux adresses, veuillez les vérifier.",
-    });
+    bookingIssue.value = "no_route";
   }
 }, 300);
 
@@ -150,6 +166,10 @@ watch(
 
     booking.value.estimation = null;
     booking.value.distance = null;
+
+    if (bookingIssue.value === "no_route" || bookingIssue.value === "out_of_area") {
+      bookingIssue.value = null;
+    }
 
     if (!departure || !arrival) {
       resetMap();
@@ -186,13 +206,19 @@ watch(
 <style>
 .map-wrapper {
   position: relative;
+  height: 100%;
 }
 
+/* Au moins la hauteur de l'écran ; plus si le formulaire de réservation superposé est plus haut */
 #map {
   display: block;
   width: 100%;
-  height: calc(100svh - 80px);
-  min-height: 480px;
+  height: 100%;
+  min-height: max(480px, calc(100svh - 80px));
+  /* Avant le chargement de Google : trame de points discrète (plan de ville) */
+  background-color: var(--color-cream);
+  background-image: radial-gradient(rgba(87, 16, 25, 0.12) 1px, transparent 1.5px);
+  background-size: 22px 22px;
 }
 
 .map-fallback {
@@ -204,18 +230,21 @@ watch(
   justify-content: center;
   gap: 12px;
   padding: var(--space-4) max(16px, calc((100vw - 1200px) / 2));
-  background:
-    linear-gradient(90deg, rgba(22, 19, 15, 0.92) 0%, rgba(22, 19, 15, 0.7) 60%),
-    url("/_ipx/w_1920&f_webp&q_80/images/reviews/banner.webp") center / cover;
-  color: #fff;
+  /* Repli clair : un « plan » en trame de points, cohérent avec le reste du site */
+  background-color: var(--color-cream);
+  background-image: radial-gradient(circle, rgba(87, 16, 25, 0.16) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+  background-repeat: repeat;
+  color: var(--color-text);
 
-  .v-icon {
-    color: var(--color-accent);
+  > .v-icon {
+    color: var(--color-brand);
   }
 }
 
 .map-fallback__title {
   max-width: 22ch;
+  color: var(--color-ink);
   font-family: var(--font-display);
   font-size: clamp(28px, 3vw, 40px);
   line-height: 1.2;
@@ -223,7 +252,7 @@ watch(
 
 .map-fallback__text {
   max-width: 44ch;
-  color: var(--color-text-inverse-muted);
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 1024px) {

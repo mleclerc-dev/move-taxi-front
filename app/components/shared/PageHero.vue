@@ -96,7 +96,7 @@ const ROUTE = "M -60 640 C 240 680, 520 650, 760 590 S 1010 420, 1090 300 S 1260
             <span class="eyebrow hero-enter" style="--i: 0">{{ eyebrow }}</span>{{ " " }}
             <span class="page-hero__title hero-enter hero-enter--title" style="--i: 1">{{ title }}</span>
           </h1>
-          <p v-if="lead" class="page-hero__lead hero-enter" style="--i: 2">{{ lead }}</p>
+          <p v-if="lead" class="page-hero__lead hero-enter hero-enter--title" style="--i: 2">{{ lead }}</p>
 
           <div v-if="$slots.actions" class="page-hero__actions hero-enter" style="--i: 3">
             <slot name="actions" />
@@ -362,7 +362,7 @@ const ROUTE = "M -60 640 C 240 680, 520 650, 760 590 S 1010 420, 1090 300 S 1260
   animation-delay: calc(var(--i, 0) * 90ms + 100ms);
 }
 
-// Le titre (LCP) reste toujours visible : seul un léger glissement l'anime
+// Titre et accroche (candidats LCP) restent toujours visibles : seul un léger glissement les anime
 .hero-enter--title {
   animation-name: hero-enter-title;
 }

@@ -2,6 +2,8 @@ export const usePriceEstimation = () => {
   const { priceEstimationService } = useApi();
 
   const priceEstimation = useState<any>("priceEstimation", () => []);
+  // Devis du trajet retour (aller-retour)
+  const returnPriceEstimation = useState<any>("returnPriceEstimation", () => []);
 
   // Retournent le devis : l'appelant décide de l'appliquer (permet d'ignorer une réponse périmée)
   const priceDistanceEstimation = async (params: any) =>
@@ -15,5 +17,6 @@ export const usePriceEstimation = () => {
     priceDurationEstimation,
 
     priceEstimation,
+    returnPriceEstimation,
   };
 };

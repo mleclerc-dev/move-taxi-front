@@ -235,6 +235,16 @@ const submit = async () => {
     }
   }
 }
+.accept-tos-field {
+  margin-bottom: var(--space-2);
+}
+
+.redirect-login {
+  display: block;
+  margin-top: var(--space-1);
+  text-align: center;
+}
+
 .accept-tos-field :deep(.v-selection-control) {
   align-items: flex-start;
 }

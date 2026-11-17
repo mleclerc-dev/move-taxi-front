@@ -11,6 +11,8 @@ export default defineNitroPlugin((nitroApp) => {
     const type = String(getResponseHeader(event, "content-type") ?? "");
 
     if (typeof body !== "string" || body.length < 1024 || !type.includes("text/html")) return;
+    // Pages d'erreur : Nitro reconvertit le corps en texte, ce qui corromprait le flux compressé
+    if (getResponseStatus(event) >= 400) return;
     if (getResponseHeader(event, "content-encoding")) return;
 
     const accepted = getRequestHeader(event, "accept-encoding") ?? "";
