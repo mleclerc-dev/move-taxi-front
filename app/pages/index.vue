@@ -8,20 +8,8 @@ useSeoMeta({
   ogDescription: "Move Taxi Moto, votre taxi moto à Paris et en Île-de-France : trajets vers les aéroports et les gares, mise à disposition, tarifs connus dès la réservation.",
 });
 
-const { reviews } = useReview();
-
-// Note moyenne réelle (avis publiés) affichée dans le hero
-const rating = computed(() => {
-  const count = reviews.value?.data?.length ?? 0;
-  const average = Number(reviews.value?.average_rating ?? 0);
-
-  return count > 0
-    ? {
-        count,
-        average: average.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-      }
-    : null;
-});
+// Note réelle affichée dans le hero : fiche Google si synchronisée, sinon avis publiés
+const { ratingSummary: rating } = useReview();
 
 // Barre de réservation fixe sur mobile, une fois le hero dépassé
 const hero = ref<HTMLElement | null>(null);
@@ -83,7 +71,7 @@ const highlights = [
         </ul>
         <div v-if="rating" class="hero__rating">
           <span class="hero__stars" aria-hidden="true">★★★★★</span>
-          <span><strong>{{ rating.average }}/5</strong> · {{ rating.count }} avis clients</span>
+          <span><strong>{{ rating.average }}/5</strong> · {{ rating.count }} avis {{ rating.source === "google" ? "Google" : "clients" }}</span>
         </div>
         <div class="hero__actions">
           <v-btn to="/pricing" class="btn btn-light" variant="text">Voir les tarifs</v-btn>

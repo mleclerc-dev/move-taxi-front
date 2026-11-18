@@ -5,14 +5,11 @@ const hasReviews = computed(
   () => Array.isArray(reviews.value?.data) && reviews.value.data.length > 0
 );
 
-const averageRating = computed(() => Number(reviews.value?.average_rating ?? 0));
-
-const formattedAverage = computed(() =>
-  averageRating.value.toLocaleString("fr-FR", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
-);
+const { ratingSummary } = useReview();
+const averageRating = computed(() => ratingSummary.value?.value ?? 0);
+const formattedAverage = computed(() => ratingSummary.value?.average ?? "");
+// Lien vers la fiche : celui renvoyé par Google s'il est connu, sinon le lien de référence
+const googleUrl = computed(() => ratingSummary.value?.url ?? GOOGLE_BUSINESS.mapsUrl);
 
 const hasGoogleReviews = computed(() => (reviews.value?.data ?? []).some((review: any) => review.source === "google"));
 
@@ -32,9 +29,11 @@ const formatDate = (date: string) =>
           <span class="reviews__score-value">{{ formattedAverage }}</span>
           <div>
             <span class="stars stars--lg" aria-hidden="true" :style="{ '--rating': averageRating }"></span>
-            <p class="reviews__score-count">{{ reviews.data.length }} avis publiés</p>
+            <p class="reviews__score-count">
+              {{ ratingSummary?.count }} avis {{ ratingSummary?.source === "google" ? "sur Google" : "publiés" }}
+            </p>
             <!-- La fiche Google concentre l'essentiel des avis : lien direct pour les consulter -->
-            <a :href="GOOGLE_BUSINESS.mapsUrl" target="_blank" rel="noopener" class="reviews__google-link">
+            <a :href="googleUrl" target="_blank" rel="noopener" class="reviews__google-link">
               <img src="/images/icons/google.svg" alt="" width="14" height="14" />
               Voir tous nos avis sur Google
             </a>

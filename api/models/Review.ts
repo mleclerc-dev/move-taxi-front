@@ -7,8 +7,16 @@ export type Review = {
   source?: "google" | "site";
 };
 
-// Réponse de /api/reviews : avis publiés + moyenne
+// Note et nombre total d'avis de la fiche Google (synchronisés chaque jour par l'API)
+export type GoogleRatingSummary = {
+  rating: number;
+  count: number;
+  url: string | null;
+};
+
+// Réponse de /api/reviews : avis publiés + moyenne + résumé de la fiche Google
 export type ReviewCollection = {
   data: Review[];
   average_rating: number | string | null;
+  google?: GoogleRatingSummary | null;
 };
