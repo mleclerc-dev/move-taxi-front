@@ -58,8 +58,9 @@ const sections = computed(() =>
       eyebrow: "Move aéroport",
       title: "Taxi moto vers les aéroports",
       text: "Un trajet sûr et fiable vers l'aéroport, avec un forfait connu à l'avance.",
-      image: "/images/pricing/airport-1.webp",
-      imageAlt: "Passager en taxi moto en route vers l'aéroport",
+      image: "/images/pricing/airport-2.webp",
+      imageAlt: "Aérogare et tour de contrôle de l'aéroport d'Orly",
+      imagePosition: "50% 30%",
       offers: toFixedRaceOffers(prices.value?.airport_prices),
     },
     {
@@ -69,7 +70,8 @@ const sections = computed(() =>
       title: "Taxi moto vers les gares",
       text: "Un transport sécurisé et ponctuel jusqu'à votre gare de départ.",
       image: "/images/pricing/train-station-1.webp",
-      imageAlt: "Taxi moto devant une gare parisienne",
+      imageAlt: "Façade de la gare du Nord à Paris",
+      imagePosition: "50% 45%",
       offers: toFixedRaceOffers(prices.value?.train_station_prices),
     },
     {
@@ -78,8 +80,10 @@ const sections = computed(() =>
       eyebrow: "À l'heure",
       title: "Mise à disposition d'un taxi moto",
       text: "Un chauffeur à votre disposition. Tarifs valables sur les 2 premières couronnes.",
-      image: "/images/pricing/disposal-1.webp",
-      imageAlt: "Chauffeur moto à disposition",
+      // Photo panoramique 1512 × 290 : seuls les côtés sont rognés, la moto et ses passagers restent entiers
+      image: "/images/equipments/vehicles/hero-section.webp",
+      imageAlt: "Chauffeur et passager sur une Honda Goldwing devant la tour Eiffel",
+      imagePosition: "55% 40%",
       offers: disposalOffers.value,
     },
   ].filter((section) => section.offers.length > 0)
@@ -203,7 +207,16 @@ useHead({
       <!-- Carte des tarifs : bandeau photo, puis une ligne par forfait ou une tuile par durée -->
       <div v-reveal="100" class="fare-panel">
         <div class="fare-panel__media">
-          <NuxtImg :src="section.image" :alt="section.imageAlt" format="webp" sizes="xs:100vw lg:640px" width="640" height="180" loading="lazy" />
+          <NuxtImg
+            :src="section.image"
+            :alt="section.imageAlt"
+            :style="{ objectPosition: section.imagePosition }"
+            format="webp"
+            sizes="xs:100vw lg:640px"
+            width="640"
+            height="160"
+            loading="lazy"
+          />
         </div>
         <ul v-if="section.kind === 'routes'" class="fare-board" :aria-label="`Forfaits ${section.eyebrow}`">
           <li v-for="offer in section.offers" :key="offer.title" class="fare-row">

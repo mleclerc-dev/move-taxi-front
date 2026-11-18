@@ -46,10 +46,10 @@ useHead({
         <v-expansion-panels variant="accordion" class="faq__panels">
           <v-expansion-panel v-for="question in questions.data" :key="question.id ?? question.question ?? undefined" eager>
             <template #title>
-              <div v-html="question.question"></div>
+              <div class="faq__question" v-html="frenchSpacing(question.question)"></div>
             </template>
             <template #text>
-              <div v-html="question.answer"></div>
+              <div v-html="frenchSpacing(question.answer)"></div>
             </template>
           </v-expansion-panel>
         </v-expansion-panels>
@@ -76,10 +76,17 @@ useHead({
   display: grid;
   gap: var(--space-6);
 
+  // Colonne des questions élargie : moins de retours à la ligne
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 2.25fr);
+    gap: var(--space-8);
     align-items: start;
   }
+}
+
+// Pas de mot isolé sur la dernière ligne d'une question
+.faq__question {
+  text-wrap: pretty;
 }
 
 .faq__panels {
@@ -95,10 +102,15 @@ useHead({
   }
 
   .v-expansion-panel-title {
-    padding: var(--space-3) 0;
+    min-height: 56px;
+    padding: 18px 0;
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 18px;
     line-height: 1.4;
+
+    @media (min-width: 600px) {
+      font-size: 19px;
+    }
   }
 
   .v-expansion-panel-title__overlay {
