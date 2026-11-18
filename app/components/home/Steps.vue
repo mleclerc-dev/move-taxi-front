@@ -1,18 +1,31 @@
 <script setup lang="ts">
+// Chaque étape porte un engagement concret (repris des conditions et de la FAQ du site)
 const steps = [
   {
     title: "Réservez en toute simplicité",
     text: "Commandez votre course en seulement 3 clics via notre site web\u00A0: le prix s'affiche immédiatement.",
+    detail: { icon: "mdi-tag-check-outline", label: "Prix affiché avant de confirmer" },
   },
   {
     title: "Laissez-vous conduire",
     text: "Nos chauffeurs professionnels vous équipent et prennent en charge le trajet jusqu'à destination.",
+    detail: { icon: "mdi-shield-check-outline", label: "Casque et équipements fournis" },
   },
   {
     title: "Arrivez en toute sérénité",
     text: "Nous anticipons précisément la durée de vos trajets pour garantir une arrivée à l'heure désirée.",
+    detail: { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu'à 24\u00A0h avant" },
   },
 ];
+
+// Billet de course posé sur les photos : un forfait réel, tel qu'il apparaît une fois la réservation confirmée
+const { firstAirportRace } = usePriceHighlights();
+const ticket = computed(() => {
+  const race = firstAirportRace.value;
+  return race
+    ? { from: race.from_location, to: race.to_location.replace(/^Aéroport\s+/i, ""), amount: formatEuros(Number(race.amount)) }
+    : null;
+});
 </script>
 
 <template>
@@ -28,6 +41,10 @@ const steps = [
               <div>
                 <h3 class="step__title">{{ step.title }}</h3>
                 <p class="step__text">{{ step.text }}</p>
+                <p class="step__detail">
+                  <v-icon :icon="step.detail.icon" size="16" aria-hidden="true" />
+                  {{ step.detail.label }}
+                </p>
               </div>
             </li>
           </ol>
@@ -53,6 +70,27 @@ const steps = [
             height="375"
             loading="lazy"
           />
+          <!-- Billet de course : illustre l'aboutissement des trois étapes -->
+          <div v-if="ticket" class="ride-ticket">
+            <p class="ride-ticket__status">
+              <v-icon icon="mdi-check-circle-outline" size="16" />
+              Course confirmée
+            </p>
+            <p class="ride-ticket__route">
+              <span>{{ ticket.from }}</span>
+              <span class="ride-ticket__line" />
+              <span>{{ ticket.to }}</span>
+            </p>
+            <p class="ride-ticket__meta">
+              <span>Forfait</span>
+              <strong>{{ ticket.amount }}</strong>
+              <span>HT</span>
+            </p>
+            <p class="ride-ticket__mail">
+              <v-icon icon="mdi-email-check-outline" size="14" />
+              Confirmation envoyée par e-mail
+            </p>
+          </div>
         </div>
       </div>
     </v-container>
@@ -154,5 +192,131 @@ const steps = [
   width: 50%;
   height: 66%;
   border: 6px solid var(--color-sand);
+}
+// Engagement concret de l'étape
+.step__detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+
+  .v-icon {
+    color: var(--color-accent-strong);
+  }
+}
+
+// Billet de course posé en haut à droite, sur le ciel de la photo principale (les passagers restent visibles)
+.ride-ticket {
+  position: absolute;
+  top: 28px;
+  right: -56px;
+  z-index: 2;
+  width: 250px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-raised);
+
+  // Encoches de billet de part et d'autre du pointillé
+  &::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 44px;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  @media (max-width: 1023.98px) {
+    right: 0;
+  }
+}
+
+.ride-ticket__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
+}
+
+.ride-ticket__route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px !important;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.ride-ticket__line {
+  position: relative;
+  flex: 1;
+  min-width: 24px;
+  border-top: 1px dotted var(--color-accent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: -3.5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  &::before {
+    left: -3px;
+  }
+
+  &::after {
+    right: -3px;
+    background: var(--color-brand);
+  }
+}
+
+.ride-ticket__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 6px !important;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-brand);
+  }
+}
+
+.ride-ticket__mail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px !important;
+  font-size: 12px;
+  color: var(--color-text-muted);
 }
 </style>

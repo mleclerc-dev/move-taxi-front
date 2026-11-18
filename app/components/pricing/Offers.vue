@@ -227,13 +227,17 @@ useHead({
         </div>
         <ul v-if="section.kind === 'routes'" class="fare-board" :aria-label="`Forfaits ${section.eyebrow}`">
           <li v-for="offer in section.offers" :key="offer.title" class="fare-row">
+            <!-- Mini-itinéraire vertical : départ (anneau doré), arrivée (point bordeaux), reliés en pointillé -->
             <span class="fare-row__route">
-              <span class="fare-row__from">{{ offer.from }}</span>
-              <span class="fare-row__line" aria-hidden="true">
-                <span class="fare-row__direction">{{ offer.bidirectional ? "↔" : "→" }}</span>
+              <span class="fare-row__stop fare-row__stop--from">
+                <span class="d-sr-only">De</span>
+                {{ offer.from }}
               </span>
-              <span class="d-sr-only">{{ offer.bidirectional ? "dans les deux sens avec" : "vers" }}</span>
-              <span class="fare-row__to">{{ offer.to }}</span>
+              <span class="fare-row__stop fare-row__stop--to">
+                <span class="d-sr-only">{{ offer.bidirectional ? "à, et inversement," : "à" }}</span>
+                {{ offer.to }}
+                <span v-if="offer.bidirectional" class="fare-row__both" aria-hidden="true">Dans les deux sens</span>
+              </span>
             </span>
             <span class="fare-row__price">
               <span class="fare-row__label">Forfait</span>
@@ -323,9 +327,11 @@ useHead({
   }
 }
 
-// Les sections ancrées s'arrêtent sous l'en-tête et la barre d'ancres
+// Arrivée d'une ancre : le titre de la section se cale juste sous la barre d'ancres.
+// <html> réserve déjà 96 px (en-tête, scroll-padding-top) : on n'ajoute que la hauteur de la barre (57 px)
+// et un petit espace, moins la marge haute de la section (sinon le titre arrive très bas).
 .offers {
-  scroll-margin-top: 140px;
+  scroll-margin-top: calc(57px + var(--space-2) - var(--section-padding));
 }
 
 .offers__layout {
@@ -335,7 +341,8 @@ useHead({
   @media (min-width: 1024px) {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: var(--space-8);
-    align-items: center;
+    // Alignés en haut : le titre arrive au même endroit quelle que soit la section ciblée par la barre
+    align-items: start;
 
     // Une section sur deux : tableau à gauche, pour rythmer la page
     &.offers__layout--reverse > .offers__intro {
@@ -413,60 +420,80 @@ useHead({
 }
 
 .fare-row__route {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
+  gap: 6px;
   min-width: 0;
+  padding-left: 22px;
 }
 
-.fare-row__from {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-// Signature point – route – point, avec le sens du forfait
-.fare-row__line {
+.fare-row__stop {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 16px;
 
+  // Repère de l'arrêt, centré sur la première ligne de texte
   &::before {
     content: "";
     position: absolute;
-    inset: 50% 0 auto;
-    border-top: 1px dotted var(--color-accent);
+    left: -22px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
   }
 }
 
-.fare-row__direction {
-  position: relative;
-  padding: 0 4px;
-  background: inherit;
+// Départ : petites capitales, anneau doré, et le pointillé qui descend vers l'arrivée
+.fare-row__stop--from {
   font-size: 13px;
-  line-height: 1;
-  color: var(--color-accent-strong);
-  background-color: #fff;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+
+  &::before {
+    top: 4px;
+    border: 1.5px solid var(--color-accent);
+    background: #fff;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    // Jusqu'au point d'arrivée : espace entre les arrêts (6 px) + haut du point d'arrivée (9 px)
+    bottom: -15px;
+    left: -17.5px;
+    border-left: 1px dashed var(--color-accent);
+  }
 }
 
-.fare-row:hover .fare-row__direction {
-  background-color: var(--color-cream);
-}
-
-// Destination toujours sous le point de départ : lignes homogènes quelle que soit la longueur du nom
-.fare-row__to {
-  flex-basis: 100%;
+// Arrivée : nom en grand, point bordeaux
+.fare-row__stop--to {
   font-family: var(--font-display);
   font-size: 22px;
-  line-height: 1.25;
+  line-height: 28px;
   color: var(--color-text);
+
+  &::before {
+    top: 9px;
+    background: var(--color-brand);
+    box-shadow: 0 0 0 3px var(--color-brand-soft);
+  }
+}
+
+.fare-row__both {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  vertical-align: 3px;
+  color: var(--color-accent-strong);
 }
 
 .fare-row__price {

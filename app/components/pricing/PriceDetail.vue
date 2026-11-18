@@ -61,9 +61,9 @@ const { prices } = usePrice();
 </template>
 
 <style lang="scss" scoped>
-/* Cible de la barre d'ancres de la page tarifs (sous l'en-tête et la barre) */
+/* Cible de la barre d'ancres de la page tarifs : même calage que les sections d'offres (cf. Offers.vue) */
 #informations {
-  scroll-margin-top: 140px;
+  scroll-margin-top: calc(57px + var(--space-2) - var(--section-padding));
 }
 
 .price-detail__header {

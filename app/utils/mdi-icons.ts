@@ -45,6 +45,12 @@ import {
   mdiWeatherPouring,
   mdiWeatherWindy,
   mdiWrenchCheckOutline,
+  mdiAirplane,
+  mdiTrain,
+  mdiEmailCheckOutline,
+  mdiMapMarkerOutline,
+  mdiMotorbike,
+  mdiCalendarClockOutline,
 } from "@mdi/js";
 
 export const mdiIcons: Record<string, string> = {
@@ -92,4 +98,10 @@ export const mdiIcons: Record<string, string> = {
   "mdi-weather-pouring": mdiWeatherPouring,
   "mdi-weather-windy": mdiWeatherWindy,
   "mdi-wrench-check-outline": mdiWrenchCheckOutline,
+  "mdi-airplane": mdiAirplane,
+  "mdi-train": mdiTrain,
+  "mdi-email-check-outline": mdiEmailCheckOutline,
+  "mdi-map-marker-outline": mdiMapMarkerOutline,
+  "mdi-motorbike": mdiMotorbike,
+  "mdi-calendar-clock-outline": mdiCalendarClockOutline,
 };
