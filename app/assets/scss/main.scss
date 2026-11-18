@@ -309,6 +309,8 @@ body {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  // Marge sous l'en-tête : le sceau posé à cheval sur le haut de la carte doit rester visible
+  padding-block: clamp(40px, 7vh, 80px);
   background: var(--color-cream);
 
   &::before {
