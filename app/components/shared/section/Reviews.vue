@@ -45,7 +45,7 @@ const formatDate = (date: string) =>
           v-reveal="(index % 3) * 120"
           class="review-card"
         >
-          <span class="stars" role="img" :aria-label="`Note : ${review.rating} sur 5`" :style="{ '--rating': review.rating }"></span>
+          <span class="stars" role="img" :aria-label="`Note : ${review.rating} sur 5`" :style="{ '--rating': Number(review.rating) || 0 }"></span>
           <blockquote class="review-card__comment">{{ review.comment }}</blockquote>
           <footer class="review-card__author">
             <span class="review-card__avatar" aria-hidden="true">{{ review.name?.charAt(0) }}</span>

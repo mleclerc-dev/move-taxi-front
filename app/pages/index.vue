@@ -194,8 +194,10 @@ const highlights = [
   display: flex;
   gap: 8px;
   padding: 8px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(22, 19, 15, 0.92);
+  // Barre claire, cohérente avec le reste du site
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-raised);
 
@@ -210,9 +212,9 @@ const highlights = [
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--color-ink);
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--color-ink);
 }
 
 .sticky-booking__cta {

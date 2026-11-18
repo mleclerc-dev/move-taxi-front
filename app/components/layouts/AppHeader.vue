@@ -49,7 +49,9 @@ const navigationItems = [
 
 // Installation de l'application (PWA), proposée lorsque le navigateur le permet
 const { $pwa } = useNuxtApp();
-const canInstallApp = computed(() => Boolean($pwa?.showInstallPrompt?.value && !$pwa?.isPWAInstalled?.value));
+// $pwa est un objet réactif : ses propriétés se lisent sans « .value »
+// (avec « .value », la condition valait toujours faux et le lien d'installation n'apparaissait jamais)
+const canInstallApp = computed(() => Boolean($pwa?.showInstallPrompt && !$pwa?.isPWAInstalled));
 const installApp = () => $pwa?.install();
 
 // Referme le menu mobile à chaque navigation

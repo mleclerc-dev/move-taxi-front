@@ -169,18 +169,17 @@ watch(
       <v-form @submit.prevent="submitBooking()">
         <v-row>
           <v-col cols="12">
+            <!-- Sélecteur à deux segments (cibles de 44 px) : reste un groupe de boutons radio natif -->
             <v-radio-group
-              density="compact"
-              color="primary"
               v-model="booking.type"
+              class="booking-card__type"
+              aria-label="Type de course"
+              color="primary"
+              hide-details
               inline
             >
               <v-radio label="Trajet" value="distance"></v-radio>
-              <v-radio
-                class="ml-2"
-                label="Mise à disposition"
-                value="duration"
-              ></v-radio>
+              <v-radio label="Mise à disposition" value="duration"></v-radio>
             </v-radio-group>
           </v-col>
         </v-row>
@@ -336,10 +335,86 @@ watch(
     color: var(--color-text-muted);
   }
 
+  // Type de course : deux segments, le choix actif ressort sur fond blanc
+  .booking-card__type {
+    margin-bottom: var(--space-2);
+
+    .v-selection-control-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-cream);
+    }
+
+    .v-radio {
+      position: relative;
+      // Vuetify place chaque radio dans la zone nommée « control » : placement automatique ici
+      grid-area: auto;
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+      border-radius: 7px;
+      transition:
+        background-color var(--duration) var(--ease-out),
+        box-shadow var(--duration) var(--ease-out);
+    }
+
+    // Le bouton radio natif couvre tout le segment (zone de clic), sa pastille est masquée
+    .v-radio .v-selection-control__wrapper {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      opacity: 0;
+    }
+
+    .v-radio .v-selection-control__input,
+    .v-radio .v-selection-control__input input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .v-radio .v-label {
+      justify-content: center;
+      width: 100%;
+      margin: 0;
+      padding-inline: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      text-align: center;
+      color: var(--color-text-muted);
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    .v-radio.v-selection-control--dirty {
+      background: #fff;
+      box-shadow:
+        0 1px 2px rgba(22, 19, 15, 0.08),
+        0 0 0 1px var(--color-border);
+
+      .v-label {
+        color: var(--color-brand);
+      }
+    }
+
+    .v-radio:has(input:focus-visible) {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
   .booking-issue {
     display: flex;
     gap: 12px;
-    margin: var(--space-2) 0;
+    margin: var(--space-3) 0 var(--space-2);
     padding: var(--space-2);
     border: 1px solid var(--color-border);
     border-left: 3px solid var(--color-brand);

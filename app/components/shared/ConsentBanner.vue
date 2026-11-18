@@ -93,11 +93,23 @@ const close = () => {
   background: #fff;
   box-shadow: var(--shadow-raised);
   color: var(--color-text);
+  // Jamais plus haut que l'écran (mode « Personnaliser » sur petit téléphone) : le contenu défile
+  max-height: calc(100dvh - 32px - var(--consent-lift, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-bottom: calc(var(--consent-lift, 0px) + env(safe-area-inset-bottom, 0px));
 
   @media (min-width: 600px) {
     right: auto;
     left: 24px;
     bottom: 24px;
+  }
+}
+
+// Accueil mobile / tablette : le bandeau se place au-dessus de la barre de réservation collante
+@media (max-width: 1023px) {
+  :global(body:has(.sticky-booking) .consent) {
+    --consent-lift: 76px;
   }
 }
 

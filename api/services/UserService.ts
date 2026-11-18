@@ -1,4 +1,4 @@
-import User from "../models/User";
+import type User from "../models/User";
 import { ApiServiceBase } from "./ApiServiceBase";
 
 export default class UserService extends ApiServiceBase {

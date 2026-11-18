@@ -13,11 +13,11 @@ definePageMeta({
       lead="Les réponses aux questions les plus posées par nos passagers."
     />
   </v-container>
-  <SharedSectionQuestions />
+  <SharedSectionQuestions hide-intro />
   <SharedSectionSupport
     ><template #title>
-      Vous ne trouvez pas de réponses dans nos FAQ&nbsp;?<br />
-      N'hésitez pas à nous appeler
+      Vous ne trouvez pas votre réponse&nbsp;?<br />
+      Appelez-nous
     </template></SharedSectionSupport
   >
 </template>

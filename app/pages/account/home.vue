@@ -17,7 +17,9 @@ const incomingOrders = computed(() =>
     .sort((a: any, b: any) => `${a.race_date}${a.race_time}`.localeCompare(`${b.race_date}${b.race_time}`))
 );
 
-fetchOrders();
+// Chargées avant le rendu (serveur compris) pour que la liste ne s'affiche pas vide puis se remplisse ;
+// rechargées à chaque arrivée sur la page. Un échec laisse la page utilisable (liste vide).
+await callOnce("account-orders", () => fetchOrders().catch(() => undefined), { mode: "navigation" });
 </script>
 
 <template>
@@ -38,10 +40,19 @@ fetchOrders();
         <AccountOrderCard v-for="order in incomingOrders" :key="order.id" :order="order" />
       </div>
       <div v-else class="account-empty">
-        <v-icon icon="mdi-calendar-blank-outline" size="32" aria-hidden="true" />
-        <p>Aucune course prévue pour le moment.</p>
-        <v-btn to="/booking" class="btn" variant="text">Réserver une course</v-btn>
+        <span class="account-empty__route" aria-hidden="true"><span></span></span>
+        <p class="account-empty__title">Aucune course prévue pour le moment</p>
+        <p>Estimez votre trajet en ligne : le tarif s'affiche avant de confirmer.</p>
+        <v-btn to="/booking" class="btn btn-primary mt-2" flat>Réserver une course</v-btn>
       </div>
+      <p v-if="incomingOrders.length" class="account-help">
+        <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
+        <span>
+          Un changement de programme&nbsp;? Appelez-nous au
+          <a href="tel:+33681937825">06&nbsp;81&nbsp;93&nbsp;78&nbsp;25</a>. L'annulation est gratuite jusqu'à 24&nbsp;h
+          avant la prise en charge.
+        </span>
+      </p>
     </section>
 
     <section v-if="pastOrders.length" class="account-section" aria-labelledby="past-title">
@@ -69,6 +80,7 @@ fetchOrders();
   align-items: center;
   gap: 12px;
   margin-bottom: var(--space-3);
+  font-size: clamp(24px, 2.6vw, 30px);
 }
 
 .account-section__count {
@@ -81,6 +93,7 @@ fetchOrders();
   background: var(--color-sand);
   font-family: var(--font-sans);
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
 
@@ -96,10 +109,69 @@ fetchOrders();
 .account-empty {
   display: grid;
   justify-items: start;
-  gap: 8px;
+  gap: 6px;
   padding: var(--space-4);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-lg);
+  background: #fff;
   color: var(--color-text-muted);
+}
+
+.account-empty__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+// Signature point – route – point
+.account-empty__route {
+  display: flex;
+  align-items: center;
+  width: 72px;
+  margin-bottom: 6px;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-brand);
+  }
+
+  &::after {
+    background: var(--color-accent);
+  }
+
+  span {
+    flex: 1;
+    border-top: 2px dotted var(--color-accent);
+  }
+}
+
+.account-help {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: var(--space-3);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+
+  .v-icon {
+    flex: none;
+    margin-top: 3px;
+    color: var(--color-brand);
+  }
+
+  a {
+    font-weight: 500;
+    color: var(--color-brand);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 </style>

@@ -4,7 +4,11 @@ const { questions } = useQuestion();
 const stripHtml = (html: string) => String(html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 // Données structurées FAQPage : à activer sur une seule page (sinon contenu FAQ dupliqué entre pages)
-const props = withDefaults(defineProps<{ structuredData?: boolean }>(), { structuredData: false });
+// hideIntro : la page porte déjà le titre (FAQ de l'espace client), on n'affiche que les questions
+const props = withDefaults(defineProps<{ structuredData?: boolean; hideIntro?: boolean }>(), {
+  structuredData: false,
+  hideIntro: false,
+});
 
 useHead({
   script: computed(() =>
@@ -33,14 +37,14 @@ useHead({
   <template
     v-if="Array.isArray(questions?.data) && questions?.data?.length > 0"
   >
-    <section class="section section--sand faq">
+    <section class="faq" :class="hideIntro ? 'faq--plain' : 'section section--sand'" :aria-label="hideIntro ? 'Questions fréquentes' : undefined">
       <v-container class="faq__container">
-        <div class="faq__intro">
+        <div v-if="!hideIntro" class="faq__intro">
           <p class="eyebrow">FAQ</p>
           <h2 class="title">Questions fréquentes</h2>
         </div>
         <v-expansion-panels variant="accordion" class="faq__panels">
-          <v-expansion-panel v-for="question in questions.data" :key="question.id ?? question.question" eager>
+          <v-expansion-panel v-for="question in questions.data" :key="question.id ?? question.question ?? undefined" eager>
             <template #title>
               <div v-html="question.question"></div>
             </template>
@@ -55,6 +59,19 @@ useHead({
 </template>
 
 <style lang="scss">
+// Variante sans intitulé : questions seules, sur le fond de la page
+.faq--plain {
+  padding-bottom: var(--space-6);
+
+  .faq__container {
+    display: block;
+  }
+
+  .faq__panels {
+    max-width: 860px;
+  }
+}
+
 .faq__container {
   display: grid;
   gap: var(--space-6);

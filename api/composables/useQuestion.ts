@@ -1,9 +1,9 @@
-import type Question from "../models/Question";
+import type { QuestionCollection } from "../models/Question";
 
 export const useQuestion = () => {
   const { questionService } = useApi();
 
-  const questions = useState<Array<Question>>("question", () => []);
+  const questions = useState<QuestionCollection>("question", () => ({ data: [] }));
 
   const fetchQuestions = async () => {
     questions.value = await questionService.fetchQuestions();

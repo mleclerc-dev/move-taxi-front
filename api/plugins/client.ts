@@ -89,7 +89,7 @@ export default defineNuxtPlugin(async () => {
 
     async onRequest({ options }) {
       if (import.meta.server) {
-        options.headers = buildServerHeaders(options.headers);
+        options.headers = new Headers(buildServerHeaders(options.headers));
       }
 
       if (import.meta.client) {
@@ -99,7 +99,7 @@ export default defineNuxtPlugin(async () => {
           return;
         }
 
-        options.headers = await buildClientHeaders(options.headers);
+        options.headers = new Headers(await buildClientHeaders(options.headers));
       }
     },
 
