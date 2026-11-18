@@ -8,7 +8,17 @@
  * Points de rendez-vous par terminal et temps de trajet seront ajoutés quand le client les fournira.
  */
 const route = useRoute();
-const { prices } = usePrice();
+const { prices, fetchPrices } = usePrice();
+
+// Tarifs non chargés (API momentanément indisponible ou limitée) : un nouvel essai, puis une erreur 503
+// « réessayez plus tard ». Un 404 ferait croire à Google que la page n’existe plus.
+const pricesLoaded = () => Array.isArray(prices.value?.airport_prices) || Array.isArray(prices.value?.train_station_prices);
+if (!pricesLoaded()) {
+  await fetchPrices().catch(() => undefined);
+}
+if (!pricesLoaded()) {
+  throw createError({ statusCode: 503, statusMessage: "Tarifs momentanément indisponibles", fatal: true });
+}
 
 const VAT_RATE = 0.1;
 const SITE_URL = "https://www.movetaxi.fr";
