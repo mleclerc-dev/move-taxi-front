@@ -123,6 +123,12 @@ useHead({
             section.offers.map((offer) => ({
               "@type": "Offer",
               name: offer.title,
+              itemOffered: {
+                "@type": "Service",
+                name: offer.title,
+                serviceType: "Taxi moto",
+                provider: { "@id": "https://www.movetaxi.fr/#organization" },
+              },
               category: section.title,
               priceSpecification: {
                 "@type": "PriceSpecification",

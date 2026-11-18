@@ -69,10 +69,20 @@ const highlights = [
             {{ highlight.label }}
           </li>
         </ul>
-        <div v-if="rating" class="hero__rating">
+        <!-- Note cliquable : mène aux avis de la fiche Google, principale source de clients -->
+        <a
+          v-if="rating"
+          class="hero__rating"
+          :href="rating.url ?? GOOGLE_BUSINESS.mapsUrl"
+          target="_blank"
+          rel="noopener"
+          :aria-label="`Note ${rating.average} sur 5, ${rating.count} avis : voir nos avis sur Google (nouvel onglet)`"
+        >
+          <span class="hero__google" aria-hidden="true"><img src="/images/icons/google.svg" alt="" width="16" height="16" /></span>
           <span class="hero__stars" aria-hidden="true">★★★★★</span>
           <span><strong>{{ rating.average }}/5</strong> · {{ rating.count }} avis {{ rating.source === "google" ? "Google" : "clients" }}</span>
-        </div>
+          <span class="hero__rating-link" aria-hidden="true">Voir les avis</span>
+        </a>
         <div class="hero__actions">
           <v-btn to="/pricing" class="btn btn-light" variant="text">Voir les tarifs</v-btn>
           <a class="hero__phone" href="tel:+33681937825">
@@ -156,11 +166,34 @@ const highlights = [
   }
 }
 
+.hero__google {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.hero__rating-link {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero__rating:hover .hero__rating-link {
+  text-decoration-thickness: 2px;
+}
+
 .hero__rating {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
+  width: fit-content;
+  min-height: 44px;
   margin-top: var(--space-4);
+  text-decoration: none;
   font-size: 15px;
   color: var(--color-text-inverse-muted);
 

@@ -47,7 +47,7 @@ const heroRows = computed(() =>
 
 <template>
   <SharedPageHero
-    eyebrow="Business · Mise à disposition"
+    eyebrow="Taxi moto pour les entreprises"
     title="Une couverture moto taxi dans toute l'Île-de-France pour vos collaborateurs"
     lead="Tournées vers des sites franciliens, rendez-vous professionnels dans tout Paris ou journée de courses effrénées&nbsp;: un chauffeur reste à votre disposition le temps qu'il faut."
     :highlights="heroHighlights"

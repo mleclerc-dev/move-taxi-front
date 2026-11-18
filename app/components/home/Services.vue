@@ -26,10 +26,13 @@ const commitments = [
           <p class="eyebrow">Nos engagements</p>
           <h2 class="title">Bien plus qu'un simple moyen de transport</h2>
         </div>
-        <p class="lead">
-          Nous mettons un point d'honneur à vous offrir une expérience de voyage
-          haut de gamme, où chaque instant est pensé pour votre satisfaction.
-        </p>
+        <div>
+          <p class="lead">
+            Nous mettons un point d'honneur à vous offrir une expérience de voyage
+            haut de gamme, où chaque instant est pensé pour votre satisfaction.
+          </p>
+          <NuxtLink to="/about" class="commitments__about link-trace">Qui sommes-nous&nbsp;?</NuxtLink>
+        </div>
       </div>
 
       <ul class="commitments__list">
@@ -46,6 +49,15 @@ const commitments = [
 </template>
 
 <style lang="scss" scoped>
+.commitments__about {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  font-weight: 500;
+  color: var(--color-brand);
+}
+
 .commitments__intro {
   display: grid;
   gap: var(--space-3);

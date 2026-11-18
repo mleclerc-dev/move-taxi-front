@@ -25,8 +25,8 @@ const heroRows = [
 
 <template>
   <SharedPageHero
-    eyebrow="La flotte du taxi moto"
-    title="Nos motos"
+    eyebrow="Nos motos taxi"
+    title="Des Honda Goldwing pour votre confort"
     lead="Installé confortablement à l'arrière de nos Goldwing, profitez d'un trajet fluide et serein jusqu'à destination."
     :highlights="heroHighlights"
     :breadcrumbs="[{ label: 'Équipements' }, { label: 'Véhicules' }]"

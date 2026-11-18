@@ -25,6 +25,8 @@ export default defineNuxtConfig({
   routeRules: {
     "/account/**": { robots: false },
     "/auth/**": { robots: false },
+    // « Équipements » n'a pas de page propre : l'adresse renvoie vers la sécurité (évite une 404 indexable)
+    "/equipments": { redirect: { to: "/equipments/security", statusCode: 301 } },
     // Photos sources : cache navigateur long (les images optimisées /_ipx sont réglées dans image.ipx)
     "/images/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
   },
@@ -53,6 +55,8 @@ export default defineNuxtConfig({
     },
     // La limitation de débit est gérée par l'API Laravel
     rateLimiter: false,
+    // Les pages n'ont pas à être lues par d'autres sites : pas d'en-tête Access-Control-Allow-Origin: *
+    corsHandler: false,
   },
   // Polices auto-hébergées (téléchargées au build) : plus de requête bloquante vers Google Fonts
   fonts: {

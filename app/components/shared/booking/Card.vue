@@ -43,6 +43,17 @@ const ISSUES = {
 
 const issue = computed(() => (bookingIssue.value ? ISSUES[bookingIssue.value] : null));
 
+// Sans carte (accord refusé ou Google indisponible), on montre au moins les forfaits publiés
+const fixedRaces = computed(() =>
+  [...(prices.value?.airport_prices ?? []), ...(prices.value?.train_station_prices ?? [])].map((race: any) => ({
+    label: raceLabel(race),
+    price: new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(Number(race.amount)),
+  }))
+);
+const showFixedRaces = computed(
+  () => (bookingIssue.value === "maps_consent" || bookingIssue.value === "maps_unavailable") && fixedRaces.value.length > 0
+);
+
 const { save: saveConsent } = useConsent();
 
 // Accord donné depuis le formulaire : Google Maps se charge sans repasser par le bandeau
@@ -276,6 +287,14 @@ watch(
             >
               Autoriser Google Maps
             </v-btn>
+            <div v-if="showFixedRaces" class="booking-issue__races">
+              <p class="booking-issue__races-title">Nos forfaits (HT)</p>
+              <ul>
+                <li v-for="race in fixedRaces" :key="race.label">
+                  <span>{{ race.label }}</span><span class="booking-issue__races-price">{{ race.price }}</span>
+                </li>
+              </ul>
+            </div>
             <a :href="PHONE.href" class="booking-issue__phone">
               <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
               {{ PHONE.label }}
@@ -299,6 +318,13 @@ watch(
                 class="btn btn-primary py-6"
                 >{{ canBook ? "Réserver" : "Calculer votre tarif" }}</v-btn
               >
+              <p class="booking-card__links">
+                <NuxtLink to="/pricing">Voir tous nos tarifs</NuxtLink>
+                <span aria-hidden="true">·</span>
+                <NuxtLink to="/equipments/security">Équipements fournis</NuxtLink>
+                <span aria-hidden="true">·</span>
+                <NuxtLink to="/business">Offre entreprises</NuxtLink>
+              </p>
             </template>
           </v-col>
         </v-row>
@@ -411,6 +437,26 @@ watch(
     }
   }
 
+  .booking-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0 8px;
+    margin-top: var(--space-1);
+    font-size: 14px;
+    color: var(--color-text-muted);
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--color-brand);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
   .booking-issue {
     display: flex;
     gap: 12px;
@@ -441,6 +487,39 @@ watch(
 
   .booking-issue__allow {
     margin: var(--space-1) var(--space-2) 0 0;
+  }
+
+  .booking-issue__races {
+    margin-top: var(--space-1);
+
+    ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: 4px 0;
+      font-size: 14px;
+      border-bottom: 1px dotted var(--color-border);
+    }
+  }
+
+  .booking-issue__races-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-strong);
+  }
+
+  .booking-issue__races-price {
+    flex: none;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
   }
 
   .booking-issue__phone {
