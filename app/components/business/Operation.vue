@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Barème réel de l'administration : durée proposée et prix de la formule conseillée pour chaque usage
+// Barème réel de l’administration : durée proposée et prix de la formule conseillée pour chaque usage
 const { durationRange, amountForHours } = usePriceHighlights();
 const { booking } = useBooking();
 const router = useRouter();
@@ -8,13 +8,13 @@ const useCases = computed(() => [
   {
     icon: "mdi-timer-sand",
     title: "Une moto pour une heure ou plus",
-    text: "Vous devez quitter une réunion rapidement sans en connaître l'heure de fin\u00A0? Votre taxi moto vous attend le temps nécessaire et reste disponible dès que vous en avez besoin.",
+    text: "Vous devez quitter une réunion rapidement sans en connaître l’heure de fin\u00A0? Votre taxi moto vous attend le temps nécessaire et reste disponible dès que vous en avez besoin.",
     formula: { label: "1\u00A0heure", amount: amountForHours(1) },
   },
   {
     icon: "mdi-map-marker-path",
     title: "Plutôt que de réserver un trajet",
-    text: "Idéal pour des tournées vers différents sites d'Île-de-France ou une journée chargée\u00A0: votre taxi moto reste avec vous jusqu'à ce que vous décidiez de le libérer.",
+    text: "Idéal pour des tournées vers différents sites d’Île-de-France ou une journée chargée\u00A0: votre taxi moto reste avec vous jusqu’à ce que vous décidiez de le libérer.",
     formula: { label: "Demi-journée · 4\u00A0h", amount: amountForHours(4) },
   },
   {
@@ -25,7 +25,7 @@ const useCases = computed(() => [
   },
 ]);
 
-// Déroulé d'une mise à disposition, du choix de la durée au tarif
+// Déroulé d’une mise à disposition, du choix de la durée au tarif
 const process = computed(() => [
   {
     icon: "mdi-calendar-clock-outline",
@@ -37,16 +37,16 @@ const process = computed(() => [
   {
     icon: "mdi-map-marker-outline",
     title: "Indiquez le lieu de prise en charge",
-    text: "Votre chauffeur vous y attend, équipé, à l'heure convenue.",
+    text: "Votre chauffeur vous y attend, équipé, à l’heure convenue.",
   },
   {
     icon: "mdi-motorbike",
     title: "Il reste à vos côtés",
-    text: "D'un rendez-vous à l'autre, il vous attend entre chaque étape.",
+    text: "D’un rendez-vous à l’autre, il vous attend entre chaque étape.",
   },
   {
     icon: "mdi-tag-check-outline",
-    title: "Un tarif connu à l'avance",
+    title: "Un tarif connu à l’avance",
     text: "Forfait selon la durée, valable sur les 2 premières couronnes.",
   },
 ]);
@@ -72,7 +72,7 @@ const reserve = () => {
       </div>
 
       <!-- Déroulé : quatre étapes sur la ligne de trajet (point – route – point) -->
-      <ol v-reveal class="operation__process" aria-label="Déroulé d'une mise à disposition">
+      <ol v-reveal class="operation__process" aria-label="Déroulé d’une mise à disposition">
         <li
           v-for="(stepItem, index) in process"
           :key="stepItem.title"

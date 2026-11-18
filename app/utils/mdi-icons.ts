@@ -1,5 +1,5 @@
 // Icônes Material Design utilisées par le site, en SVG (seules celles-ci sont incluses dans le bundle).
-// Pour ajouter une icône : l'importer depuis "@mdi/js" et l'ajouter à la table ci-dessous.
+// Pour ajouter une icône : l’importer depuis "@mdi/js" et l’ajouter à la table ci-dessous.
 import {
   mdiAccountCircleOutline,
   mdiAccountCogOutline,

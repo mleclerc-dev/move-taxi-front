@@ -24,7 +24,7 @@ const ISSUES = {
     text: "Le calcul de votre trajet utilise Google Maps, qui peut déposer ses propres cookies. Autorisez-le pour obtenir votre tarif en ligne, ou appelez-nous.",
   },
   maps_unavailable: {
-    title: "Calcul d'itinéraire indisponible",
+    title: "Calcul d’itinéraire indisponible",
     text: "Nous ne pouvons pas calculer votre trajet en ligne pour le moment. Appelez-nous : nous vous donnons le tarif et réservons votre course.",
   },
   no_route: {
@@ -33,10 +33,10 @@ const ISSUES = {
   },
   out_of_area: {
     title: "Trajet hors de notre zone en ligne",
-    text: "La réservation en ligne couvre Paris et l'Île-de-France. Pour ce trajet, appelez-nous : nous vous proposons un devis personnalisé.",
+    text: "La réservation en ligne couvre Paris et l’Île-de-France. Pour ce trajet, appelez-nous : nous vous proposons un devis personnalisé.",
   },
   estimation_failed: {
-    title: "Le tarif n'a pas pu être calculé",
+    title: "Le tarif n’a pas pu être calculé",
     text: "Réessayez dans un instant ou appelez-nous pour réserver directement.",
   },
 } as const;
@@ -64,7 +64,7 @@ const allowMaps = (): void => {
 
 const formatDate = (date: unknown) => dayjs(date as string).format("YYYY-MM-DD");
 
-// Erreur d'API : hors zone → aide dédiée ; erreur de saisie → sous le champ ; autre → aide générique
+// Erreur d’API : hors zone → aide dédiée ; erreur de saisie → sous le champ ; autre → aide générique
 const handleError = (error: any) => {
   if (error?.errors?.service_area) {
     bookingIssue.value = "out_of_area";
@@ -215,7 +215,7 @@ watch(
               <v-address-autocomplete
                 v-model="booking.arrival"
                 :error-messages="formErrors?.arrival"
-                label="Point d'arrivée *"
+                label="Point d’arrivée *"
               ></v-address-autocomplete>
             </v-col>
           </v-row>
@@ -225,7 +225,7 @@ watch(
                 v-model="booking.ticket_number"
                 :error-messages="formErrors?.ticket_number"
                 append-inner-icon="mdi-ticket-outline"
-                label="Numéro de train ou d'avion (si nécessaire)"
+                label="Numéro de train ou d’avion (si nécessaire)"
                 variant="solo"
                 flat
               ></v-text-field>

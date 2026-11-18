@@ -1,22 +1,33 @@
 <script setup lang="ts">
-// Lieux desservis : forfaits publiés (aéroports, gares et leurs destinations) + périmètre général
+// Lieux desservis : forfaits publiés (aéroports, gares et leurs destinations) + périmètre général.
+// Un lieu qui correspond à un seul forfait mène à sa page (maillage vers les pages de destination).
+const { prices } = usePrice();
 const { airportPlaces, stationPlaces, stationDestinations } = usePriceHighlights();
-const places = computed(() => [
-  ...new Set(["Paris intra-muros", ...airportPlaces.value, ...stationPlaces.value, ...stationDestinations.value, "Toute l'Île-de-France"]),
-]);
+const places = computed(() => {
+  const races = listFixedRaces(prices.value);
+  const pathFor = (place: string) => {
+    const matches = races.filter(
+      (race) => shortPlace(race.to_location) === place || shortPlace(race.from_location) === place
+    );
+    return matches.length === 1 ? destinationPath(matches[0]!) : undefined;
+  };
+  return [
+    ...new Set(["Paris intra-muros", ...airportPlaces.value, ...stationPlaces.value, ...stationDestinations.value, "Toute l’Île-de-France"]),
+  ].map((label) => ({ label, to: pathFor(label) }));
+});
 
 const topics = [
   {
     icon: "mdi-map-marker-path",
     title: "Aéroports et gares",
-    text: "Des forfaits connus à l'avance pour rejoindre les aéroports et les gares parisiennes. Indiquez votre numéro de train ou de vol à la réservation.",
+    text: "Des forfaits connus à l’avance pour rejoindre les aéroports et les gares parisiennes. Indiquez votre numéro de train ou de vol à la réservation.",
     link: { to: "/pricing", label: "Voir les forfaits" },
   },
   {
     icon: "mdi-briefcase-clock-outline",
     title: "Rendez-vous professionnels",
-    text: "Un chauffeur à disposition à l'heure, à la demi-journée ou à la journée pour enchaîner vos rendez-vous, avec paiement par virement pour l'offre Business.",
-    link: { to: "/business", label: "Découvrir l'offre Business" },
+    text: "Un chauffeur à disposition à l’heure, à la demi-journée ou à la journée pour enchaîner vos rendez-vous, avec paiement par virement pour l’offre Business.",
+    link: { to: "/business", label: "Découvrir l’offre Business" },
   },
   {
     icon: "mdi-shield-check-outline",
@@ -35,7 +46,7 @@ const topics = [
         <h2 id="coverage-title" class="title">Votre taxi moto à Paris et en Île-de-France</h2>
         <p class="lead">
           Move Taxi Moto transporte ses passagers à moto dans Paris et dans toute
-          l'Île-de-France. À l'arrière d'une Honda Goldwing, avec un chauffeur professionnel,
+          l’Île-de-France. À l’arrière d’une Honda Goldwing, avec un chauffeur professionnel,
           vous gagnez du temps sur les trajets où la voiture reste bloquée dans les
           embouteillages.
         </p>
@@ -60,7 +71,10 @@ const topics = [
           Lieux desservis
         </h3>
         <ul class="coverage__places-list">
-          <li v-for="place in places" :key="place">{{ place }}</li>
+          <li v-for="place in places" :key="place.label">
+            <NuxtLink v-if="place.to" :to="place.to" class="coverage__place coverage__place--link">{{ place.label }}</NuxtLink>
+            <span v-else class="coverage__place">{{ place.label }}</span>
+          </li>
         </ul>
       </div>
     </v-container>
@@ -179,25 +193,41 @@ const topics = [
   margin: 0;
   padding: 0;
   list-style: none;
+}
 
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 36px;
-    padding: 0 14px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: #fff;
-    font-size: 14px;
-    color: var(--color-text);
+.coverage__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--color-text);
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+}
+
+// Lieu qui a sa page : survol bordeaux
+.coverage__place--link {
+  transition:
+    border-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+
+  &:hover {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
 
     &::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--color-accent);
+      background: var(--color-brand);
     }
   }
 }

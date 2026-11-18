@@ -32,7 +32,7 @@ const features = [
       </div>
       <div v-reveal="120">
         <p class="lead">
-          La Honda Goldwing 1800 incarne l'excellence en matière de sécurité, de confort,
+          La Honda Goldwing 1800 incarne l’excellence en matière de sécurité, de confort,
           de praticité et de rapidité. Cette moto emblématique offre une expérience de
           trajet exceptionnelle grâce à ses caractéristiques haut de gamme.
         </p>
@@ -48,7 +48,7 @@ const features = [
         </li>
       </ul>
 
-      <!-- La moto elle-même (photo d'origine du site, affichée au plus à sa taille réelle) et ce qu'on peut emporter -->
+      <!-- La moto elle-même (photo d’origine du site, affichée au plus à sa taille réelle) et ce qu’on peut emporter -->
       <figure v-reveal="150" class="vehicles__figure">
         <NuxtImg
           src="/images/equipments/vehicles/banner2.webp"
@@ -63,7 +63,7 @@ const features = [
           <p class="vehicles__onboard-title">À bord</p>
           <ul>
             <li><strong>1 passager</strong> par moto, équipé par nos soins</li>
-            <li><strong>1 bagage cabine</strong> (environ 10&nbsp;kg) et un petit sac ou une mallette d'ordinateur</li>
+            <li><strong>1 bagage cabine</strong> (environ 10&nbsp;kg) et un petit sac ou une mallette d’ordinateur</li>
           </ul>
         </figcaption>
       </figure>

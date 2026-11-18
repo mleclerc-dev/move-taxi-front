@@ -4,7 +4,7 @@ import debounce from "lodash/debounce.js";
 const PARIS_CENTER = { lat: 48.866667, lng: 2.333333 };
 
 const mapElement = ref<HTMLElement | null>(null);
-// Clé refusée ou API indisponible : on affiche une alternative plutôt que l'erreur brute de Google
+// Clé refusée ou API indisponible : on affiche une alternative plutôt que l’erreur brute de Google
 const mapUnavailable = ref(false);
 let map: google.maps.Map | null = null;
 let directionsService: google.maps.DirectionsService | null = null;
@@ -14,7 +14,7 @@ const { booking, bookingIssue }: any = useBooking();
 const { load: loadGoogleMaps, mapsAllowed } = useGoogleMaps();
 
 const startMap = async (): Promise<void> => {
-  // Clé refusée par Google : sans carte, pas de calcul d'itinéraire ni de tarif en ligne
+  // Clé refusée par Google : sans carte, pas de calcul d’itinéraire ni de tarif en ligne
   (window as any).gm_authFailure = () => {
     mapUnavailable.value = true;
     bookingIssue.value = "maps_unavailable";
@@ -24,7 +24,7 @@ const startMap = async (): Promise<void> => {
     await loadGoogleMaps();
   } catch (error) {
     if (error instanceof MapsConsentError) {
-      // Le formulaire propose d'autoriser Google Maps (ou d'appeler) ; la carte démarre dès l'accord
+      // Le formulaire propose d’autoriser Google Maps (ou d’appeler) ; la carte démarre dès l’accord
       bookingIssue.value = "maps_consent";
       return;
     }
@@ -47,9 +47,9 @@ watch(mapsAllowed, (allowed) => {
   }
 });
 
-// La carte (script Google lourd) n'est utile qu'avec un itinéraire : elle est chargée à la première
-// interaction, ou immédiatement si des adresses sont déjà saisies (arrivée depuis l'accueil).
-// Le premier affichage de la page n'attend donc plus Google (LCP).
+// La carte (script Google lourd) n’est utile qu’avec un itinéraire : elle est chargée à la première
+// interaction, ou immédiatement si des adresses sont déjà saisies (arrivée depuis l’accueil).
+// Le premier affichage de la page n’attend donc plus Google (LCP).
 const INTERACTION_EVENTS = ["pointerdown", "keydown", "focusin"] as const;
 let started = false;
 
@@ -109,7 +109,7 @@ const initGoogleMap = (): void => {
 };
 
 /**
- * Efface l'itinéraire affiché sans recréer la carte
+ * Efface l’itinéraire affiché sans recréer la carte
  *
  * @return {void}
  */
@@ -146,7 +146,7 @@ const calculateAndDisplayRoute = debounce(async (): Promise<void> => {
       travelMode: google.maps.TravelMode.DRIVING,
     });
 
-    // L'utilisateur a pu modifier les adresses pendant le calcul
+    // L’utilisateur a pu modifier les adresses pendant le calcul
     if (
       departure !== booking.value?.departure ||
       arrival !== booking.value?.arrival
@@ -167,7 +167,7 @@ const calculateAndDisplayRoute = debounce(async (): Promise<void> => {
     booking.value.estimation = directionResponse;
     booking.value.distance = directionResponse.distance?.value;
   } catch {
-    // Le formulaire affiche une aide (vérifier les adresses ou appeler) plutôt qu'une notification éphémère
+    // Le formulaire affiche une aide (vérifier les adresses ou appeler) plutôt qu’une notification éphémère
     resetMap();
     bookingIssue.value = "no_route";
   }

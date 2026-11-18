@@ -57,7 +57,7 @@ useHead({
     },
     {
       type: "application/ld+json",
-      // L'entreprise est un LocalBusiness (éditeur du site, coordonnées) ; le TaxiService décrit le service
+      // L’entreprise est un LocalBusiness (éditeur du site, coordonnées) ; le TaxiService décrit le service
       // et la désigne comme prestataire. Nom, adresse et téléphone identiques à la fiche Google (utils/business.ts).
       // Horaires : ceux affichés sur le site, à confirmer avec la fiche Google.
       innerHTML: JSON.stringify({
@@ -126,13 +126,15 @@ const init = async () => {
     .forEach((result) => console.error("[init] Données publiques indisponibles :", result.reason?.message ?? result.reason));
 };
 
-// Exécuté une seule fois côté serveur : l'état (useState) est transmis au client via le payload,
-// ce qui évite un second appel API à l'hydratation et les réponses envoyées avant la fin des requêtes.
+// Exécuté une seule fois côté serveur : l’état (useState) est transmis au client via le payload,
+// ce qui évite un second appel API à l’hydratation et les réponses envoyées avant la fin des requêtes.
 await callOnce("app-init", init);
 </script>
 
 <template>
   <NuxtPwaManifest />
+  <!-- Navigation entre pages : fin filet bordeaux → doré, la signature « route » -->
+  <NuxtLoadingIndicator color="linear-gradient(90deg, #571019, #b08d57)" :height="2" :throttle="120" />
   <!-- Les layouts fournissent déjà le <v-app> : pas de second niveau ici -->
   <NuxtLayout>
     <NuxtPage />

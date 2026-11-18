@@ -18,7 +18,7 @@ const heroHighlights = [
 const heroRows = [
   { label: "Casque homologué", detail: "Intercom intégré pour échanger avec votre pilote" },
   { label: "Veste et gants", detail: "Des matériaux résistants aux intempéries" },
-  { label: "Gilet airbag", detail: "Un coussin d'air autour du torse, du cou et du dos" },
+  { label: "Gilet airbag", detail: "Un coussin d’air autour du torse, du cou et du dos" },
   { label: "Protection anti-pluie" },
 ];
 </script>

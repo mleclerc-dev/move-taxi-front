@@ -50,7 +50,7 @@ const submit = async () => {
           <hr class="mt-2 mb-4 mx-4" />
           <v-card-subtitle>
             Afin de récupérer votre mot de passe, merci d’indiquer <br />
-            votre adresse email ainsi qu'un nouveau mot de passe
+            votre adresse email ainsi qu’un nouveau mot de passe
           </v-card-subtitle>
           <v-card-text>
             <v-form @submit.prevent="submit()" class="py-5">

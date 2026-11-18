@@ -28,7 +28,7 @@ onBeforeUnmount(() => heroObserver?.disconnect());
 
 const highlights = [
   { icon: "mdi-tag-check-outline", label: "Prix connu dès la commande" },
-  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu'à 24 h avant" },
+  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 24 h avant" },
   { icon: "mdi-shield-check-outline", label: "Casque et équipements de sécurité fournis" },
 ];
 </script>
@@ -36,10 +36,10 @@ const highlights = [
 <template>
   <section ref="hero" class="hero">
     <div class="hero__media" aria-hidden="true">
-      <!-- Image LCP : préchargée, prioritaire, WebP à la taille de l'écran.
-           Photo 1512 × 902 : assez haute pour couvrir le hero sans être agrandie (l'ancienne,
-           1512 × 528, était étirée ×1,8 sur ordinateur et ×2,9 sur mobile, d'où la pixellisation).
-           Sur mobile, elle ne couvre que le haut du hero (≈ 640 px), d'où une largeur utile de ~1 080 px. -->
+      <!-- Image LCP : préchargée, prioritaire, WebP à la taille de l’écran.
+           Photo 1512 × 902 : assez haute pour couvrir le hero sans être agrandie (l’ancienne,
+           1512 × 528, était étirée ×1,8 sur ordinateur et ×2,9 sur mobile, d’où la pixellisation).
+           Sur mobile, elle ne couvre que le haut du hero (≈ 640 px), d’où une largeur utile de ~1 080 px. -->
       <NuxtPicture
         src="/images/auth/banner.webp"
         alt=""
@@ -64,7 +64,7 @@ const highlights = [
         </h1>
         <p class="hero__lead">
           Chauffeurs professionnels, motos confortables et équipements fournis :
-          rejoignez aéroports, gares et rendez-vous à l'heure, en toute sérénité.
+          rejoignez aéroports, gares et rendez-vous à l’heure, en toute sérénité.
         </p>
         <ul class="hero__highlights">
           <li v-for="highlight in highlights" :key="highlight.label">

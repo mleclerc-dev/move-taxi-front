@@ -41,7 +41,7 @@ const copyPhone = async () => {
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => (phoneCopied.value = false), 2000);
   } catch {
-    // Presse-papiers indisponible : le lien d'appel reste utilisable
+    // Presse-papiers indisponible : le lien d’appel reste utilisable
   }
 };
 </script>
@@ -57,7 +57,7 @@ const copyPhone = async () => {
           <NuxtLink to="/" aria-label="Move Taxi Moto, accueil">
             <img class="site-footer__logo" src="/images/logo.svg" width="150" height="48" alt="Move Taxi Moto" />
           </NuxtLink>
-          <p>Service de taxi moto à Paris et dans toute l'Île-de-France.</p>
+          <p>Service de taxi moto à Paris et dans toute l’Île-de-France.</p>
           <div class="site-footer__social">
             <a href="https://www.linkedin.com/company/move-taxi-moto/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Move Taxi Moto">
               <v-icon icon="mdi-linkedin" size="22" aria-hidden="true" />
@@ -82,7 +82,7 @@ const copyPhone = async () => {
           <ul>
             <li>
               <a href="tel:+33681937825" class="site-footer__phone">06 81 93 78 25</a>
-              <!-- Sur ordinateur, appeler n'est pas toujours possible : copie du numéro avec confirmation -->
+              <!-- Sur ordinateur, appeler n’est pas toujours possible : copie du numéro avec confirmation -->
               <button type="button" class="site-footer__copy" @click="copyPhone">
                 <v-icon :icon="phoneCopied ? 'mdi-check' : 'mdi-content-copy'" size="16" aria-hidden="true" />
                 <span>{{ phoneCopied ? "Numéro copié" : "Copier le numéro" }}</span>
@@ -92,6 +92,15 @@ const copyPhone = async () => {
             <li>Du lundi au samedi<br />de 7h00 à 20h00</li>
           </ul>
         </div>
+      </div>
+
+      <!-- Mot de la fin : l'accroche du site, en grand, comme une signature au bas d'une lettre -->
+      <div class="site-footer__signoff">
+        <p class="site-footer__tagline">Traversez Paris, <em>sans subir le trafic.</em></p>
+        <NuxtLink to="/booking" class="site-footer__cta">
+          Réserver une course
+          <v-icon icon="mdi-arrow-right" size="18" aria-hidden="true" />
+        </NuxtLink>
       </div>
 
       <div class="site-footer__bottom">
@@ -295,5 +304,50 @@ const copyPhone = async () => {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.site-footer__signoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.site-footer__tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.6vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+
+  em {
+    font-style: normal;
+    color: var(--color-brand);
+  }
+}
+
+.site-footer__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+  border-bottom: 1px solid currentColor;
+
+  .v-icon {
+    transition: transform var(--duration) var(--ease-out);
+  }
+
+  &:hover .v-icon {
+    transform: translateX(4px);
+  }
 }
 </style>

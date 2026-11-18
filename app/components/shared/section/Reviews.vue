@@ -8,7 +8,7 @@ const hasReviews = computed(
 const { ratingSummary } = useReview();
 const averageRating = computed(() => ratingSummary.value?.value ?? 0);
 const formattedAverage = computed(() => ratingSummary.value?.average ?? "");
-// Lien vers la fiche : celui renvoyé par Google s'il est connu, sinon le lien de référence
+// Lien vers la fiche : celui renvoyé par Google s’il est connu, sinon le lien de référence
 const googleUrl = computed(() => ratingSummary.value?.url ?? GOOGLE_BUSINESS.mapsUrl);
 
 const hasGoogleReviews = computed(() => (reviews.value?.data ?? []).some((review: any) => review.source === "google"));
@@ -78,7 +78,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
             <p class="reviews__score-count">
               {{ ratingSummary?.count }} avis {{ ratingSummary?.source === "google" ? "sur Google" : "publiés" }}
             </p>
-            <!-- La fiche Google concentre l'essentiel des avis : lien direct pour les consulter -->
+            <!-- La fiche Google concentre l’essentiel des avis : lien direct pour les consulter -->
             <a :href="googleUrl" target="_blank" rel="noopener" class="reviews__google-link">
               <img src="/images/icons/google.svg" alt="" width="14" height="14" />
               Voir tous nos avis sur Google
@@ -103,7 +103,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
           class="review-card"
         >
           <span class="stars" role="img" :aria-label="`Note : ${review.rating} sur 5`" :style="{ '--rating': Number(review.rating) || 0 }"></span>
-          <blockquote class="review-card__comment">{{ review.comment }}</blockquote>
+          <blockquote class="review-card__comment">{{ frenchSpacing(review.comment) }}</blockquote>
           <footer class="review-card__author">
             <span class="review-card__avatar" aria-hidden="true">{{ review.name?.charAt(0) }}</span>
             <span>

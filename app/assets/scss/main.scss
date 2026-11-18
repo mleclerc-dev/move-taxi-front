@@ -353,3 +353,41 @@ body {
     font-weight: 500;
   }
 }
+
+
+/* ------------------------------------------------------------------
+ * Finitions de direction artistique
+ * ------------------------------------------------------------------ */
+
+// Texture papier : grain imperceptible sur les fonds crème et sable (les cartes blanches restent nettes)
+.v-application {
+  background-image: var(--grain);
+}
+
+.section--sand,
+.site-footer {
+  background-image: var(--grain);
+}
+
+// Photos : un même étalonnage chaud et doux, pour que des prises de vue différentes forment une série
+main img[src*=".webp"],
+main img[src*="f_webp"],
+main picture img {
+  filter: saturate(0.9) contrast(1.03) sepia(0.06);
+}
+
+// Barre de défilement aux couleurs du site (navigateurs qui la personnalisent)
+html {
+  scrollbar-color: #cbbba8 var(--color-cream);
+  scrollbar-width: thin;
+}
+
+// Curseur de saisie et cases à cocher natives à la couleur de marque
+input,
+textarea {
+  caret-color: var(--color-brand);
+}
+
+:root {
+  accent-color: var(--color-brand);
+}

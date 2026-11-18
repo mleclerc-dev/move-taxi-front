@@ -13,9 +13,9 @@
         />
 
         <div v-reveal class="statement__card">
-          <p class="eyebrow">L'expérience Move</p>
+          <p class="eyebrow">L’expérience Move</p>
           <p class="statement__quote">
-            Installé à l'arrière de nos Goldwing, laissez le trafic derrière vous.
+            Installé à l’arrière de nos Goldwing, laissez le trafic derrière vous.
           </p>
           <p class="statement__text">
             Nos chauffeurs, courtois et discrets, maîtrisent parfaitement la conduite et

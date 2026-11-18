@@ -68,14 +68,14 @@ const example = computed(() => {
         <article v-reveal="200" class="info-card">
           <h3 class="info-card__title">Paiement</h3>
           <ul class="info-card__bullets">
-            <li>Paiement CB sur place, espèces ou virement pour l'offre Business</li>
+            <li>Paiement CB sur place, espèces ou virement pour l’offre Business</li>
             <li>Tarifs hors taxe, transport de personnes soumis à une TVA de 10&nbsp;%</li>
             <li>Transport de colis : contactez-nous pour en savoir plus</li>
           </ul>
         </article>
       </div>
 
-      <!-- Exemple chiffré : rend les majorations concrètes (montants issus de l'administration) -->
+      <!-- Exemple chiffré : rend les majorations concrètes (montants issus de l’administration) -->
       <div v-if="example" v-reveal class="price-example">
         <p class="price-example__label">
           <v-icon icon="mdi-information-outline" size="18" aria-hidden="true" />

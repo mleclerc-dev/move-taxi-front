@@ -6,7 +6,7 @@ const members = [
     photo: "/images/about/team-1.webp",
     linkedin: "https://www.linkedin.com/in/chlo%C3%A9-guillemare-0b867413b",
     quote:
-      "Ma passion pour l'entrepreneuriat a toujours été guidée par un désir profond de résoudre les problèmes de mobilité. Avec Move Taxi Moto, mon objectif est simple\u00A0: offrir aux citadins une alternative de transport rapide et pratique.",
+      "Ma passion pour l’entrepreneuriat a toujours été guidée par un désir profond de résoudre les problèmes de mobilité. Avec Move Taxi Moto, mon objectif est simple\u00A0: offrir aux citadins une alternative de transport rapide et pratique.",
   },
   {
     name: "Nicolas Leclerc",
@@ -14,7 +14,7 @@ const members = [
     photo: "/images/about/team-2.webp",
     linkedin: "https://www.linkedin.com/in/nicolas-lclc",
     quote:
-      "Je suis un entrepreneur passionné par le monde de la moto et fervent défenseur de la mobilité urbaine efficace. Mon parcours m'a conduit à réaliser mon rêve\u00A0: créer une société de moto taxi qui réinvente la façon dont nous nous déplaçons en ville.",
+      "Je suis un entrepreneur passionné par le monde de la moto et fervent défenseur de la mobilité urbaine efficace. Mon parcours m’a conduit à réaliser mon rêve\u00A0: créer une société de moto taxi qui réinvente la façon dont nous nous déplaçons en ville.",
   },
 ];
 </script>

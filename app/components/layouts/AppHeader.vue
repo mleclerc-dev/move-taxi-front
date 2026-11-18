@@ -3,7 +3,7 @@ const props = withDefaults(defineProps<{ overlay?: boolean }>(), { overlay: fals
 
 const drawer = ref<boolean>(false);
 
-// Header transparent tant que l'on est en haut d'une page à hero sombre
+// Header transparent tant que l’on est en haut d’une page à hero sombre
 const scrolled = ref(false);
 const onScroll = () => (scrolled.value = window.scrollY > 24);
 
@@ -47,10 +47,10 @@ const navigationItems = [
   { title: "À propos", href: "/about" },
 ];
 
-// Installation de l'application (PWA), proposée lorsque le navigateur le permet
+// Installation de l’application (PWA), proposée lorsque le navigateur le permet
 const { $pwa } = useNuxtApp();
 // $pwa est un objet réactif : ses propriétés se lisent sans « .value »
-// (avec « .value », la condition valait toujours faux et le lien d'installation n'apparaissait jamais)
+// (avec « .value », la condition valait toujours faux et le lien d’installation n’apparaissait jamais)
 const canInstallApp = computed(() => Boolean($pwa?.showInstallPrompt && !$pwa?.isPWAInstalled));
 const installApp = () => $pwa?.install();
 
@@ -105,7 +105,7 @@ watch(
           <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
           {{ PHONE_LABEL }}
         </a>
-        <!-- Action secondaire (contour), séparée du menu ; « Réserver » reste l'action principale -->
+        <!-- Action secondaire (contour), séparée du menu ; « Réserver » reste l’action principale -->
         <span class="site-header__divider" aria-hidden="true" />
         <NuxtLink class="site-header__account" :to="accountLink.to">
           <v-icon icon="mdi-account-circle-outline" size="18" aria-hidden="true" />
@@ -157,7 +157,7 @@ watch(
         prepend-icon="mdi-cellphone-arrow-down"
         @click="installApp"
       >
-        Installer l'application
+        Installer l’application
       </v-btn>
     </div>
   </v-navigation-drawer>

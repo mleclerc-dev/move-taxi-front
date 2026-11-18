@@ -3,8 +3,8 @@ const commitments = [
   {
     icon: "mdi-tag-check-outline",
     title: "Maîtrise",
-    text: "Prix forfaitaires connus dès la commande. Vous pouvez annuler gratuitement votre commande jusqu'à 24 heures avant la prise en charge.",
-    proof: "Annulation gratuite jusqu'à 24\u00A0h avant",
+    text: "Prix forfaitaires connus dès la commande. Vous pouvez annuler gratuitement votre commande jusqu’à 24 heures avant la prise en charge.",
+    proof: "Annulation gratuite jusqu’à 24\u00A0h avant",
   },
   {
     icon: "mdi-clock-fast",
@@ -16,7 +16,7 @@ const commitments = [
     icon: "mdi-shield-check-outline",
     title: "Sécurité",
     text: "Tous nos chauffeurs sont des professionnels expérimentés. Casque, veste, gants et protection anti-pluie sont fournis par Move.",
-    proof: "SMS à l'arrivée du chauffeur",
+    proof: "SMS à l’arrivée du chauffeur",
   },
 ];
 </script>
@@ -27,11 +27,11 @@ const commitments = [
       <div v-reveal class="commitments__intro">
         <div>
           <p class="eyebrow">Nos engagements</p>
-          <h2 class="title">Bien plus qu'un simple moyen de transport</h2>
+          <h2 class="title">Bien plus qu’un simple moyen de transport</h2>
         </div>
         <div>
           <p class="lead">
-            Nous mettons un point d'honneur à vous offrir une expérience de voyage
+            Nous mettons un point d’honneur à vous offrir une expérience de voyage
             haut de gamme, où chaque instant est pensé pour votre satisfaction.
           </p>
           <NuxtLink to="/about" class="commitments__about link-trace">Qui sommes-nous&nbsp;?</NuxtLink>

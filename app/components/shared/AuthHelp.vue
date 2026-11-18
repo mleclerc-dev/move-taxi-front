@@ -2,7 +2,7 @@
   <!-- Aide humaine sous les cartes de connexion / inscription / mot de passe -->
   <p class="auth-help">
     <span class="auth-help__route" aria-hidden="true" />
-    Besoin d'aide&#8239;? Appelez-nous au
+    Besoin d’aide&#8239;? Appelez-nous au
     <a href="tel:+33681937825" class="auth-help__phone">06&nbsp;81&nbsp;93&nbsp;78&nbsp;25</a>
     <span class="auth-help__hours">du lundi au samedi, de 7h00 à 20h00</span>
   </p>

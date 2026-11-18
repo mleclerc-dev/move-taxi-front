@@ -11,7 +11,7 @@
           height="480"
           loading="lazy"
         />
-        <!-- Repère d'expérience posé sur la photo (fait repris de la page Sécurité) -->
+        <!-- Repère d’expérience posé sur la photo (fait repris de la page Sécurité) -->
         <p class="drivers__badge">
           <strong>10+</strong>
           <span>ans de conduite<br />à Paris</span>
@@ -25,15 +25,15 @@
           maîtrisant parfaitement la conduite et ayant une connaissance approfondie de Paris.
         </p>
         <p class="drivers__text">
-          Installé confortablement à l'arrière de nos Goldwing, vous apprécierez la capacité
+          Installé confortablement à l’arrière de nos Goldwing, vous apprécierez la capacité
           de votre chauffeur à éviter les embouteillages, vous permettant ainsi de vous
           détendre avant votre prochain rendez-vous.
         </p>
         <ul class="drivers__points">
-          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Paiement par virement pour l'offre Business</li>
+          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Paiement par virement pour l’offre Business</li>
           <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Équipements de sécurité fournis à chaque passager</li>
           <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Une heure, une demi-journée ou une journée complète</li>
-          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />SMS à l'arrivée du chauffeur&nbsp;: nom, plaque et téléphone</li>
+          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />SMS à l’arrivée du chauffeur&nbsp;: nom, plaque et téléphone</li>
         </ul>
         <v-btn to="/equipments/security" class="btn mt-8" variant="text" append-icon="mdi-arrow-right">
           Nos équipements de sécurité

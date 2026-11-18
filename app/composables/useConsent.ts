@@ -1,7 +1,7 @@
 /**
- * Choix de l'utilisateur sur les traceurs facultatifs (CNIL).
+ * Choix de l’utilisateur sur les traceurs facultatifs (CNIL).
  * Les cookies nécessaires (connexion, sécurité) ne demandent pas de consentement.
- * Seul service tiers concerné aujourd'hui : Google Maps (carte, autocomplétion et calcul d'itinéraire).
+ * Seul service tiers concerné aujourd’hui : Google Maps (carte, autocomplétion et calcul d’itinéraire).
  */
 type Consent = { maps: boolean; date: string };
 

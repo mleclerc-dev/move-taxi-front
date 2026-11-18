@@ -3,22 +3,22 @@
 const steps = [
   {
     title: "Réservez en toute simplicité",
-    text: "Commandez votre course en seulement 3 clics via notre site web\u00A0: le prix s'affiche immédiatement.",
+    text: "Commandez votre course en seulement 3 clics via notre site web\u00A0: le prix s’affiche immédiatement.",
     detail: { icon: "mdi-tag-check-outline", label: "Prix affiché avant de confirmer" },
   },
   {
     title: "Laissez-vous conduire",
-    text: "Nos chauffeurs professionnels vous équipent et prennent en charge le trajet jusqu'à destination.",
+    text: "Nos chauffeurs professionnels vous équipent et prennent en charge le trajet jusqu’à destination.",
     detail: { icon: "mdi-shield-check-outline", label: "Casque et équipements fournis" },
   },
   {
     title: "Arrivez en toute sérénité",
-    text: "Nous anticipons précisément la durée de vos trajets pour garantir une arrivée à l'heure désirée.",
-    detail: { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu'à 24\u00A0h avant" },
+    text: "Nous anticipons précisément la durée de vos trajets pour garantir une arrivée à l’heure désirée.",
+    detail: { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 24\u00A0h avant" },
   },
 ];
 
-// Billet de course posé sur les photos : un forfait réel, tel qu'il apparaît une fois la réservation confirmée
+// Billet de course posé sur les photos : un forfait réel, tel qu’il apparaît une fois la réservation confirmée
 const { firstAirportRace } = usePriceHighlights();
 const ticket = computed(() => {
   const race = firstAirportRace.value;
@@ -70,7 +70,7 @@ const ticket = computed(() => {
             height="375"
             loading="lazy"
           />
-          <!-- Billet de course : illustre l'aboutissement des trois étapes -->
+          <!-- Billet de course : illustre l’aboutissement des trois étapes -->
           <div v-if="ticket" class="ride-ticket">
             <p class="ride-ticket__status">
               <v-icon icon="mdi-check-circle-outline" size="16" />

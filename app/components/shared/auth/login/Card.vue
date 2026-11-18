@@ -109,7 +109,7 @@ const submit = async () => {
           <v-col cols="12">
             <span class="forgot-password"
               ><NuxtLink to="/auth/forgot-password"
-                >J'ai perdu mon mot de passe</NuxtLink
+                >J’ai perdu mon mot de passe</NuxtLink
               ></span
             >
           </v-col>

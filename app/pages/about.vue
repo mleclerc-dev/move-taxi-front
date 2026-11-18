@@ -14,7 +14,7 @@ const heroHighlights = [
   { icon: "mdi-map-marker-path", label: "Paris et Île-de-France" },
 ];
 
-// Fiche du hero : nos engagements (mêmes engagements que sur l'accueil)
+// Fiche du hero : nos engagements (mêmes engagements que sur l’accueil)
 const heroRows = [
   { label: "Maîtrise", detail: "Prix forfaitaires connus dès la commande" },
   { label: "Rapidité", detail: "Une connaissance fine de la circulation parisienne" },
@@ -26,7 +26,7 @@ const heroRows = [
   <SharedPageHero
     eyebrow="À propos de Move Taxi Moto"
     title="Le service avant tout"
-    lead="Offrir aux citadins une alternative de transport rapide et pratique&nbsp;: c'est l'ambition qui guide Move Taxi Moto et chacun de nos chauffeurs."
+    lead="Offrir aux citadins une alternative de transport rapide et pratique&nbsp;: c’est l’ambition qui guide Move Taxi Moto et chacun de nos chauffeurs."
     :highlights="heroHighlights"
     :breadcrumbs="[{ label: 'À propos' }]"
   >

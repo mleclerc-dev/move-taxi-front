@@ -10,7 +10,7 @@ const { helmetSizes, jacketSizes } = useEquipment();
 const { setSnackbar } = useSnackbar();
 
 const formErrors = ref<Record<string, any>>({});
-// Copie de travail : la saisie ne modifie pas le profil affiché ailleurs (en-tête) tant qu'il n'est pas enregistré
+// Copie de travail : la saisie ne modifie pas le profil affiché ailleurs (en-tête) tant qu’il n’est pas enregistré
 const userProfile = reactive({ ...toRaw(user.value) } as User);
 const savingProfile = ref(false);
 const savingPassword = ref(false);
@@ -25,7 +25,7 @@ const userPassword = reactive({
   password_confirmation: "",
 });
 
-// Erreur sans détail par champ (réseau, serveur) : on prévient quand même l'utilisateur
+// Erreur sans détail par champ (réseau, serveur) : on prévient quand même l’utilisateur
 const handleError = (error: any) => {
   formErrors.value = error?.errors || {};
 
@@ -63,7 +63,7 @@ const submitUpdateUserPassword = async () => {
       description: "Votre mot de passe a bien été mis à jour",
     });
     formErrors.value = {};
-    // Vide les champs en conservant l'objet réactif (un remplacement casserait la liaison au formulaire)
+    // Vide les champs en conservant l’objet réactif (un remplacement casserait la liaison au formulaire)
     Object.assign(userPassword, { current_password: "", password: "", password_confirmation: "" });
   } catch (error) {
     handleError(error);
@@ -84,7 +84,7 @@ const passwordFields = [
     <AccountPageHeader
       eyebrow="Espace client"
       title="Paramètres du compte"
-      lead="Vos coordonnées, vos informations de facturation, vos tailles d'équipement et votre mot de passe."
+      lead="Vos coordonnées, vos informations de facturation, vos tailles d’équipement et votre mot de passe."
     />
 
     <v-form class="settings-panel" @submit.prevent="submitUpdateUser()">

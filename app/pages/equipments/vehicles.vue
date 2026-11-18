@@ -27,7 +27,7 @@ const heroRows = [
   <SharedPageHero
     eyebrow="Nos motos taxi"
     title="Des Honda Goldwing pour votre confort"
-    lead="Installé confortablement à l'arrière de nos Goldwing, profitez d'un trajet fluide et serein jusqu'à destination."
+    lead="Installé confortablement à l’arrière de nos Goldwing, profitez d’un trajet fluide et serein jusqu’à destination."
     :highlights="heroHighlights"
     :breadcrumbs="[{ label: 'Équipements' }, { label: 'Véhicules' }]"
   >

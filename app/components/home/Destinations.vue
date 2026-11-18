@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { prices } = usePrice();
 
-type Destination = { label: string; price: string };
+type Destination = { label: string; price: string; to: string };
 
 const formatPrice = (amount: number | string) =>
   Number(amount).toLocaleString("fr-FR", {
@@ -10,12 +10,14 @@ const formatPrice = (amount: number | string) =>
     maximumFractionDigits: 0,
   });
 
-// Forfaits publiés (aéroports et gares), issus de l'API
+// Forfaits publiés (aéroports et gares), issus de l’API
 const destinations = computed<Destination[]>(() =>
   [...(prices.value?.airport_prices ?? []), ...(prices.value?.train_station_prices ?? [])].map(
     (price: any) => ({
       label: raceLabel(price),
       price: formatPrice(price.amount),
+      // Chaque forfait mène à sa page dédiée
+      to: destinationPath(price),
     })
   )
 );
@@ -34,7 +36,7 @@ const loop = computed(() => [...destinations.value, ...destinations.value]);
           :key="`${destination.label}-${index}`"
           :aria-hidden="index >= destinations.length"
         >
-          <NuxtLink to="/pricing" class="destination">
+          <NuxtLink :to="destination.to" class="destination">
             <span class="destination__route">{{ destination.label }}</span>
             <span class="destination__price">dès {{ destination.price }}</span>
           </NuxtLink>

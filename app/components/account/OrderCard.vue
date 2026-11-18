@@ -38,7 +38,7 @@ const amount = computed(() =>
 );
 const isDisposal = computed(() => props.order.race_type === "duration");
 
-// Repère « Dans 4 jours » pour les courses à venir (calculé sur les dates, sans l'heure)
+// Repère « Dans 4 jours » pour les courses à venir (calculé sur les dates, sans l’heure)
 const countdown = computed(() => {
   if (props.order.is_past) return null;
 
@@ -48,7 +48,7 @@ const countdown = computed(() => {
   const days = Math.round((day.getTime() - today.getTime()) / 86_400_000);
 
   if (days < 0) return null;
-  if (days === 0) return "Aujourd'hui";
+  if (days === 0) return "Aujourd’hui";
   if (days === 1) return "Demain";
   return `Dans ${days} jours`;
 });

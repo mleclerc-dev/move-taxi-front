@@ -4,7 +4,7 @@ const { questions } = useQuestion();
 const stripHtml = (html: string) => String(html ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 // Données structurées FAQPage : à activer sur une seule page (sinon contenu FAQ dupliqué entre pages)
-// hideIntro : la page porte déjà le titre (FAQ de l'espace client), on n'affiche que les questions
+// hideIntro : la page porte déjà le titre (FAQ de l’espace client), on n’affiche que les questions
 const props = withDefaults(defineProps<{ structuredData?: boolean; hideIntro?: boolean }>(), {
   structuredData: false,
   hideIntro: false,

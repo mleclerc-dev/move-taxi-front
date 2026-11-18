@@ -1,20 +1,40 @@
 <script lang="ts" setup>
 
+// Titre et description avec les prix réels TTC (audit SEO, B6) : calculés depuis les forfaits publiés
+const { prices: seoPrices } = usePrice();
+const ttcLabel = (amount: unknown) => formatEuros(Math.round(Number(amount) * 1.1 * 100) / 100);
+const seoTitle = computed(() => {
+  const airports = (seoPrices.value?.airport_prices ?? []).slice(0, 2);
+  return airports.length
+    ? `Tarif taxi moto Paris : ${airports.map((race: any) => `${shortPlace(race.to_location)} ${ttcLabel(race.amount)}`).join(", ")} TTC`
+    : "Tarifs du taxi moto à Paris";
+});
+const seoDescription = computed(() => {
+  const firstHour = [...(seoPrices.value?.setting_prices?.price_duration_scales ?? [])].sort(
+    (a: any, b: any) => Number(a.hour) - Number(b.hour)
+  )[0];
+  return (
+    "Tous les prix du taxi moto à Paris, TTC : forfaits aéroports (Orly, Roissy-CDG, Le Bourget), gares, La Défense et Paris Expo" +
+    (firstHour ? `, mise à disposition dès ${ttcLabel(firstHour.amount)} l’heure.` : ".") +
+    " Prix connu avant de réserver."
+  );
+});
+
 useSeoMeta({
-  title: "Tarifs du taxi moto à Paris",
-  description: "Tarifs du taxi moto à Paris : forfaits aéroports et gares, mise à disposition à l'heure, prix connus dès la réservation. Estimez votre course en ligne.",
-  ogTitle: "Tarifs du taxi moto à Paris",
-  ogDescription: "Tarifs du taxi moto à Paris : forfaits aéroports et gares, mise à disposition à l'heure, prix connus dès la réservation. Estimez votre course en ligne.",
+  title: () => seoTitle.value,
+  description: () => seoDescription.value,
+  ogTitle: () => seoTitle.value,
+  ogDescription: () => seoDescription.value,
 });
 
 // Repères clés affichés en pied de hero
 const heroHighlights = [
   { icon: "mdi-tag-check-outline", label: "Prix affiché avant de confirmer" },
   { icon: "mdi-ticket-outline", label: "Forfaits aéroports et gares" },
-  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu'à 24 h avant" },
+  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 24 h avant" },
 ];
 
-// Fiche du hero : forfaits réels publiés dans l'administration
+// Fiche du hero : forfaits réels publiés dans l’administration
 const { prices } = usePrice();
 
 const euros = (amount: unknown) =>
@@ -37,7 +57,7 @@ const heroRows = computed(() => {
   <SharedPageHero
     eyebrow="Tarifs du taxi moto à Paris"
     title="Des prix clairs, connus dès la réservation"
-    lead="Forfaits aéroports et gares, mise à disposition à l'heure ou course au kilomètre&nbsp;: vous connaissez le montant avant de confirmer."
+    lead="Forfaits aéroports et gares, mise à disposition à l’heure ou course au kilomètre&nbsp;: vous connaissez le montant avant de confirmer."
     :highlights="heroHighlights"
     :breadcrumbs="[{ label: 'Tarifs' }]"
   >

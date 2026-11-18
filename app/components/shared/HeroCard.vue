@@ -21,7 +21,7 @@ withDefaults(
   <aside class="hero-card" :aria-label="title">
     <p class="hero-card__eyebrow">{{ eyebrow }}</p>
     <p class="hero-card__title">{{ title }}</p>
-    <!-- Perforation façon billet entre l'en-tête et l'itinéraire -->
+    <!-- Perforation façon billet entre l’en-tête et l’itinéraire -->
     <span class="hero-card__perforation" aria-hidden="true" />
 
     <ol class="hero-card__rows">

@@ -13,7 +13,7 @@ const equipments = [
   {
     icon: "/images/icons/airbag.svg",
     title: "Gilet airbag",
-    text: "Il détecte les chutes et déploie aussitôt un coussin d'air protecteur autour du torse, du cou et du dos.",
+    text: "Il détecte les chutes et déploie aussitôt un coussin d’air protecteur autour du torse, du cou et du dos.",
   },
 ];
 </script>
@@ -25,7 +25,7 @@ const equipments = [
         <p class="eyebrow">Des chauffeurs expérimentés</p>
         <h2 class="title">Votre sécurité est notre priorité absolue</h2>
         <p class="lead">
-          Pour l'assurer, nous avons mis en place une série de mesures rigoureuses, avant,
+          Pour l’assurer, nous avons mis en place une série de mesures rigoureuses, avant,
           pendant et après chaque trajet.
         </p>
       </div>
@@ -47,7 +47,7 @@ const equipments = [
         <li>
           <v-icon icon="mdi-lifebuoy" size="24" aria-hidden="true" />
           <p>
-            <strong>Des protocoles d'urgence</strong> pour une tranquillité d'esprit totale tout
+            <strong>Des protocoles d’urgence</strong> pour une tranquillité d’esprit totale tout
             au long du trajet.
           </p>
         </li>

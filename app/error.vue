@@ -6,12 +6,12 @@ const props = defineProps<{ error: NuxtError }>();
 const isNotFound = computed(() => props.error?.statusCode === 404);
 
 useSeoMeta({
-  // Le modèle de titre global ne s'applique pas à la page d'erreur : la marque est ajoutée ici
+  // Le modèle de titre global ne s’applique pas à la page d’erreur : la marque est ajoutée ici
   title: computed(() => `${isNotFound.value ? "Page introuvable" : "Une erreur est survenue"} | Move Taxi Moto`),
   robots: "noindex, follow",
 });
 
-// Balise et en-tête X-Robots-Tag alignés : une page d'erreur ne doit jamais être indexée
+// Balise et en-tête X-Robots-Tag alignés : une page d’erreur ne doit jamais être indexée
 useRobotsRule("noindex, follow");
 
 const links = [
@@ -25,7 +25,7 @@ const links = [
 <template>
   <NuxtLayout>
     <section class="error-page">
-      <!-- Itinéraire interrompu : le tracé s'arrête avant son point d'arrivée -->
+      <!-- Itinéraire interrompu : le tracé s’arrête avant son point d’arrivée -->
       <svg class="error-page__route" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <path class="route__done" d="M 860 520 C 980 470, 1020 360, 1120 330" pathLength="1" />
         <path class="route__lost" d="M 1120 330 C 1220 300, 1260 200, 1380 160" />
@@ -40,12 +40,12 @@ const links = [
         <p class="error-page__lead">
           {{
             isNotFound
-              ? "La page que vous cherchez n'existe pas ou a été déplacée."
+              ? "La page que vous cherchez n’existe pas ou a été déplacée."
               : "Nous rencontrons un problème temporaire. Réessayez dans quelques instants ou contactez-nous."
           }}
         </p>
         <div class="error-page__actions">
-          <v-btn class="btn btn-primary" flat @click="clearError({ redirect: '/' })">Retour à l'accueil</v-btn>
+          <v-btn class="btn btn-primary" flat @click="clearError({ redirect: '/' })">Retour à l’accueil</v-btn>
           <v-btn href="tel:+33681937825" class="btn" variant="text" prepend-icon="mdi-phone-outline">
             06 81 93 78 25
           </v-btn>

@@ -10,7 +10,7 @@ const reserve = (sectionId: string) => {
 };
 
 // Tableau des tarifs compact : une ligne par forfait (trajet → prix), une tuile par durée.
-// Une seule photo par section, plutôt qu'une photo répétée sur chaque carte.
+// Une seule photo par section, plutôt qu’une photo répétée sur chaque carte.
 type Offer = {
   title: string;
   amount: number;
@@ -20,6 +20,7 @@ type Offer = {
   hours?: number;
   badge?: string;
   hourly?: number;
+  path?: string;
 };
 
 const toFixedRaceOffers = (races: any[] | undefined): Offer[] =>
@@ -29,11 +30,13 @@ const toFixedRaceOffers = (races: any[] | undefined): Offer[] =>
     from: race.from_location,
     to: race.to_location,
     bidirectional: Boolean(race.bidirectional),
+    // Page dédiée au forfait (/taxi-moto-…) : détail des prix, déroulé, FAQ
+    path: destinationPath(race),
   }));
 
 const DURATION_BADGES: Record<number, string> = { 4: "Demi-journée", 8: "Journée" };
 
-// Mise à disposition : barème horaire configuré dans l'administration (le même que celui facturé)
+// Mise à disposition : barème horaire configuré dans l’administration (le même que celui facturé)
 const disposalOffers = computed<Offer[]>(() =>
   [...(prices.value?.setting_prices?.price_duration_scales ?? [])]
     .sort((a: any, b: any) => Number(a.hour) - Number(b.hour))
@@ -57,11 +60,11 @@ const sections = computed(() =>
       kind: "routes" as const,
       eyebrow: "Move aéroport",
       title: "Taxi moto vers les aéroports",
-      text: "Un trajet sûr et fiable vers l'aéroport, avec un forfait connu à l'avance.",
+      text: "Un trajet sûr et fiable vers l’aéroport, avec un forfait connu à l’avance.",
       images: [
-        { src: "/images/pricing/airport-1.webp", alt: "Terminal 1 de l'aéroport Roissy-Charles de Gaulle" },
-        { src: "/images/pricing/airport-2.webp", alt: "Aérogare et tour de contrôle de l'aéroport d'Orly" },
-        { src: "/images/pricing/airport-3.webp", alt: "Musée de l'Air et de l'Espace, aéroport du Bourget" },
+        { src: "/images/pricing/airport-1.webp", alt: "Terminal 1 de l’aéroport Roissy-Charles de Gaulle" },
+        { src: "/images/pricing/airport-2.webp", alt: "Aérogare et tour de contrôle de l’aéroport d’Orly" },
+        { src: "/images/pricing/airport-3.webp", alt: "Musée de l’Air et de l’Espace, aéroport du Bourget" },
       ],
       offers: toFixedRaceOffers(prices.value?.airport_prices),
     },
@@ -70,10 +73,10 @@ const sections = computed(() =>
       kind: "routes" as const,
       eyebrow: "Move gare",
       title: "Taxi moto vers les gares",
-      text: "Un transport sécurisé et ponctuel jusqu'à votre gare de départ.",
+      text: "Un transport sécurisé et ponctuel jusqu’à votre gare de départ.",
       images: [
         { src: "/images/pricing/train-station-1.webp", alt: "Façade de la gare du Nord" },
-        { src: "/images/pricing/train-station-2.webp", alt: "Gare de Lyon et sa tour de l'horloge" },
+        { src: "/images/pricing/train-station-2.webp", alt: "Gare de Lyon et sa tour de l’horloge" },
         { src: "/images/pricing/train-station-3.webp", alt: "Quartier Montparnasse et sa tour" },
       ],
       offers: toFixedRaceOffers(prices.value?.train_station_prices),
@@ -81,11 +84,11 @@ const sections = computed(() =>
     {
       id: "disposal",
       kind: "hours" as const,
-      eyebrow: "À l'heure",
-      title: "Mise à disposition d'un taxi moto",
+      eyebrow: "À l’heure",
+      title: "Mise à disposition d’un taxi moto",
       text: "Un chauffeur à votre disposition. Tarifs valables sur les 2 premières couronnes.",
       images: [
-        { src: "/images/pricing/disposal-1.webp", alt: "Taxi moto place de l'Étoile" },
+        { src: "/images/pricing/disposal-1.webp", alt: "Taxi moto place de l’Étoile" },
         { src: "/images/pricing/disposal-2.webp", alt: "Taxi moto sur les pavés parisiens" },
         { src: "/images/pricing/disposal-3.webp", alt: "Taxi moto sur un pont parisien" },
       ],
@@ -102,7 +105,7 @@ const euros = (amount: number) =>
     maximumFractionDigits: 2,
   });
 
-// Barre d'ancres collante : sections réellement affichées + informations utiles
+// Barre d’ancres collante : sections réellement affichées + informations utiles
 const ANCHOR_LABELS: Record<string, string> = {
   airport: "Aéroports",
   "train-station": "Gares",
@@ -226,7 +229,8 @@ useHead({
           />
         </div>
         <ul v-if="section.kind === 'routes'" class="fare-board" :aria-label="`Forfaits ${section.eyebrow}`">
-          <li v-for="offer in section.offers" :key="offer.title" class="fare-row">
+          <li v-for="offer in section.offers" :key="offer.title">
+            <NuxtLink :to="offer.path!" class="fare-row">
             <!-- Mini-itinéraire vertical : départ (anneau doré), arrivée (point bordeaux), reliés en pointillé -->
             <span class="fare-row__route">
               <span class="fare-row__stop fare-row__stop--from">
@@ -243,7 +247,9 @@ useHead({
               <span class="fare-row__label">Forfait</span>
               <span class="fare-row__amount">{{ euros(offer.amount) }}</span>
               <span class="fare-row__tax">HT</span>
+              <v-icon class="fare-row__go" icon="mdi-arrow-right" size="18" aria-hidden="true" />
             </span>
+            </NuxtLink>
           </li>
         </ul>
 
@@ -403,14 +409,23 @@ useHead({
   justify-content: space-between;
   gap: 8px var(--space-3);
   padding: 20px var(--space-3);
+  color: inherit;
   transition: background-color var(--duration) var(--ease-out);
 
-  & + & {
+  li + li > & {
     border-top: 1px solid var(--color-border);
   }
 
   &:hover {
     background: var(--color-cream);
+
+    .fare-row__go {
+      transform: translateX(4px);
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
   }
 
   @media (min-width: 600px) {
@@ -598,5 +613,11 @@ useHead({
 .fare-tile__hourly {
   font-size: 13px;
   color: var(--color-text-muted);
+}
+.fare-row__go {
+  align-self: center;
+  margin-left: 4px;
+  color: var(--color-brand);
+  transition: transform var(--duration) var(--ease-out);
 }
 </style>

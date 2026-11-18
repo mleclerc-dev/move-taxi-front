@@ -20,9 +20,9 @@ const values = [
           et professionnels en moto-taxi en Île-de-France.
         </p>
         <p class="about-intro__text">
-          Notre vision de la profession est guidée par l'innovation, la sécurité et
-          l'efficacité, et nous sommes fiers de mettre en place des normes élevées pour
-          redéfinir l'expérience du transport personnel.
+          Notre vision de la profession est guidée par l’innovation, la sécurité et
+          l’efficacité, et nous sommes fiers de mettre en place des normes élevées pour
+          redéfinir l’expérience du transport personnel.
         </p>
       </div>
       <ul v-reveal="150" class="about-intro__values">

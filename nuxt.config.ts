@@ -130,6 +130,8 @@ export default defineNuxtConfig({
   },
   sitemap: {
     exclude: ["/account/**", "/auth/**"],
+    // Pages de destination générées depuis les forfaits de l’administration (server/api/__sitemap__)
+    sources: ["/api/__sitemap__/destinations"],
   },
   vite: {
     vue: {

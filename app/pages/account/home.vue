@@ -17,7 +17,7 @@ const incomingOrders = computed(() =>
     .sort((a: any, b: any) => `${a.race_date}${a.race_time}`.localeCompare(`${b.race_date}${b.race_time}`))
 );
 
-// Chargées avant le rendu (serveur compris) pour que la liste ne s'affiche pas vide puis se remplisse ;
+// Chargées avant le rendu (serveur compris) pour que la liste ne s’affiche pas vide puis se remplisse ;
 // rechargées à chaque arrivée sur la page. Un échec laisse la page utilisable (liste vide).
 await callOnce("account-orders", () => fetchOrders().catch(() => undefined), { mode: "navigation" });
 </script>
@@ -27,7 +27,7 @@ await callOnce("account-orders", () => fetchOrders().catch(() => undefined), { m
     <AccountPageHeader
       eyebrow="Espace client"
       :title="user?.first_name ? `Bonjour ${user.first_name}` : 'Mes courses'"
-      lead="Retrouvez vos courses à venir et l'historique de vos trajets."
+      lead="Retrouvez vos courses à venir et l’historique de vos trajets."
     >
       <v-btn to="/booking" class="btn btn-primary" flat prepend-icon="mdi-plus">Nouvelle course</v-btn>
     </AccountPageHeader>
@@ -42,14 +42,14 @@ await callOnce("account-orders", () => fetchOrders().catch(() => undefined), { m
       <div v-else class="account-empty">
         <span class="account-empty__route" aria-hidden="true"><span></span></span>
         <p class="account-empty__title">Aucune course prévue pour le moment</p>
-        <p>Estimez votre trajet en ligne : le tarif s'affiche avant de confirmer.</p>
+        <p>Estimez votre trajet en ligne : le tarif s’affiche avant de confirmer.</p>
         <v-btn to="/booking" class="btn btn-primary mt-2" flat>Réserver une course</v-btn>
       </div>
       <p v-if="incomingOrders.length" class="account-help">
         <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
         <span>
           Un changement de programme&nbsp;? Appelez-nous au
-          <a href="tel:+33681937825">06&nbsp;81&nbsp;93&nbsp;78&nbsp;25</a>. L'annulation est gratuite jusqu'à 24&nbsp;h
+          <a href="tel:+33681937825">06&nbsp;81&nbsp;93&nbsp;78&nbsp;25</a>. L’annulation est gratuite jusqu’à 24&nbsp;h
           avant la prise en charge.
         </span>
       </p>

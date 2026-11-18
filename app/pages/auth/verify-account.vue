@@ -56,7 +56,7 @@ const resend = async () => {
     setSnackbar({ show: true, description: "Un nouveau code vient de vous être envoyé." });
     startCooldown();
   } catch {
-    setSnackbar({ show: true, type: "error", description: "L'envoi du code a échoué, réessayez dans un instant." });
+    setSnackbar({ show: true, type: "error", description: "L’envoi du code a échoué, réessayez dans un instant." });
   } finally {
     resending.value = false;
   }
@@ -65,11 +65,11 @@ const resend = async () => {
 onMounted(async () => {
   startCooldown();
 
-  // Un échec d'envoi (réseau, opérateur SMS) est signalé plutôt que laissé en erreur silencieuse
+  // Un échec d’envoi (réseau, opérateur SMS) est signalé plutôt que laissé en erreur silencieuse
   try {
     await sendVerificationCode();
   } catch {
-    setSnackbar({ show: true, type: "error", description: "L'envoi du code a échoué. Utilisez « Renvoyer le code » dans un instant." });
+    setSnackbar({ show: true, type: "error", description: "L’envoi du code a échoué. Utilisez « Renvoyer le code » dans un instant." });
   }
 });
 
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
               </v-btn>
             </v-form>
             <p class="verify-account__resend">
-              Vous n'avez rien reçu&nbsp;?
+              Vous n’avez rien reçu&nbsp;?
               <button type="button" :disabled="resendIn > 0 || resending" @click="resend()">
                 {{ resendIn > 0 ? `Renvoyer le code dans ${resendIn} s` : "Renvoyer le code" }}
               </button>

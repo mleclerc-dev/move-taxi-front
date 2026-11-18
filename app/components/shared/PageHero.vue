@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const SITE_URL = "https://www.movetaxi.fr";
 
-// Fil d'Ariane : visible + données structurées (BreadcrumbList) pour les moteurs de recherche
+// Fil d’Ariane : visible + données structurées (BreadcrumbList) pour les moteurs de recherche
 const trail = computed<Breadcrumb[]>(() => [{ label: "Accueil", to: "/" }, ...props.breadcrumbs]);
 
 const route = useRoute();
@@ -81,7 +81,7 @@ const ROUTE = "M -60 640 C 240 680, 520 650, 760 590 S 1010 420, 1090 300 S 1260
     </svg>
 
     <v-container class="page-hero__inner">
-      <nav aria-label="Fil d'Ariane" class="page-hero__breadcrumb">
+      <nav aria-label="Fil d’Ariane" class="page-hero__breadcrumb">
         <ol>
           <li v-for="(item, index) in trail" :key="item.label">
             <NuxtLink v-if="item.to && index < trail.length - 1" :to="item.to">{{ item.label }}</NuxtLink>

@@ -3,12 +3,12 @@ import GoogleMap from "~/components/shared/maps/GoogleMap.vue";
 
 useSeoMeta({
   title: "Réserver un taxi moto à Paris",
-  description: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, forfaits aéroports et gares, prise en charge à l'heure souhaitée.",
+  description: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, forfaits aéroports et gares, prise en charge à l’heure souhaitée.",
   ogTitle: "Réserver un taxi moto à Paris",
-  ogDescription: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, forfaits aéroports et gares, prise en charge à l'heure souhaitée.",
+  ogDescription: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, forfaits aéroports et gares, prise en charge à l’heure souhaitée.",
 });
 
-// Fil d'Ariane structuré (les autres pages l'ont via leur héros)
+// Fil d’Ariane structuré (les autres pages l’ont via leur héros)
 useHead({
   script: [
     {

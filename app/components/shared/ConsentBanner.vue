@@ -1,11 +1,11 @@
 <script setup lang="ts">
 /**
- * Bandeau de consentement (CNIL) : refuser est aussi simple qu'accepter, le choix est modifiable
+ * Bandeau de consentement (CNIL) : refuser est aussi simple qu’accepter, le choix est modifiable
  * à tout moment (« Gérer les cookies » en pied de page) et conservé 6 mois.
  */
 const { decided, consent, panelOpen, save } = useConsent();
 
-// Affiché après hydratation : n'interfère ni avec le rendu serveur ni avec le premier affichage (LCP)
+// Affiché après hydratation : n’interfère ni avec le rendu serveur ni avec le premier affichage (LCP)
 const mounted = ref(false);
 onMounted(() => (mounted.value = true));
 
@@ -59,7 +59,7 @@ const close = () => {
         <li>
           <div>
             <p id="consent-maps" class="consent__choice-title">Google Maps</p>
-            <p class="consent__choice-text">Carte, suggestions d'adresses et calcul du tarif en ligne.</p>
+            <p class="consent__choice-text">Carte, suggestions d’adresses et calcul du tarif en ligne.</p>
           </div>
           <v-switch v-model="mapsChoice" color="primary" inset hide-details aria-labelledby="consent-maps" />
         </li>

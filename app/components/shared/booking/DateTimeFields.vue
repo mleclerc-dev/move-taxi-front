@@ -2,7 +2,7 @@
 import dayjs from "dayjs";
 
 /**
- * Champs date + heure de prise en charge (aller, ou retour d'un aller-retour).
+ * Champs date + heure de prise en charge (aller, ou retour d’un aller-retour).
  */
 const props = withDefaults(
   defineProps<{
@@ -10,7 +10,7 @@ const props = withDefaults(
     timeLabel?: string;
     dateErrors?: string | string[];
     timeErrors?: string | string[];
-    // Date minimale sélectionnable (YYYY-MM-DD) ; aujourd'hui par défaut
+    // Date minimale sélectionnable (YYYY-MM-DD) ; aujourd’hui par défaut
     minDate?: string | null;
   }>(),
   { dateLabel: "Date *", timeLabel: "Horaire *", dateErrors: undefined, timeErrors: undefined, minDate: null }
@@ -104,7 +104,7 @@ const pickerActivator = (activatorProps: Record<string, any>) => {
           <v-time-picker
             v-model="time"
             color="primary"
-            title="Sélectionner l'horaire"
+            title="Sélectionner l’horaire"
             format="24hr"
             :allowed-minutes="(m: number) => m % 5 === 0"
             full-width

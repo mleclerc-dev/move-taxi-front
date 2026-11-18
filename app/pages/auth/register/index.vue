@@ -123,7 +123,7 @@ const submit = async () => {
               </v-row>
               <v-row>
                 <v-col cols="12">
-                  <!-- Le texte d'information sert de libellé à la case (accessibilité) -->
+                  <!-- Le texte d’information sert de libellé à la case (accessibilité) -->
                   <v-checkbox v-model="acceptTos" color="primary" hide-details class="accept-tos-field">
                     <template #label>
                       <span class="accept-tos">
@@ -133,7 +133,7 @@ const submit = async () => {
                           >la protection de vos données</NuxtLink
                         >. En continuant votre inscription, vous acceptez
                         <NuxtLink target="_blank" rel="noopener noreferrer" to="/files/cgu.pdf" @click.stop
-                          >nos conditions générales d'utilisations</NuxtLink
+                          >nos conditions générales d’utilisations</NuxtLink
                         >.
                       </span>
                     </template>
@@ -148,7 +148,7 @@ const submit = async () => {
                     flat
                     block
                     class="btn btn-primary py-6"
-                    >Je m'inscris</v-btn
+                    >Je m’inscris</v-btn
                   >
                 </v-col>
               </v-row>
@@ -156,7 +156,7 @@ const submit = async () => {
                 <v-col cols="12">
                   <span class="redirect-login"
                     ><NuxtLink to="/auth/login"
-                      >J'ai déjà un compte</NuxtLink
+                      >J’ai déjà un compte</NuxtLink
                     ></span
                   >
                 </v-col>

@@ -5,7 +5,7 @@ type Props = {
 
 defineProps<Props>();
 
-// Repères réels (forfaits et barème de l'administration) : prix d'appel et lieux desservis sur chaque carte
+// Repères réels (forfaits et barème de l’administration) : prix d’appel et lieux desservis sur chaque carte
 const { airportFrom, stationFrom, disposalFrom, airportPlaces, stationPlaces, durationRange } = usePriceHighlights();
 
 const services = computed(() => [
@@ -13,18 +13,18 @@ const services = computed(() => [
     title: "Move aéroport",
     icon: "mdi-airplane",
     description:
-      "Besoin d'un transport sûr et fiable vers l'aéroport\u00A0? Des forfaits connus à l'avance et des chauffeurs expérimentés.",
+      "Besoin d’un transport sûr et fiable vers l’aéroport\u00A0? Des forfaits connus à l’avance et des chauffeurs expérimentés.",
     from: airportFrom.value,
     places: airportPlaces.value,
     image: "/images/home/airport.webp",
-    alt: "Terminal d'aéroport",
+    alt: "Terminal d’aéroport",
     to: "/pricing#airport",
   },
   {
     title: "Move gare",
     icon: "mdi-train",
     description:
-      "Un transport sécurisé et ponctuel jusqu'à votre gare de départ, avec un forfait connu à l'avance.",
+      "Un transport sécurisé et ponctuel jusqu’à votre gare de départ, avec un forfait connu à l’avance.",
     from: stationFrom.value,
     places: stationPlaces.value,
     image: "/images/home/train.webp",
@@ -35,7 +35,7 @@ const services = computed(() => [
     title: "Mise à disposition",
     icon: "mdi-timer-sand",
     description:
-      "Un chauffeur moto à votre disposition, réservé à l'heure, pour enchaîner vos déplacements.",
+      "Un chauffeur moto à votre disposition, réservé à l’heure, pour enchaîner vos déplacements.",
     from: disposalFrom.value,
     places: durationRange.value
       ? [`De ${durationRange.value.min}\u00A0h à ${durationRange.value.max}\u00A0h`, "Sur les 2 premières couronnes"]
@@ -67,7 +67,7 @@ const services = computed(() => [
               sizes="xs:100vw md:33vw lg:414px"
               loading="lazy"
             />
-            <!-- En tête de carte : pictogramme du service et prix d'appel réel -->
+            <!-- En tête de carte : pictogramme du service et prix d’appel réel -->
             <div class="service-card__top">
               <span class="service-card__badge" aria-hidden="true">
                 <v-icon :icon="service.icon" size="20" />

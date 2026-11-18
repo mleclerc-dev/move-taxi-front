@@ -1,6 +1,6 @@
 /**
  * Attributs responsive (src, srcset, sizes) générés par @nuxt/image,
- * pour les composants qui n'utilisent pas <NuxtImg> (ex : <v-img> de Vuetify).
+ * pour les composants qui n’utilisent pas <NuxtImg> (ex : <v-img> de Vuetify).
  */
 export const useResponsiveImage = () => {
   const image = useImage();
