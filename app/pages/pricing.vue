@@ -23,7 +23,7 @@ const euros = (amount: unknown) =>
 const heroRows = computed(() => {
   const races = [...(prices.value?.airport_prices ?? []), ...(prices.value?.train_station_prices ?? [])]
     .slice(0, 4)
-    .map((race: any) => ({ label: `${race.from_location} → ${race.to_location}`, value: euros(race.amount) }));
+    .map((race: any) => ({ label: raceLabel(race), value: euros(race.amount) }));
   const firstHour = [...(prices.value?.setting_prices?.price_duration_scales ?? [])].sort(
     (a: any, b: any) => Number(a.hour) - Number(b.hour)
   )[0];

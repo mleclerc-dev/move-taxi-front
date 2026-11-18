@@ -57,40 +57,51 @@ useHead({
     },
     {
       type: "application/ld+json",
+      // L'entreprise est un LocalBusiness (éditeur du site, coordonnées) ; le TaxiService décrit le service
+      // et la désigne comme prestataire. Coordonnées identiques à celles affichées sur le site.
+      // À confirmer par le client : téléphone (06 ou 09), adresse publiée (siège ou zone desservie seule), horaires.
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
-        "@type": "TaxiService",
-        "@id": `${SITE_URL}/#organization`,
-        name: SITE_NAME,
-        url: SITE_URL,
-        logo: `${SITE_URL}/images/logo.png`,
-        image: OG_IMAGE,
-        description: DEFAULT_DESCRIPTION,
-        telephone: "+33681937825",
-        areaServed: [
-          { "@type": "City", name: "Paris" },
-          { "@type": "AdministrativeArea", name: "Île-de-France" },
+        "@graph": [
+          {
+            "@type": "LocalBusiness",
+            "@id": `${SITE_URL}/#organization`,
+            name: SITE_NAME,
+            alternateName: "Move Taxi",
+            url: SITE_URL,
+            logo: `${SITE_URL}/images/logo.png`,
+            image: OG_IMAGE,
+            description: DEFAULT_DESCRIPTION,
+            telephone: "+33681937825",
+            priceRange: "€€",
+            address: { "@type": "PostalAddress", addressRegion: "Île-de-France", addressCountry: "FR" },
+            areaServed: [
+              { "@type": "City", name: "Paris" },
+              { "@type": "AdministrativeArea", name: "Île-de-France" },
+            ],
+            openingHoursSpecification: [
+              {
+                "@type": "OpeningHoursSpecification",
+                dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                opens: "07:00",
+                closes: "20:00",
+              },
+            ],
+            sameAs: ["https://www.linkedin.com/company/move-taxi-moto/", "https://instagram.com/move_taximoto"],
+          },
+          {
+            "@type": "TaxiService",
+            "@id": `${SITE_URL}/#service`,
+            name: "Taxi moto à Paris et en Île-de-France",
+            serviceType: "Taxi moto",
+            url: SITE_URL,
+            provider: { "@id": `${SITE_URL}/#organization` },
+            areaServed: [
+              { "@type": "City", name: "Paris" },
+              { "@type": "AdministrativeArea", name: "Île-de-France" },
+            ],
+          },
         ],
-        provider: {
-          "@type": "LocalBusiness",
-          name: SITE_NAME,
-          telephone: "+33681937825",
-          url: SITE_URL,
-          image: OG_IMAGE,
-          address: { "@type": "PostalAddress", addressLocality: "Paris", addressCountry: "FR" },
-          openingHoursSpecification: [
-            {
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-              opens: "07:00",
-              closes: "20:00",
-            },
-          ],
-          sameAs: [
-            "https://www.linkedin.com/company/move-taxi-moto/",
-            "https://instagram.com/move_taximoto",
-          ],
-        },
       }),
     },
   ],

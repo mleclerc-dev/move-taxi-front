@@ -7,6 +7,24 @@ useSeoMeta({
   ogTitle: "Réserver un taxi moto à Paris",
   ogDescription: "Réservez votre taxi moto à Paris en quelques clics : estimation immédiate du prix, forfaits aéroports et gares, prise en charge à l'heure souhaitée.",
 });
+
+// Fil d'Ariane structuré (les autres pages l'ont via leur héros)
+useHead({
+  script: [
+    {
+      type: "application/ld+json",
+      key: "breadcrumb",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Accueil", item: "https://www.movetaxi.fr/" },
+          { "@type": "ListItem", position: 2, name: "Réservation", item: "https://www.movetaxi.fr/booking" },
+        ],
+      }),
+    },
+  ],
+});
 </script>
 
 <template>

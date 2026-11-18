@@ -6,9 +6,13 @@ const props = defineProps<{ error: NuxtError }>();
 const isNotFound = computed(() => props.error?.statusCode === 404);
 
 useSeoMeta({
-  title: computed(() => (isNotFound.value ? "Page introuvable" : "Une erreur est survenue")),
+  // Le modèle de titre global ne s'applique pas à la page d'erreur : la marque est ajoutée ici
+  title: computed(() => `${isNotFound.value ? "Page introuvable" : "Une erreur est survenue"} | Move Taxi Moto`),
   robots: "noindex, follow",
 });
+
+// Balise et en-tête X-Robots-Tag alignés : une page d'erreur ne doit jamais être indexée
+useRobotsRule("noindex, follow");
 
 const links = [
   { label: "Réserver une course", to: "/booking" },

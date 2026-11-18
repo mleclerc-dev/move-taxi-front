@@ -21,7 +21,7 @@ const disposalImages = ["/images/pricing/disposal-1.webp", "/images/pricing/disp
 
 const toFixedRaceOffers = (races: any[] | undefined, images: string[]): Offer[] =>
   (races ?? []).map((race, index) => ({
-    title: `${race.from_location} → ${race.to_location}`,
+    title: raceLabel(race),
     amount: Number(race.amount),
     image: images[index % images.length]!,
     imageAlt: `Forfait ${race.from_location} - ${race.to_location}`,

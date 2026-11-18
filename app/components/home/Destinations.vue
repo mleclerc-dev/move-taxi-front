@@ -14,7 +14,7 @@ const formatPrice = (amount: number | string) =>
 const destinations = computed<Destination[]>(() =>
   [...(prices.value?.airport_prices ?? []), ...(prices.value?.train_station_prices ?? [])].map(
     (price: any) => ({
-      label: `${price.from_location} → ${price.to_location}`,
+      label: raceLabel(price),
       price: formatPrice(price.amount),
     })
   )
