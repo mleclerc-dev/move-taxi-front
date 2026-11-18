@@ -58,8 +58,8 @@ useHead({
     {
       type: "application/ld+json",
       // L'entreprise est un LocalBusiness (éditeur du site, coordonnées) ; le TaxiService décrit le service
-      // et la désigne comme prestataire. Coordonnées identiques à celles affichées sur le site.
-      // À confirmer par le client : téléphone (06 ou 09), adresse publiée (siège ou zone desservie seule), horaires.
+      // et la désigne comme prestataire. Nom, adresse et téléphone identiques à la fiche Google (utils/business.ts).
+      // Horaires : ceux affichés sur le site, à confirmer avec la fiche Google.
       innerHTML: JSON.stringify({
         "@context": "https://schema.org",
         "@graph": [
@@ -74,7 +74,9 @@ useHead({
             description: DEFAULT_DESCRIPTION,
             telephone: "+33681937825",
             priceRange: "€€",
-            address: { "@type": "PostalAddress", addressRegion: "Île-de-France", addressCountry: "FR" },
+            address: { "@type": "PostalAddress", ...BUSINESS_ADDRESS },
+            geo: { "@type": "GeoCoordinates", latitude: GOOGLE_BUSINESS.latitude, longitude: GOOGLE_BUSINESS.longitude },
+            hasMap: GOOGLE_BUSINESS.mapsUrl,
             areaServed: [
               { "@type": "City", name: "Paris" },
               { "@type": "AdministrativeArea", name: "Île-de-France" },
@@ -87,7 +89,11 @@ useHead({
                 closes: "20:00",
               },
             ],
-            sameAs: ["https://www.linkedin.com/company/move-taxi-moto/", "https://instagram.com/move_taximoto"],
+            sameAs: [
+              GOOGLE_BUSINESS.mapsUrl,
+              "https://www.linkedin.com/company/move-taxi-moto/",
+              "https://instagram.com/move_taximoto",
+            ],
           },
           {
             "@type": "TaxiService",

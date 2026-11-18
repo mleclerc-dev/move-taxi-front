@@ -33,6 +33,11 @@ const formatDate = (date: string) =>
           <div>
             <span class="stars stars--lg" aria-hidden="true" :style="{ '--rating': averageRating }"></span>
             <p class="reviews__score-count">{{ reviews.data.length }} avis publiés</p>
+            <!-- La fiche Google concentre l'essentiel des avis : lien direct pour les consulter -->
+            <a :href="GOOGLE_BUSINESS.mapsUrl" target="_blank" rel="noopener" class="reviews__google-link">
+              <img src="/images/icons/google.svg" alt="" width="14" height="14" />
+              Voir tous nos avis sur Google
+            </a>
           </div>
         </div>
       </div>
@@ -68,6 +73,18 @@ const formatDate = (date: string) =>
 </template>
 
 <style lang="scss">
+.reviews__google-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 // Étoiles statiques (non interactives) : remplissage proportionnel à la note
 .stars {
   --star-size: 16px;
