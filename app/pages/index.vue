@@ -36,11 +36,14 @@ const highlights = [
 <template>
   <section ref="hero" class="hero">
     <div class="hero__media" aria-hidden="true">
-      <!-- Image LCP : préchargée, prioritaire, WebP à la taille de l'écran -->
+      <!-- Image LCP : préchargée, prioritaire, WebP à la taille de l'écran.
+           Photo 1512 × 902 : assez haute pour couvrir le hero sans être agrandie (l'ancienne,
+           1512 × 528, était étirée ×1,8 sur ordinateur et ×2,9 sur mobile, d'où la pixellisation).
+           Sur mobile, elle ne couvre que le haut du hero (≈ 640 px), d'où une largeur utile de ~1 080 px. -->
       <NuxtPicture
-        src="/images/home/banner.webp"
+        src="/images/auth/banner.webp"
         alt=""
-        sizes="xs:100vw sm:100vw md:100vw lg:100vw xl:100vw"
+        sizes="xs:1080px sm:1080px md:1080px lg:100vw xl:100vw"
         format="webp"
         legacy-format="webp"
         preload
@@ -132,12 +135,29 @@ const highlights = [
   position: absolute;
   inset: 0;
   z-index: -1;
+  // Le zoom lent agrandit la photo : on la contient dans son cadre (sinon liseré clair sous la photo sur mobile)
+  overflow: hidden;
 
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(22, 19, 15, 0.78) 0%, rgba(22, 19, 15, 0.45) 45%, rgba(22, 19, 15, 0.08) 100%);
+    // Mobile : voile + fondu vers le fond sombre du hero, sous lequel arrive le formulaire
+    background:
+      linear-gradient(180deg, rgba(22, 19, 15, 0.55) 0%, rgba(22, 19, 15, 0.7) 60%, var(--color-ink) 100%);
+  }
+
+  // Mobile et tablette : la photo n'occupe que le haut du hero (titre, accroche),
+  // au lieu d'être étirée sur toute la hauteur avec le formulaire
+  @media (max-width: 1023.98px) {
+    bottom: auto;
+    height: min(100%, 640px);
+  }
+
+  @media (min-width: 1024px) {
+    &::after {
+      background: linear-gradient(90deg, rgba(22, 19, 15, 0.78) 0%, rgba(22, 19, 15, 0.45) 45%, rgba(22, 19, 15, 0.08) 100%);
+    }
   }
 
   :deep(picture) {
@@ -151,7 +171,7 @@ const highlights = [
     height: 100%;
     max-width: none;
     object-fit: cover;
-    object-position: 50% 25%;
+    object-position: 50% 45%;
     animation: hero-zoom 24s var(--ease-out) both;
   }
 }
@@ -159,7 +179,7 @@ const highlights = [
 // Zoom très lent sur la photo (désactivé si l'utilisateur réduit les animations)
 @keyframes hero-zoom {
   from {
-    transform: scale(1.12);
+    transform: scale(1.06);
   }
   to {
     transform: scale(1);

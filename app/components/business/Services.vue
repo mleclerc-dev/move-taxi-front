@@ -6,7 +6,9 @@
           src="/images/business/services.webp"
           alt="Chauffeur Move Taxi Moto prenant en charge un client professionnel"
           format="webp"
-          sizes="xs:100vw md:50vw lg:520px"
+          sizes="xs:100vw md:50vw lg:502px"
+          width="502"
+          height="480"
           loading="lazy"
         />
       </div>
@@ -46,10 +48,12 @@
   }
 }
 
+// Format et largeur natifs de la photo (502 × 480) : ni recadrage ni agrandissement
 .drivers__media img {
   width: 100%;
-  max-width: 520px;
-  aspect-ratio: 4 / 5;
+  max-width: 502px;
+  height: auto;
+  aspect-ratio: 502 / 480;
   object-fit: cover;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-raised);

@@ -58,9 +58,11 @@ const sections = computed(() =>
       eyebrow: "Move aéroport",
       title: "Taxi moto vers les aéroports",
       text: "Un trajet sûr et fiable vers l'aéroport, avec un forfait connu à l'avance.",
-      image: "/images/pricing/airport-2.webp",
-      imageAlt: "Aérogare et tour de contrôle de l'aéroport d'Orly",
-      imagePosition: "50% 30%",
+      images: [
+        { src: "/images/pricing/airport-1.webp", alt: "Terminal 1 de l'aéroport Roissy-Charles de Gaulle" },
+        { src: "/images/pricing/airport-2.webp", alt: "Aérogare et tour de contrôle de l'aéroport d'Orly" },
+        { src: "/images/pricing/airport-3.webp", alt: "Musée de l'Air et de l'Espace, aéroport du Bourget" },
+      ],
       offers: toFixedRaceOffers(prices.value?.airport_prices),
     },
     {
@@ -69,9 +71,11 @@ const sections = computed(() =>
       eyebrow: "Move gare",
       title: "Taxi moto vers les gares",
       text: "Un transport sécurisé et ponctuel jusqu'à votre gare de départ.",
-      image: "/images/pricing/train-station-1.webp",
-      imageAlt: "Façade de la gare du Nord à Paris",
-      imagePosition: "50% 45%",
+      images: [
+        { src: "/images/pricing/train-station-1.webp", alt: "Façade de la gare du Nord" },
+        { src: "/images/pricing/train-station-2.webp", alt: "Gare de Lyon et sa tour de l'horloge" },
+        { src: "/images/pricing/train-station-3.webp", alt: "Quartier Montparnasse et sa tour" },
+      ],
       offers: toFixedRaceOffers(prices.value?.train_station_prices),
     },
     {
@@ -80,10 +84,11 @@ const sections = computed(() =>
       eyebrow: "À l'heure",
       title: "Mise à disposition d'un taxi moto",
       text: "Un chauffeur à votre disposition. Tarifs valables sur les 2 premières couronnes.",
-      // Photo panoramique 1512 × 290 : seuls les côtés sont rognés, la moto et ses passagers restent entiers
-      image: "/images/equipments/vehicles/hero-section.webp",
-      imageAlt: "Chauffeur et passager sur une Honda Goldwing devant la tour Eiffel",
-      imagePosition: "55% 40%",
+      images: [
+        { src: "/images/pricing/disposal-1.webp", alt: "Taxi moto place de l'Étoile" },
+        { src: "/images/pricing/disposal-2.webp", alt: "Taxi moto sur les pavés parisiens" },
+        { src: "/images/pricing/disposal-3.webp", alt: "Taxi moto sur un pont parisien" },
+      ],
       offers: disposalOffers.value,
     },
   ].filter((section) => section.offers.length > 0)
@@ -206,16 +211,18 @@ useHead({
 
       <!-- Carte des tarifs : bandeau photo, puis une ligne par forfait ou une tuile par durée -->
       <div v-reveal="100" class="fare-panel">
+        <!-- Trois vignettes au format natif des photos (416 × 257) : ni recadrage ni agrandissement,
+             fichiers servis tels quels (déjà en WebP, pas de seconde compression) -->
         <div class="fare-panel__media">
-          <NuxtImg
-            :src="section.image"
-            :alt="section.imageAlt"
-            :style="{ objectPosition: section.imagePosition }"
-            format="webp"
-            sizes="xs:100vw lg:640px"
-            width="640"
-            height="160"
+          <img
+            v-for="image in section.images"
+            :key="image.src"
+            :src="image.src"
+            :alt="image.alt"
+            width="416"
+            height="257"
             loading="lazy"
+            decoding="async"
           />
         </div>
         <ul v-if="section.kind === 'routes'" class="fare-board" :aria-label="`Forfaits ${section.eyebrow}`">
@@ -361,17 +368,17 @@ useHead({
 }
 
 .fare-panel__media {
-  height: 120px;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  // Les vignettes ne dépassent jamais la largeur de leur fichier (416 px) : pas d'agrandissement
+  max-width: calc(3 * 416px + 4px);
 
   img {
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 416 / 257;
     object-fit: cover;
-  }
-
-  @media (min-width: 600px) {
-    height: 160px;
   }
 }
 

@@ -121,10 +121,11 @@ const steps = [
   line-height: 1.7;
 }
 
+// 410 px : la photo principale (58 % de large) s'affiche à 238 px, la taille de son fichier (237 px)
 .how-it-works__media {
   position: relative;
   width: 100%;
-  max-width: 480px;
+  max-width: 410px;
   min-height: 460px;
   margin-inline: auto;
 
