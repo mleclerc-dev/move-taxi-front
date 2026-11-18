@@ -76,12 +76,12 @@ const highlights = [
           :href="rating.url ?? GOOGLE_BUSINESS.mapsUrl"
           target="_blank"
           rel="noopener"
-          :aria-label="`Note ${rating.average} sur 5, ${rating.count} avis : voir nos avis sur Google (nouvel onglet)`"
         >
           <span class="hero__google" aria-hidden="true"><img src="/images/icons/google.svg" alt="" width="16" height="16" /></span>
           <span class="hero__stars" aria-hidden="true">★★★★★</span>
           <span><strong>{{ rating.average }}/5</strong> · {{ rating.count }} avis {{ rating.source === "google" ? "Google" : "clients" }}</span>
-          <span class="hero__rating-link" aria-hidden="true">Voir les avis</span>
+          <span class="hero__rating-link">Voir les avis</span>
+          <span class="d-sr-only">sur Google (nouvel onglet)</span>
         </a>
         <div class="hero__actions">
           <v-btn to="/pricing" class="btn btn-light" variant="text">Voir les tarifs</v-btn>
