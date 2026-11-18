@@ -73,7 +73,12 @@ const reserve = () => {
 
       <!-- Déroulé : quatre étapes sur la ligne de trajet (point – route – point) -->
       <ol v-reveal class="operation__process" aria-label="Déroulé d'une mise à disposition">
-        <li v-for="(stepItem, index) in process" :key="stepItem.title" class="process-step">
+        <li
+          v-for="(stepItem, index) in process"
+          :key="stepItem.title"
+          class="process-step"
+          :style="{ '--step': index }"
+        >
           <span class="process-step__marker" aria-hidden="true">
             <v-icon :icon="stepItem.icon" size="20" />
           </span>
@@ -323,5 +328,125 @@ const reserve = () => {
   color: var(--color-brand);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/*
+ * Animation du déroulé, déclenchée par v-reveal (classes .reveal puis .is-visible) :
+ * le pointillé se trace, les repères apparaissent un à un au passage de la ligne,
+ * puis un point parcourt le trajet en continu. Rien ne bouge si l'utilisateur réduit les animations
+ * (v-reveal n'ajoute alors pas .reveal, et les règles ci-dessous sont neutralisées).
+ */
+.operation__process.reveal {
+  // La liste elle-même ne glisse pas : seules ses étapes s'animent
+  opacity: 1;
+  transform: none;
+
+  &::before {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1400ms var(--ease-out) 150ms;
+  }
+
+  .process-step__marker {
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color var(--duration) var(--ease-out),
+      color var(--duration) var(--ease-out);
+    transition-delay: calc(200ms + var(--step) * 380ms);
+  }
+
+  .process-step__index,
+  .process-step__title,
+  .process-step__text {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 600ms var(--ease-out),
+      transform 600ms var(--ease-out);
+    transition-delay: calc(320ms + var(--step) * 380ms);
+  }
+
+  // Mobile : le pointillé vertical se trace de haut en bas, étape par étape
+  .process-step::after {
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 500ms var(--ease-out);
+    transition-delay: calc(450ms + var(--step) * 380ms);
+  }
+
+  &.is-visible {
+    &::before {
+      transform: scaleX(1);
+    }
+
+    .process-step__marker,
+    .process-step__index,
+    .process-step__title,
+    .process-step__text {
+      opacity: 1;
+      transform: none;
+    }
+
+    .process-step::after {
+      transform: scaleY(1);
+    }
+
+    // Point voyageur : parcourt la ligne une fois celle-ci tracée
+    @media (min-width: 840px) {
+      &::after {
+        opacity: 1;
+        animation: process-traveller 7s var(--ease-out) 1.8s infinite;
+      }
+    }
+  }
+}
+
+// Point voyageur (ordinateur) : bande de la largeur du pointillé, dans laquelle un point glisse
+// d'un bout à l'autre (position de fond en %, indépendante de la largeur du conteneur)
+@media (min-width: 840px) {
+  .operation__process::after {
+    content: "";
+    position: absolute;
+    top: 19px;
+    left: 20px;
+    right: calc((100% - 3 * var(--space-3)) / 4 - 28px);
+    height: 11px;
+    background: radial-gradient(circle, var(--color-brand) 3.5px, var(--color-brand-soft) 4px, var(--color-brand-soft) 5.5px, transparent 6px)
+      0 50% / 11px 11px no-repeat;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@keyframes process-traveller {
+  0% {
+    opacity: 0;
+    background-position: 0% 50%;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    background-position: 100% 50%;
+  }
+  100% {
+    opacity: 0;
+    background-position: 100% 50%;
+  }
+}
+
+// Survol d'une étape : le repère se remplit
+.process-step:hover .process-step__marker {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operation__process::after {
+    display: none;
+  }
 }
 </style>

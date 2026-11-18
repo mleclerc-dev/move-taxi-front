@@ -11,6 +11,11 @@
           height="480"
           loading="lazy"
         />
+        <!-- Repère d'expérience posé sur la photo (fait repris de la page Sécurité) -->
+        <p class="drivers__badge">
+          <strong>10+</strong>
+          <span>ans de conduite<br />à Paris</span>
+        </p>
       </div>
       <div v-reveal="150" class="drivers__content">
         <p class="eyebrow">Chauffeurs</p>
@@ -28,6 +33,7 @@
           <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Paiement par virement pour l'offre Business</li>
           <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Équipements de sécurité fournis à chaque passager</li>
           <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />Une heure, une demi-journée ou une journée complète</li>
+          <li><v-icon icon="mdi-check" size="18" aria-hidden="true" />SMS à l'arrivée du chauffeur&nbsp;: nom, plaque et téléphone</li>
         </ul>
         <v-btn to="/equipments/security" class="btn mt-8" variant="text" append-icon="mdi-arrow-right">
           Nos équipements de sécurité
@@ -84,6 +90,46 @@
     .v-icon {
       color: var(--color-brand);
     }
+  }
+}
+.drivers__media {
+  position: relative;
+  max-width: 502px;
+}
+
+// Pastille d'expérience à cheval sur le coin de la photo
+.drivers__badge {
+  position: absolute;
+  right: -16px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-raised);
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-brand);
+  }
+
+  span {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 599.98px) {
+    right: 12px;
   }
 }
 </style>

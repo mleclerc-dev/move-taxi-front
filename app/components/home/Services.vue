@@ -4,16 +4,19 @@ const commitments = [
     icon: "mdi-tag-check-outline",
     title: "Maîtrise",
     text: "Prix forfaitaires connus dès la commande. Vous pouvez annuler gratuitement votre commande jusqu'à 24 heures avant la prise en charge.",
+    proof: "Annulation gratuite jusqu'à 24\u00A0h avant",
   },
   {
     icon: "mdi-clock-fast",
     title: "Rapidité",
     text: "Grâce à notre expertise de la circulation parisienne, nous anticipons précisément la durée de vos trajets\u00A0: fini les embouteillages et les retards.",
+    proof: "Vol ou train suivi en temps réel",
   },
   {
     icon: "mdi-shield-check-outline",
     title: "Sécurité",
     text: "Tous nos chauffeurs sont des professionnels expérimentés. Casque, veste, gants et protection anti-pluie sont fournis par Move.",
+    proof: "SMS à l'arrivée du chauffeur",
   },
 ];
 </script>
@@ -42,6 +45,10 @@ const commitments = [
           </span>
           <h3 class="commitment__title">{{ commitment.title }}</h3>
           <p class="commitment__text">{{ commitment.text }}</p>
+          <p class="commitment__proof">
+            <v-icon icon="mdi-check" size="16" aria-hidden="true" />
+            {{ commitment.proof }}
+          </p>
         </li>
       </ul>
     </v-container>
@@ -140,5 +147,30 @@ const commitments = [
   font-size: 16px;
   line-height: 1.7;
   color: var(--color-text-muted);
+}
+// Preuve concrète en pied de carte
+.commitment {
+  display: flex;
+  flex-direction: column;
+}
+
+.commitment__proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-brand);
+
+  .v-icon {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-brand-soft);
+  }
 }
 </style>

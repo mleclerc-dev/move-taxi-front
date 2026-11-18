@@ -1,10 +1,11 @@
 <script setup lang="ts">
+// Chaque valeur est appuyée par un fait vérifiable ailleurs sur le site (FAQ, sécurité, tarifs)
 const values = [
-  "Rapidité, sûreté et compétence",
-  "Des chauffeurs polis et compétents",
-  "Un voyage sûr et sécurisé",
-  "Une flotte récente et entretenue",
-  "Un budget maîtrisé et 100 % transparent",
+  { label: "Rapidité, sûreté et compétence", proof: "Vol ou train suivi en temps réel" },
+  { label: "Des chauffeurs polis et compétents", proof: "Plus de 10 ans de conduite à Paris" },
+  { label: "Un voyage sûr et sécurisé", proof: "Casque, veste, gants et gilet airbag fournis" },
+  { label: "Une flotte récente et entretenue", proof: "Honda Goldwing 1800, contrôlées chaque année" },
+  { label: "Un budget maîtrisé et 100\u00A0% transparent", proof: "Prix affiché avant de confirmer" },
 ];
 </script>
 
@@ -25,9 +26,12 @@ const values = [
         </p>
       </div>
       <ul v-reveal="150" class="about-intro__values">
-        <li v-for="value in values" :key="value">
+        <li v-for="value in values" :key="value.label">
           <v-icon icon="mdi-check" size="20" aria-hidden="true" />
-          {{ value }}
+          <span>
+            {{ value.label }}
+            <small class="about-intro__proof">{{ value.proof }}</small>
+          </span>
         </li>
       </ul>
     </v-container>
@@ -81,7 +85,7 @@ const values = [
 
   li {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 14px;
     padding-block: 14px;
     font-size: 17px;
@@ -92,6 +96,7 @@ const values = [
 
     .v-icon {
       flex-shrink: 0;
+      margin-top: 3px;
       color: var(--color-brand);
     }
   }
@@ -132,5 +137,11 @@ const values = [
     radial-gradient(circle at 4px 50%, var(--color-brand) 3.5px, transparent 4px),
     radial-gradient(circle at calc(100% - 4px) 50%, var(--color-accent) 3.5px, transparent 4px),
     linear-gradient(var(--color-accent), var(--color-accent)) center / calc(100% - 16px) 1px no-repeat;
+}
+.about-intro__proof {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--color-text-muted);
 }
 </style>

@@ -1,5 +1,23 @@
 <script setup lang="ts">
 const { prices } = usePrice();
+const { firstAirportRace } = usePriceHighlights();
+
+// Exemple de calcul avec les tarifs réels : un forfait aéroport réservé pour un samedi
+const VAT_RATE = 0.1;
+const example = computed(() => {
+  const race = firstAirportRace.value;
+  const rate = Number(prices.value?.setting_prices?.weekend_holiday_surcharge_rate);
+  if (!race || !rate) return null;
+  const base = Number(race.amount);
+  const withSurcharge = Math.round(base * (1 + rate / 100) * 100) / 100;
+  return {
+    route: `${race.from_location} – ${race.to_location}`,
+    base: formatEuros(base),
+    rate,
+    total: formatEuros(withSurcharge),
+    totalTtc: formatEuros(Math.round(withSurcharge * (1 + VAT_RATE) * 100) / 100),
+  };
+});
 </script>
 
 <template>
@@ -16,11 +34,11 @@ const { prices } = usePrice();
           <dl class="info-card__list">
             <div>
               <dt>Kilomètre supplémentaire</dt>
-              <dd>{{ prices.setting_prices?.additional_kilometer }}&nbsp;€</dd>
+              <dd>{{ prices.setting_prices?.additional_kilometer }}&nbsp;€&nbsp;<small>HT</small></dd>
             </div>
             <div>
               <dt>Heure supplémentaire</dt>
-              <dd>{{ prices.setting_prices?.additional_hour }}&nbsp;€</dd>
+              <dd>{{ prices.setting_prices?.additional_hour }}&nbsp;€&nbsp;<small>HT</small></dd>
             </div>
           </dl>
         </article>
@@ -55,6 +73,31 @@ const { prices } = usePrice();
             <li>Transport de colis : contactez-nous pour en savoir plus</li>
           </ul>
         </article>
+      </div>
+
+      <!-- Exemple chiffré : rend les majorations concrètes (montants issus de l'administration) -->
+      <div v-if="example" v-reveal class="price-example">
+        <p class="price-example__label">
+          <v-icon icon="mdi-information-outline" size="18" aria-hidden="true" />
+          Exemple&nbsp;: forfait {{ example.route }}, réservé pour un samedi
+        </p>
+        <ol class="price-example__steps">
+          <li>
+            <span>Forfait</span>
+            <strong>{{ example.base }} <small>HT</small></strong>
+          </li>
+          <li aria-hidden="true" class="price-example__op">+</li>
+          <li>
+            <span>Week-end</span>
+            <strong>+{{ example.rate }}&nbsp;%</strong>
+          </li>
+          <li aria-hidden="true" class="price-example__op">=</li>
+          <li class="price-example__total">
+            <span>Total</span>
+            <strong>{{ example.total }} <small>HT</small></strong>
+            <em>soit {{ example.totalTtc }} TTC</em>
+          </li>
+        </ol>
       </div>
     </v-container>
   </section>
@@ -143,6 +186,113 @@ const { prices } = usePrice();
       border-radius: 50%;
       background: var(--color-accent);
     }
+  }
+}
+
+.info-card__list dd small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+// Exemple chiffré : bandeau sous les trois cartes
+.price-example {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.6);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.price-example__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--color-text);
+
+  .v-icon {
+    color: var(--color-accent-strong);
+  }
+}
+
+.price-example__steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+
+  li:not(.price-example__op) {
+    display: grid;
+    gap: 2px;
+  }
+
+  span {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--color-text);
+
+    small {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--color-text-muted);
+    }
+  }
+}
+
+.price-example__op {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--color-accent-strong);
+
+  // Mobile : le total passe sur sa propre ligne, le « = » devient inutile
+  &:nth-child(4) {
+    @media (max-width: 599.98px) {
+      display: none;
+    }
+  }
+}
+
+.price-example__total {
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border);
+
+  @media (max-width: 599.98px) {
+    flex-basis: 100%;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+
+  strong {
+    color: var(--color-brand) !important;
+  }
+
+  em {
+    font-size: 13px;
+    font-style: normal;
+    color: var(--color-text-muted);
   }
 }
 </style>

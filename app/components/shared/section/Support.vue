@@ -7,10 +7,16 @@
           <h2 class="support__title">
             <slot name="title">Notre équipe vous répond</slot>
           </h2>
-          <p class="support__hours">
-            <v-icon icon="mdi-clock-outline" size="18" aria-hidden="true" />
-            Du lundi au samedi, de 7h00 à 20h00
-          </p>
+          <ul class="support__meta">
+            <li>
+              <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
+              Par téléphone du lundi au samedi, de 7h00 à 20h00
+            </li>
+            <li>
+              <v-icon icon="mdi-calendar-clock-outline" size="18" aria-hidden="true" />
+              Réservation en ligne 24&nbsp;h/24, 7&nbsp;j/7
+            </li>
+          </ul>
         </div>
         <div class="support__actions">
           <v-btn href="tel:+33681937825" class="btn" variant="text" prepend-icon="mdi-phone-outline">
@@ -60,12 +66,19 @@
   line-height: 1.2;
 }
 
-.support__hours {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: var(--space-2);
-  color: var(--color-text-muted);
+.support__meta {
+  display: grid;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-muted);
+  }
 
   .v-icon {
     color: var(--color-brand);

@@ -22,6 +22,12 @@
             connaissent Paris par cœur&nbsp;: vous profitez du trajet pour vous détendre avant
             votre prochain rendez-vous.
           </p>
+          <ul class="statement__specs" aria-label="À bord">
+            <li>Honda Goldwing 1800</li>
+            <li>Selle passager ergonomique</li>
+            <li>Intercom avec le chauffeur</li>
+            <li>Enceintes passager</li>
+          </ul>
           <v-btn to="/equipments/vehicles" class="btn statement__cta" variant="text" append-icon="mdi-arrow-right">
             Découvrir nos motos
           </v-btn>
@@ -103,6 +109,23 @@
     width: min(560px, 50%);
     margin: 0;
     padding: var(--space-6) var(--space-6) var(--space-4);
+  }
+}
+.statement__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 6px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text);
   }
 }
 </style>

@@ -39,7 +39,7 @@ const features = [
       </div>
     </v-container>
 
-    <v-container>
+    <v-container class="vehicles__body">
       <ul class="vehicles__features">
         <li v-for="(feature, index) in features" :key="feature.title" v-reveal="index * 100" class="feature">
           <v-icon class="feature__icon" :icon="feature.icon" size="28" aria-hidden="true" />
@@ -47,6 +47,26 @@ const features = [
           <p class="feature__text">{{ feature.text }}</p>
         </li>
       </ul>
+
+      <!-- La moto elle-même (photo d'origine du site, affichée au plus à sa taille réelle) et ce qu'on peut emporter -->
+      <figure v-reveal="150" class="vehicles__figure">
+        <NuxtImg
+          src="/images/equipments/vehicles/banner2.webp"
+          alt="Honda Goldwing 1800 de Move Taxi Moto, vue de trois quarts"
+          width="560"
+          height="576"
+          format="webp"
+          sizes="xs:100vw md:50vw lg:560px"
+          loading="lazy"
+        />
+        <figcaption class="vehicles__onboard">
+          <p class="vehicles__onboard-title">À bord</p>
+          <ul>
+            <li><strong>1 passager</strong> par moto, équipé par nos soins</li>
+            <li><strong>1 bagage cabine</strong> (environ 10&nbsp;kg) et un petit sac ou une mallette d'ordinateur</li>
+          </ul>
+        </figcaption>
+      </figure>
     </v-container>
   </section>
 </template>
@@ -73,10 +93,7 @@ const features = [
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-}
 
 .feature {
   padding: var(--space-4) var(--space-3);
@@ -99,5 +116,81 @@ const features = [
   margin-top: var(--space-1);
   line-height: 1.7;
   color: var(--color-text-muted);
+}
+// Caractéristiques (2 × 2) à gauche, photo de la moto à droite
+.vehicles__body {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+}
+
+.vehicles__figure {
+  position: relative;
+  margin: 0;
+  max-width: 560px;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+// Encart « À bord » qui chevauche le bas de la photo
+.vehicles__onboard {
+  position: relative;
+  margin: -48px var(--space-3) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+
+  ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0.6em;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+  }
+
+  strong {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+}
+
+.vehicles__onboard-title {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
 }
 </style>

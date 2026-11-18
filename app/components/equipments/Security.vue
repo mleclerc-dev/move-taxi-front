@@ -65,6 +65,10 @@ const equipments = [
           sizes="xs:100vw md:50vw lg:560px"
           loading="lazy"
         />
+        <p class="equipment__tag">
+          <v-icon icon="mdi-shield-check-outline" size="18" aria-hidden="true" />
+          Fournis à chaque course
+        </p>
       </div>
       <div>
         <div v-reveal>
@@ -170,5 +174,25 @@ const equipments = [
   margin-top: 4px;
   line-height: 1.7;
   color: var(--color-text-muted);
+}
+.equipment__media {
+  position: relative;
+}
+
+.equipment__tag {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(250, 247, 244, 0.95);
+  box-shadow: 0 4px 14px rgba(22, 19, 15, 0.16);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-brand);
 }
 </style>

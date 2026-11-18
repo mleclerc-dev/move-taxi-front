@@ -48,6 +48,7 @@ export const usePriceHighlights = () => {
     // Destinations desservies par les forfaits : aéroports d'arrivée, gares de départ
     airportPlaces: computed(() => unique(airports.value.map((race) => shortPlace(race.to_location)))),
     stationPlaces: computed(() => unique(stations.value.map((race) => shortPlace(race.from_location)))),
+    stationDestinations: computed(() => unique(stations.value.map((race) => shortPlace(race.to_location)))),
     durationRange: computed(() => {
       const scale = durationScale.value;
       return scale.length ? { min: scale[0]!.hours, max: scale[scale.length - 1]!.hours } : null;

@@ -1,4 +1,10 @@
 <script setup lang="ts">
+// Lieux desservis : forfaits publiés (aéroports, gares et leurs destinations) + périmètre général
+const { airportPlaces, stationPlaces, stationDestinations } = usePriceHighlights();
+const places = computed(() => [
+  ...new Set(["Paris intra-muros", ...airportPlaces.value, ...stationPlaces.value, ...stationDestinations.value, "Toute l'Île-de-France"]),
+]);
+
 const topics = [
   {
     icon: "mdi-map-marker-path",
@@ -46,6 +52,17 @@ const topics = [
           </NuxtLink>
         </li>
       </ul>
+
+      <!-- Lieux desservis : repères concrets pour le visiteur (et pour la recherche locale) -->
+      <div v-if="places.length > 2" v-reveal class="coverage__places">
+        <h3 class="coverage__places-title">
+          <v-icon icon="mdi-map-marker-outline" size="20" aria-hidden="true" />
+          Lieux desservis
+        </h3>
+        <ul class="coverage__places-list">
+          <li v-for="place in places" :key="place">{{ place }}</li>
+        </ul>
+      </div>
     </v-container>
   </section>
 </template>
@@ -128,6 +145,60 @@ const topics = [
 
   &:hover .v-icon {
     transform: translateX(3px);
+  }
+}
+.coverage__places {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 220px 1fr;
+    align-items: start;
+  }
+}
+
+.coverage__places-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 36px;
+
+  .v-icon {
+    color: var(--color-accent-strong);
+  }
+}
+
+.coverage__places-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 14px;
+    color: var(--color-text);
+
+    &::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
   }
 }
 </style>
