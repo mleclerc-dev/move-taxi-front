@@ -96,6 +96,15 @@ const features = [
   }
 
 .feature {
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
   padding: var(--space-4) var(--space-3);
   border-top: 2px solid var(--color-brand);
   background: #fff;

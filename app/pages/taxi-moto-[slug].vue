@@ -76,7 +76,8 @@ const h1 = computed(() =>
 const seoTitle = computed(() =>
   fromParis.value
     ? `Taxi moto ${toShort.value} : forfait ${formatEuros(ttc(ht.value))} TTC`
-    : `Taxi moto ${from.value} – ${toShort.value} : ${formatEuros(ttc(ht.value))} TTC`
+    : // Trajets depuis une gare : nom plus long, on garde le prix sans « TTC » (précisé dans la description)
+      `Taxi moto ${inSentence(from.value).replace(/^la /, "")} – ${toShort.value} : ${formatEuros(ttc(ht.value))}`
 );
 const seoDescription = computed(
   () =>
@@ -563,6 +564,15 @@ useHead({
 }
 
 .destination-step {
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
   padding: var(--space-4) var(--space-3);
   border-top: 2px solid var(--color-brand);
   border-radius: 0 0 var(--radius-md) var(--radius-md);

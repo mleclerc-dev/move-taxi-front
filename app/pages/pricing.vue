@@ -4,19 +4,22 @@
 const { prices: seoPrices } = usePrice();
 const ttcLabel = (amount: unknown) => formatEuros(Math.round(Number(amount) * 1.1 * 100) / 100);
 const seoTitle = computed(() => {
-  const airports = (seoPrices.value?.airport_prices ?? []).slice(0, 2);
-  return airports.length
-    ? `Tarif taxi moto Paris : ${airports.map((race: any) => `${shortPlace(race.to_location)} ${ttcLabel(race.amount)}`).join(", ")} TTC`
-    : "Tarifs du taxi moto à Paris";
+  // Titre court (≤ 65 caractères avec la marque) : le prix d’appel aéroport, TTC
+  const airports = (seoPrices.value?.airport_prices ?? []).map((race: any) => Number(race.amount));
+  return airports.length ? `Tarif taxi moto Paris : aéroports dès ${ttcLabel(Math.min(...airports))} TTC` : "Tarifs du taxi moto à Paris";
 });
 const seoDescription = computed(() => {
   const firstHour = [...(seoPrices.value?.setting_prices?.price_duration_scales ?? [])].sort(
     (a: any, b: any) => Number(a.hour) - Number(b.hour)
   )[0];
+  const places = listFixedRaces(seoPrices.value)
+    .filter((race) => race.kind === "airport")
+    .map((race) => shortPlace(race.to_location))
+    .join(", ");
   return (
-    "Tous les prix du taxi moto à Paris, TTC : forfaits aéroports (Orly, Roissy-CDG, Le Bourget), gares, La Défense et Paris Expo" +
+    `Prix TTC du taxi moto à Paris : ${places || "aéroports"}, gares, La Défense, Paris Expo` +
     (firstHour ? `, mise à disposition dès ${ttcLabel(firstHour.amount)} l’heure.` : ".") +
-    " Prix connu avant de réserver."
+    " Prix connu à l’avance."
   );
 });
 

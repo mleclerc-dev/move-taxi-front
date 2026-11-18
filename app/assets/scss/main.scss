@@ -391,3 +391,39 @@ textarea {
 :root {
   accent-color: var(--color-brand);
 }
+
+/* ------------------------------------------------------------------
+ * Animations d'apparition (déclenchées par v-reveal : .reveal puis .is-visible)
+ * Neutralisées si l'utilisateur réduit les animations : v-reveal n'ajoute alors pas .reveal.
+ * ------------------------------------------------------------------ */
+
+// La signature « point – route – point » du sur-titre se trace quand la section apparaît
+.reveal .eyebrow::before {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 900ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 250ms);
+}
+
+.reveal.is-visible .eyebrow::before {
+  clip-path: inset(0);
+}
+
+// Photos : l'image se dévoile depuis un cadre légèrement resserré jusqu'à sa taille réelle
+// (découpe et coins arrondis animés : rien ne déborde, même avec une pastille posée à côté)
+:is(.drivers__media, .vehicles__figure, .equipment__media, .how-it-works__media).reveal img {
+  clip-path: inset(5% 5% 5% 5% round var(--radius-lg));
+  transition: clip-path 1200ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 100ms);
+}
+
+:is(.drivers__media, .vehicles__figure, .equipment__media, .how-it-works__media).reveal.is-visible img {
+  // Cadre final plus large que la photo : son ombre portée reste visible
+  clip-path: inset(-80px -80px -80px -80px round var(--radius-lg));
+}
+
+// Boutons avec flèche : la flèche avance au survol
+.v-btn.btn .v-btn__append {
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.v-btn.btn:hover .v-btn__append {
+  transform: translateX(4px);
+}

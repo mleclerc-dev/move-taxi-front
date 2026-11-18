@@ -210,6 +210,9 @@ useHead({
         <v-btn class="btn btn-primary offers__cta" flat append-icon="mdi-arrow-right" @click="reserve(section.id)">
           {{ section.id === "disposal" ? "Réserver une mise à disposition" : "Réserver une course" }}
         </v-btn>
+        <NuxtLink v-if="section.id === 'disposal'" to="/mise-a-disposition-taxi-moto" class="offers__more link-trace">
+          Tout savoir sur la mise à disposition
+        </NuxtLink>
       </div>
 
       <!-- Carte des tarifs : bandeau photo, puis une ligne par forfait ou une tuile par durée -->
@@ -229,7 +232,7 @@ useHead({
           />
         </div>
         <ul v-if="section.kind === 'routes'" class="fare-board" :aria-label="`Forfaits ${section.eyebrow}`">
-          <li v-for="offer in section.offers" :key="offer.title">
+          <li v-for="(offer, index) in section.offers" :key="offer.title" :style="{ '--row': index }">
             <NuxtLink :to="offer.path!" class="fare-row">
             <!-- Mini-itinéraire vertical : départ (anneau doré), arrivée (point bordeaux), reliés en pointillé -->
             <span class="fare-row__route">
@@ -255,7 +258,13 @@ useHead({
 
         <!-- Mise à disposition : barème horaire en tuiles -->
         <ul v-else class="fare-scale" aria-label="Barème de la mise à disposition">
-          <li v-for="offer in section.offers" :key="offer.title" class="fare-tile" :class="{ 'fare-tile--highlight': offer.badge }">
+          <li
+            v-for="(offer, index) in section.offers"
+            :key="offer.title"
+            class="fare-tile"
+            :class="{ 'fare-tile--highlight': offer.badge }"
+            :style="{ '--row': index }"
+          >
             <span v-if="offer.badge" class="fare-tile__badge">{{ offer.badge }}</span>
             <span class="fare-tile__hours">{{ offer.hours }}&nbsp;h</span>
             <span class="fare-tile__amount">{{ euros(offer.amount) }} <span class="fare-tile__tax">HT</span></span>
@@ -619,5 +628,45 @@ useHead({
   margin-left: 4px;
   color: var(--color-brand);
   transition: transform var(--duration) var(--ease-out);
+}
+// Apparition de la carte : le pointillé départ → arrivée se trace ligne après ligne,
+// les tuiles horaires arrivent l'une après l'autre (neutralisé si animations réduites)
+.fare-panel.reveal {
+  .fare-row__stop--from::after {
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 600ms var(--ease-out) calc(350ms + var(--row, 0) * 140ms);
+  }
+
+  .fare-tile {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 450ms var(--ease-out) calc(250ms + var(--row, 0) * 60ms),
+      transform 450ms var(--ease-out) calc(250ms + var(--row, 0) * 60ms),
+      border-color var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out);
+  }
+
+  &.is-visible {
+    .fare-row__stop--from::after {
+      transform: scaleY(1);
+    }
+
+    .fare-tile {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.offers__more {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-1);
+  font-weight: 500;
+  color: var(--color-brand);
 }
 </style>

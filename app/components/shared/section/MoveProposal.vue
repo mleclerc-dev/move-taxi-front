@@ -1,9 +1,11 @@
 <script setup lang="ts">
 type Props = {
   title: string;
+  // Service à ne pas proposer (la page sur laquelle on se trouve)
+  exclude?: string;
 };
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
 // Repères réels (forfaits et barème de l’administration) : prix d’appel et lieux desservis sur chaque carte
 const { airportFrom, stationFrom, disposalFrom, airportPlaces, stationPlaces, durationRange } = usePriceHighlights();
@@ -42,9 +44,9 @@ const services = computed(() => [
       : [],
     image: "/images/home/disposal.webp",
     alt: "Chauffeur Move Taxi Moto et son passager",
-    to: "/pricing#disposal",
+    to: "/mise-a-disposition-taxi-moto",
   },
-]);
+].filter((service) => service.to !== props.exclude));
 </script>
 
 <template>

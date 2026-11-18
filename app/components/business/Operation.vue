@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Lien « barème » vers la page dédiée ; masqué sur cette page elle-même
+withDefaults(defineProps<{ scaleLink?: boolean }>(), { scaleLink: true });
+
 // Barème réel de l’administration : durée proposée et prix de la formule conseillée pour chaque usage
 const { durationRange, amountForHours } = usePriceHighlights();
 const { booking } = useBooking();
@@ -112,7 +115,7 @@ const reserve = () => {
         <v-btn class="btn btn-primary" flat append-icon="mdi-arrow-right" @click="reserve">
           Réserver une mise à disposition
         </v-btn>
-        <NuxtLink to="/pricing#disposal" class="operation__link">Voir tout le barème horaire</NuxtLink>
+        <NuxtLink v-if="scaleLink" to="/mise-a-disposition-taxi-moto" class="operation__link">Tout savoir sur la mise à disposition</NuxtLink>
       </div>
     </v-container>
   </section>
@@ -235,6 +238,15 @@ const reserve = () => {
 }
 
 .use-case {
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
   display: flex;
   flex-direction: column;
   padding: var(--space-4);

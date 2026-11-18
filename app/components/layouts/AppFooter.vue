@@ -7,7 +7,7 @@ const columns = [
     links: [
       { label: "Move aéroport", to: "/pricing#airport" },
       { label: "Move gare", to: "/pricing#train-station" },
-      { label: "Mise à disposition", to: "/pricing#disposal" },
+      { label: "Mise à disposition", to: "/mise-a-disposition-taxi-moto" },
       { label: "Business", to: "/business" },
     ],
   },

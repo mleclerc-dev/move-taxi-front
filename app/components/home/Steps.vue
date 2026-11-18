@@ -319,4 +319,14 @@ const ticket = computed(() => {
   font-size: 12px;
   color: var(--color-text-muted);
 }
+// Le pointillé qui relie deux étapes se trace à l'apparition de l'étape
+.step.reveal::after {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 700ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 350ms);
+}
+
+.step.reveal.is-visible::after {
+  transform: scaleY(1);
+}
 </style>
