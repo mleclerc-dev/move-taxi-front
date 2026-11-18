@@ -9,68 +9,89 @@ const reserve = (sectionId: string) => {
   router.push("/booking");
 };
 
-type Offer = { title: string; amount: number; image: string; imageAlt: string; caption?: string };
+// Tableau des tarifs compact : une ligne par forfait (trajet → prix), une tuile par durée.
+// Une seule photo par section, plutôt qu'une photo répétée sur chaque carte.
+type Offer = {
+  title: string;
+  amount: number;
+  from?: string;
+  to?: string;
+  bidirectional?: boolean;
+  hours?: number;
+  badge?: string;
+  hourly?: number;
+};
 
-const airportImages = ["/images/pricing/airport-1.webp", "/images/pricing/airport-2.webp", "/images/pricing/airport-3.webp"];
-const trainStationImages = [
-  "/images/pricing/train-station-1.webp",
-  "/images/pricing/train-station-2.webp",
-  "/images/pricing/train-station-3.webp",
-];
-const disposalImages = ["/images/pricing/disposal-1.webp", "/images/pricing/disposal-2.webp", "/images/pricing/disposal-3.webp"];
-
-const toFixedRaceOffers = (races: any[] | undefined, images: string[]): Offer[] =>
-  (races ?? []).map((race, index) => ({
+const toFixedRaceOffers = (races: any[] | undefined): Offer[] =>
+  (races ?? []).map((race) => ({
     title: raceLabel(race),
     amount: Number(race.amount),
-    image: images[index % images.length]!,
-    imageAlt: `Forfait ${race.from_location} - ${race.to_location}`,
+    from: race.from_location,
+    to: race.to_location,
+    bidirectional: Boolean(race.bidirectional),
   }));
 
-const durationLabel = (hours: number) => {
-  if (hours === 1) return "1 heure";
-  if (hours === 4) return "Demi-journée · 4 h";
-  if (hours === 8) return "Journée complète · 8 h";
-  return `${hours} heures`;
-};
+const DURATION_BADGES: Record<number, string> = { 4: "Demi-journée", 8: "Journée" };
 
 // Mise à disposition : barème horaire configuré dans l'administration (le même que celui facturé)
 const disposalOffers = computed<Offer[]>(() =>
   [...(prices.value?.setting_prices?.price_duration_scales ?? [])]
     .sort((a: any, b: any) => Number(a.hour) - Number(b.hour))
-    .map((scale: any, index: number) => ({
-      title: durationLabel(Number(scale.hour)),
-      amount: Number(scale.amount),
-      image: disposalImages[index % disposalImages.length]!,
-      imageAlt: "Mise à disposition d'un chauffeur moto",
-    }))
+    .map((scale: any) => {
+      const hours = Number(scale.hour);
+      const amount = Number(scale.amount);
+      return {
+        title: `Mise à disposition ${hours} h`,
+        amount,
+        hours,
+        badge: DURATION_BADGES[hours],
+        hourly: hours > 1 ? amount / hours : undefined,
+      };
+    })
 );
 
 const sections = computed(() =>
   [
     {
       id: "airport",
+      kind: "routes" as const,
       eyebrow: "Move aéroport",
       title: "Taxi moto vers les aéroports",
       text: "Un trajet sûr et fiable vers l'aéroport, avec un forfait connu à l'avance.",
-      offers: toFixedRaceOffers(prices.value?.airport_prices, airportImages),
+      image: "/images/pricing/airport-1.webp",
+      imageAlt: "Passager en taxi moto en route vers l'aéroport",
+      offers: toFixedRaceOffers(prices.value?.airport_prices),
     },
     {
       id: "train-station",
+      kind: "routes" as const,
       eyebrow: "Move gare",
       title: "Taxi moto vers les gares",
       text: "Un transport sécurisé et ponctuel jusqu'à votre gare de départ.",
-      offers: toFixedRaceOffers(prices.value?.train_station_prices, trainStationImages),
+      image: "/images/pricing/train-station-1.webp",
+      imageAlt: "Taxi moto devant une gare parisienne",
+      offers: toFixedRaceOffers(prices.value?.train_station_prices),
     },
     {
       id: "disposal",
+      kind: "hours" as const,
       eyebrow: "À l'heure",
       title: "Mise à disposition d'un taxi moto",
       text: "Un chauffeur à votre disposition. Tarifs valables sur les 2 premières couronnes.",
+      image: "/images/pricing/disposal-1.webp",
+      imageAlt: "Chauffeur moto à disposition",
       offers: disposalOffers.value,
     },
   ].filter((section) => section.offers.length > 0)
 );
+
+const euros = (amount: number) =>
+  amount.toLocaleString("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 
 // Barre d'ancres collante : sections réellement affichées + informations utiles
 const ANCHOR_LABELS: Record<string, string> = {
@@ -168,8 +189,8 @@ useHead({
     class="section offers"
     :class="{ 'section--sand': sectionIndex % 2 === 1 }"
   >
-    <!-- Texte à gauche (collant sur grand écran), cartes à droite : pas de vide quand il y a peu de forfaits -->
-    <v-container class="offers__layout">
+    <!-- Texte et photo à gauche, tableau des tarifs à droite : tout un service tient sur un écran -->
+    <v-container class="offers__layout" :class="{ 'offers__layout--reverse': sectionIndex % 2 === 1 }">
       <div v-reveal class="offers__intro">
         <p class="eyebrow">{{ section.eyebrow }}</p>
         <h2 class="title">{{ section.title }}</h2>
@@ -178,11 +199,41 @@ useHead({
           {{ section.id === "disposal" ? "Réserver une mise à disposition" : "Réserver une course" }}
         </v-btn>
       </div>
-      <ul class="offers__grid">
-        <li v-for="(offer, index) in section.offers" :key="offer.title" v-reveal="index * 100">
-          <PricingPriceCard v-bind="offer" />
-        </li>
-      </ul>
+
+      <!-- Carte des tarifs : bandeau photo, puis une ligne par forfait ou une tuile par durée -->
+      <div v-reveal="100" class="fare-panel">
+        <div class="fare-panel__media">
+          <NuxtImg :src="section.image" :alt="section.imageAlt" format="webp" sizes="xs:100vw lg:640px" width="640" height="180" loading="lazy" />
+        </div>
+        <ul v-if="section.kind === 'routes'" class="fare-board" :aria-label="`Forfaits ${section.eyebrow}`">
+          <li v-for="offer in section.offers" :key="offer.title" class="fare-row">
+            <span class="fare-row__route">
+              <span class="fare-row__from">{{ offer.from }}</span>
+              <span class="fare-row__line" aria-hidden="true">
+                <span class="fare-row__direction">{{ offer.bidirectional ? "↔" : "→" }}</span>
+              </span>
+              <span class="d-sr-only">{{ offer.bidirectional ? "dans les deux sens avec" : "vers" }}</span>
+              <span class="fare-row__to">{{ offer.to }}</span>
+            </span>
+            <span class="fare-row__price">
+              <span class="fare-row__label">Forfait</span>
+              <span class="fare-row__amount">{{ euros(offer.amount) }}</span>
+              <span class="fare-row__tax">HT</span>
+            </span>
+          </li>
+        </ul>
+
+        <!-- Mise à disposition : barème horaire en tuiles -->
+        <ul v-else class="fare-scale" aria-label="Barème de la mise à disposition">
+          <li v-for="offer in section.offers" :key="offer.title" class="fare-tile" :class="{ 'fare-tile--highlight': offer.badge }">
+            <span v-if="offer.badge" class="fare-tile__badge">{{ offer.badge }}</span>
+            <span class="fare-tile__hours">{{ offer.hours }}&nbsp;h</span>
+            <span class="fare-tile__amount">{{ euros(offer.amount) }} <span class="fare-tile__tax">HT</span></span>
+            <span v-if="offer.hourly" class="fare-tile__hourly">soit {{ euros(Math.round(offer.hourly * 100) / 100) }}/h</span>
+            <span v-else class="fare-tile__hourly">tarif de base</span>
+          </li>
+        </ul>
+      </div>
     </v-container>
   </section>
 </template>
@@ -259,12 +310,17 @@ useHead({
 
 .offers__layout {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4);
 
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: var(--space-8);
-    align-items: start;
+    align-items: center;
+
+    // Une section sur deux : tableau à gauche, pour rythmer la page
+    &.offers__layout--reverse > .offers__intro {
+      order: 2;
+    }
   }
 }
 
@@ -272,23 +328,228 @@ useHead({
   .lead {
     margin-top: var(--space-3);
   }
-
-  @media (min-width: 1024px) {
-    position: sticky;
-    top: 112px;
-  }
 }
 
 .offers__cta {
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
+  max-width: 100%;
+  height: auto !important;
+  min-height: 48px;
+  white-space: normal;
 }
 
-.offers__grid {
-  display: grid;
-  gap: var(--space-3);
+// Carte des tarifs : bandeau photo étroit en tête, puis les prix
+.fare-panel {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.fare-panel__media {
+  height: 120px;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
   @media (min-width: 600px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: 160px;
   }
+}
+
+// Tableau des forfaits
+.fare-board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fare-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--space-3);
+  padding: 20px var(--space-3);
+  transition: background-color var(--duration) var(--ease-out);
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+
+  &:hover {
+    background: var(--color-cream);
+  }
+
+  @media (min-width: 600px) {
+    flex-wrap: nowrap;
+    padding: 24px var(--space-4);
+  }
+}
+
+.fare-row__route {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.fare-row__from {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+// Signature point – route – point, avec le sens du forfait
+.fare-row__line {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 16px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    border-top: 1px dotted var(--color-accent);
+  }
+}
+
+.fare-row__direction {
+  position: relative;
+  padding: 0 4px;
+  background: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--color-accent-strong);
+  background-color: #fff;
+}
+
+.fare-row:hover .fare-row__direction {
+  background-color: var(--color-cream);
+}
+
+// Destination toujours sous le point de départ : lignes homogènes quelle que soit la longueur du nom
+.fare-row__to {
+  flex-basis: 100%;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--color-text);
+}
+
+.fare-row__price {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 8px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.fare-row__label,
+.fare-row__tax {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.fare-row__amount {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--color-brand);
+}
+
+// Barème de mise à disposition
+.fare-scale {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  // Marge haute : place pour les pastilles « Demi-journée » / « Journée »
+  padding: 28px 16px 16px;
+  list-style: none;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 32px var(--space-3) var(--space-3);
+  }
+}
+
+.fare-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+
+  &:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+.fare-tile--highlight {
+  border-color: var(--color-accent);
+}
+
+.fare-tile__badge {
+  position: absolute;
+  top: -10px;
+  left: 14px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.fare-tile__hours {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.fare-tile__amount {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--color-brand);
+}
+
+.fare-tile__tax {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.fare-tile__hourly {
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 </style>

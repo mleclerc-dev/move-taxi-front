@@ -15,6 +15,52 @@ const hasGoogleReviews = computed(() => (reviews.value?.data ?? []).some((review
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+// Carrousel : défilement natif avec aimantation (glisser au doigt, molette, clavier),
+// complété par des flèches. Pas de défilement automatique : chacun lit à son rythme.
+const track = ref<HTMLElement | null>(null);
+const canPrev = ref(false);
+const canNext = ref(true);
+const firstVisible = ref(1);
+const lastVisible = ref(3);
+const total = computed(() => reviews.value?.data?.length ?? 0);
+
+const cards = () => Array.from(track.value?.querySelectorAll<HTMLElement>(".review-card") ?? []);
+
+const updateControls = () => {
+  const el = track.value;
+  if (!el) return;
+  canPrev.value = el.scrollLeft > 4;
+  canNext.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+  // Cartes entièrement visibles, pour le compteur « 1–3 sur 8 »
+  const left = el.getBoundingClientRect().left;
+  const visible = cards()
+    .map((card, index) => ({ index, offset: card.getBoundingClientRect().left - left, width: card.offsetWidth }))
+    .filter(({ offset, width }) => offset > -4 && offset + width < el.clientWidth + 4);
+  if (visible.length) {
+    firstVisible.value = visible[0]!.index + 1;
+    lastVisible.value = visible[visible.length - 1]!.index + 1;
+  }
+};
+
+const slide = (direction: 1 | -1) => {
+  const el = track.value;
+  const card = cards()[0];
+  if (!el || !card) return;
+  const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollBy({ left: direction * (card.offsetWidth + gap), behavior: reduceMotion ? "auto" : "smooth" });
+};
+
+let resizeObserver: ResizeObserver | null = null;
+onMounted(() => {
+  updateControls();
+  if (track.value) {
+    resizeObserver = new ResizeObserver(updateControls);
+    resizeObserver.observe(track.value);
+  }
+});
+onBeforeUnmount(() => resizeObserver?.disconnect());
 </script>
 
 <template>
@@ -41,12 +87,19 @@ const formatDate = (date: string) =>
         </div>
       </div>
 
-      <!-- Défilement horizontal sur mobile : la liste doit être atteignable au clavier -->
-      <ul class="reviews__list" tabindex="0" aria-label="Avis clients">
+      <!-- Carrousel : la liste reste focalisable pour défiler aux flèches du clavier -->
+      <ul
+        id="reviews-track"
+        ref="track"
+        v-reveal
+        class="reviews__list"
+        tabindex="0"
+        aria-label="Avis clients, faites défiler horizontalement"
+        @scroll.passive="updateControls"
+      >
         <li
-          v-for="(review, index) in reviews.data"
+          v-for="review in reviews.data"
           :key="`${review.name}-${review.created_at}`"
-          v-reveal="(index % 3) * 120"
           class="review-card"
         >
           <span class="stars" role="img" :aria-label="`Note : ${review.rating} sur 5`" :style="{ '--rating': Number(review.rating) || 0 }"></span>
@@ -64,9 +117,37 @@ const formatDate = (date: string) =>
           </footer>
         </li>
       </ul>
-      <p v-if="hasGoogleReviews" class="reviews__notice">
-        Les avis Google sont publiés automatiquement sur ce site, sans tri ni modération.
-      </p>
+
+      <div class="reviews__footer">
+        <p v-if="hasGoogleReviews" class="reviews__notice">
+          Les avis Google sont publiés automatiquement sur ce site, sans tri ni modération.
+        </p>
+        <div v-if="total > 1" class="reviews__nav" :class="{ 'reviews__nav--idle': !canPrev && !canNext }">
+          <span class="reviews__counter" aria-live="polite">
+            {{ firstVisible === lastVisible ? firstVisible : `${firstVisible}–${lastVisible}` }} sur {{ total }}
+          </span>
+          <button
+            type="button"
+            class="reviews__arrow"
+            aria-controls="reviews-track"
+            aria-label="Avis précédents"
+            :disabled="!canPrev"
+            @click="slide(-1)"
+          >
+            <v-icon icon="mdi-arrow-left" size="20" />
+          </button>
+          <button
+            type="button"
+            class="reviews__arrow"
+            aria-controls="reviews-track"
+            aria-label="Avis suivants"
+            :disabled="!canNext"
+            @click="slide(1)"
+          >
+            <v-icon icon="mdi-arrow-right" size="20" />
+          </button>
+        </div>
+      </div>
     </v-container>
   </section>
 </template>
@@ -132,19 +213,100 @@ const formatDate = (date: string) =>
   color: var(--color-text-muted);
 }
 
+// Une carte et l'amorce de la suivante sur mobile, deux sur tablette, trois sur ordinateur
 .reviews__list {
+  --per-view: 1.12;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(280px, 85%);
+  grid-auto-columns: calc((100% - (var(--per-view) - 1) * var(--space-3)) / var(--per-view));
   gap: var(--space-3);
+  margin: 0;
+  // Marge intérieure : laisse la place à l'ombre et au léger soulèvement des cartes au survol
+  padding: 6px 2px var(--space-2);
+  list-style: none;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  padding-bottom: var(--space-2);
+  scroll-padding-inline: 2px;
+  scrollbar-width: none;
 
-  @media (min-width: 840px) {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    overflow: visible;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 4px;
+    border-radius: var(--radius-lg);
+  }
+
+  @media (min-width: 640px) {
+    --per-view: 2;
+  }
+
+  @media (min-width: 1024px) {
+    --per-view: 3;
+  }
+}
+
+.reviews__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.reviews__nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+
+  // Toutes les cartes tiennent à l'écran : les commandes sont inutiles
+  &.reviews__nav--idle {
+    display: none;
+  }
+}
+
+.reviews__counter {
+  min-width: 72px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.reviews__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-text);
+  cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 }
 
@@ -225,7 +387,7 @@ const formatDate = (date: string) =>
 }
 
 .reviews__notice {
-  margin-top: var(--space-3);
+  margin: 0;
   font-size: 13px;
   color: var(--color-text-muted);
 }
