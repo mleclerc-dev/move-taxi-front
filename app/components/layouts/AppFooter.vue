@@ -93,6 +93,18 @@ const copyPhone = async () => {
               </button>
               <span class="site-footer__sr-status" role="status">{{ phoneCopied ? "Numéro copié dans le presse-papiers" : "" }}</span>
             </li>
+            <li>
+              <a
+                href="https://wa.me/33681937825"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="site-footer__whatsapp"
+                aria-label="Écrire sur WhatsApp au 06 81 93 78 25"
+              >
+                <v-icon icon="mdi-whatsapp" size="20" aria-hidden="true" />
+                Écrire sur WhatsApp
+              </a>
+            </li>
           </ul>
         </div>
       </div>
@@ -254,6 +266,16 @@ const copyPhone = async () => {
   font-size: 24px;
   color: var(--color-brand) !important;
   font-variant-numeric: tabular-nums;
+}
+
+.site-footer__whatsapp {
+  gap: 8px;
+  font-weight: 600;
+  transition: color var(--duration) var(--ease-out);
+
+  &:hover {
+    color: var(--color-brand) !important;
+  }
 }
 
 .site-footer__copy {
