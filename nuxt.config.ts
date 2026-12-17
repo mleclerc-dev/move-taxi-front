@@ -16,6 +16,33 @@ const API_ORIGINS = [
 // Seul attribut de script autorisé : le gestionnaire d'erreur ajouté par @nuxt/image à chaque image
 const NUXT_IMAGE_HANDLER = createHash("sha256").update("this.setAttribute('data-error', 1)").digest("base64");
 
+// Photos réelles des courses (Google Images, recherche locale), ajoutées aux pages du sitemap.
+// Passées par les routeRules de chaque page (français et anglais) : déclarées dans sitemap.urls,
+// elles créaient une seconde entrée pour la même page au lieu de compléter celle découverte automatiquement.
+const SITEMAP_GALLERY = ["quai-notre-dame", "opera-garnier", "molitor", "quartier-madeleine", "invalides", "marais-aube"];
+const SITEMAP_IMAGES: Record<string, string[]> = {
+  "/": [
+    "/images/home/taxi-moto-aeroport-roissy-cdg.webp",
+    "/images/home/taxi-moto-gare-de-l-est.webp",
+    "/images/home/taxi-moto-quartier-affaires.webp",
+    "/images/home/taxi-moto-orly-depose.webp",
+  ],
+  "/about": SITEMAP_GALLERY.map((name) => `/images/gallery/${name}.webp`),
+  "/pricing": ["aeroport-roissy-cdg-terminal-2", "aeroport-orly", "gare-de-l-est", "quartier-opera"].map(
+    (name) => `/images/pricing/${name}@2x.webp`
+  ),
+  "/mise-a-disposition-taxi-moto": ["/images/disposal/taxi-moto-attente-bureaux.webp"],
+};
+const SITEMAP_IMAGE_RULES = Object.fromEntries(
+  Object.entries(SITEMAP_IMAGES).flatMap(([path, images]) => {
+    const rule = { sitemap: { images: images.map((loc) => ({ loc })) } };
+    return [
+      [path, rule],
+      [path === "/" ? "/en" : `/en${path}`, rule],
+    ];
+  })
+);
+
 export default defineNuxtConfig({
   // En développement, le rechargement à chaud de Vite n'est pas compatible avec la CSP stricte
   $development: {
@@ -51,6 +78,7 @@ export default defineNuxtConfig({
     "/images/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
     // Vidéos d'ambiance (hero, galerie) : même cache long ; jamais mises en cache par le service worker (requêtes partielles)
     "/videos/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
+    ...SITEMAP_IMAGE_RULES,
   },
   modules: [
     "@nuxt/fonts",
@@ -201,33 +229,7 @@ export default defineNuxtConfig({
     exclude: ["/account/**", "/auth/**", "/en/account/**", "/en/auth/**"],
     // Pages de destination générées depuis les forfaits de l’administration (server/api/__sitemap__)
     sources: ["/api/__sitemap__/destinations"],
-    // Photos réelles des courses (Google Images, recherche locale) : fusionnées avec les pages du sitemap
-    urls: (() => {
-      const gallery = ["quai-notre-dame", "opera-garnier", "molitor", "quartier-madeleine", "invalides", "marais-aube"].map(
-        (name) => ({ loc: `/images/gallery/${name}.webp` })
-      );
-      return [
-        {
-          loc: "/",
-          _i18nTransform: true,
-          images: [
-            { loc: "/images/home/taxi-moto-aeroport-roissy-cdg.webp" },
-            { loc: "/images/home/taxi-moto-gare-de-l-est.webp" },
-            { loc: "/images/home/taxi-moto-quartier-affaires.webp" },
-            { loc: "/images/home/taxi-moto-orly-depose.webp" },
-          ],
-        },
-        { loc: "/about", _i18nTransform: true, images: gallery },
-        {
-          loc: "/pricing",
-          _i18nTransform: true,
-          images: ["aeroport-roissy-cdg-terminal-2", "aeroport-orly", "gare-de-l-est", "quartier-opera"].map((name) => ({
-            loc: `/images/pricing/${name}@2x.webp`,
-          })),
-        },
-        { loc: "/mise-a-disposition-taxi-moto", _i18nTransform: true, images: [{ loc: "/images/disposal/taxi-moto-attente-bureaux.webp" }] },
-      ];
-    })(),
+    // Photos des pages : voir SITEMAP_IMAGE_RULES (routeRules)
   },
   vite: {
     vue: {
