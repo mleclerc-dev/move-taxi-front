@@ -24,7 +24,7 @@ const PHONE_NUMBER = "+33681937825";
 const PHONE_LABEL = "06 81 93 78 25";
 
 const isActiveEquipmentMenu = computed((): boolean =>
-  route.path.startsWith("/equipments")
+  stripLocale(route.path).startsWith("/equipments")
 );
 
 const accountLink = computed(() =>
@@ -45,14 +45,8 @@ const navigationItems = [
     ],
   },
   { title: "À propos", href: "/about" },
+  { title: "FAQ", href: "/faq" },
 ];
-
-// Installation de l’application (PWA), proposée lorsque le navigateur le permet
-const { $pwa } = useNuxtApp();
-// $pwa est un objet réactif : ses propriétés se lisent sans « .value »
-// (avec « .value », la condition valait toujours faux et le lien d’installation n’apparaissait jamais)
-const canInstallApp = computed(() => Boolean($pwa?.showInstallPrompt && !$pwa?.isPWAInstalled));
-const installApp = () => $pwa?.install();
 
 // Referme le menu mobile à chaque navigation
 watch(
@@ -106,6 +100,7 @@ watch(
           {{ PHONE_LABEL }}
         </a>
         <!-- Action secondaire (contour), séparée du menu ; « Réserver » reste l’action principale -->
+        <LayoutsLanguageSwitch />
         <span class="site-header__divider" aria-hidden="true" />
         <NuxtLink class="site-header__account" :to="accountLink.to">
           <v-icon icon="mdi-account-circle-outline" size="18" aria-hidden="true" />
@@ -149,16 +144,10 @@ watch(
       </a>
       <v-btn :to="accountLink.to" class="btn" variant="text" block prepend-icon="mdi-account-circle-outline">{{ accountLink.label }}</v-btn>
       <v-btn to="/booking" class="btn btn-primary" flat block>Réserver une course</v-btn>
-      <v-btn
-        v-if="canInstallApp"
-        class="btn"
-        variant="text"
-        block
-        prepend-icon="mdi-cellphone-arrow-down"
-        @click="installApp"
-      >
-        Installer l’application
-      </v-btn>
+      <LayoutsLanguageSwitch class="mobile-menu__language" />
+      <ClientOnly>
+        <SharedInstallApp />
+      </ClientOnly>
     </div>
   </v-navigation-drawer>
 </template>

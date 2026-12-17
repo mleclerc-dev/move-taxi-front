@@ -19,7 +19,15 @@
           </ul>
         </div>
         <div class="support__actions">
-          <v-btn href="tel:+33681937825" class="btn" variant="text" prepend-icon="mdi-phone-outline">
+          <v-btn
+            href="https://wa.me/33681937825"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Écrire sur WhatsApp au 06 81 93 78 25"
+            class="btn"
+            variant="text"
+            prepend-icon="mdi-whatsapp"
+          >
             06 81 93 78 25
           </v-btn>
           <v-btn to="/booking" class="btn btn-primary" flat>Réserver en ligne</v-btn>

@@ -1,22 +1,37 @@
 <script setup lang="ts">
 const { prices } = usePrice();
-const { firstAirportRace } = usePriceHighlights();
+const { $tr, $isEnglish } = useNuxtApp();
+const { firstAirportRace, airportFrom, stationFrom, durationScale } = usePriceHighlights();
 
-// Exemple de calcul avec les tarifs réels : un forfait aéroport réservé pour un samedi
-const VAT_RATE = 0.1;
+// Résumé « combien coûte un taxi moto à Paris ? » : prix d’appel TTC (les tarifs publiés sont TTC)
+const priceOf = (amount: number | null | undefined) => (amount ? formatEuros(amount) : null);
+const summary = computed(() => ({
+  airport: priceOf(airportFrom.value),
+  station: priceOf(stationFrom.value),
+  hour: priceOf(durationScale.value[0]?.amount),
+}));
+
+// Exemple de calcul avec les tarifs réels : un forfait aéroport réservé pour un dimanche
 const example = computed(() => {
   const race = firstAirportRace.value;
-  const rate = Number(prices.value?.setting_prices?.weekend_holiday_surcharge_rate);
-  if (!race || !rate) return null;
+  const settings = prices.value?.setting_prices;
+  if (!race || !surchargeRate(settings, "weekend_holiday")) return null;
   const base = Number(race.amount);
-  const withSurcharge = Math.round(base * (1 + rate / 100) * 100) / 100;
   return {
-    route: `${race.from_location} – ${race.to_location}`,
+    // Lieux traduits un par un (« Aéroport Orly » → « Orly Airport »)
+    route: `${$tr(race.from_location)} – ${$tr(race.to_location)}`,
     base: formatEuros(base),
-    rate,
-    total: formatEuros(withSurcharge),
-    totalTtc: formatEuros(Math.round(withSurcharge * (1 + VAT_RATE) * 100) / 100),
+    surcharge: surchargeLabel(settings, "weekend_holiday", $isEnglish),
+    total: formatEuros(withSurcharge(base, settings, "weekend_holiday")),
   };
+});
+
+// Majorations (en % ou en €) et attente, réglées dans l’administration
+const settings = computed(() => prices.value?.setting_prices);
+const waitingNote = computed(() => {
+  const free = Number(settings.value?.waiting_free_minutes ?? 10);
+  const perMinute = formatEuros(Number(settings.value?.waiting_minute_price ?? 1));
+  return `Majorations non cumulables. Retard de ${free} minutes offert puis ${perMinute} / min, sauf attentes aéroports et gares.`;
 });
 </script>
 
@@ -26,6 +41,20 @@ const example = computed(() => {
       <div v-reveal class="price-detail__header">
         <p class="eyebrow">Bon à savoir</p>
         <h2 class="title">Informations utiles</h2>
+        <!-- Réponse directe à « combien coûte un taxi moto à Paris ? » (reprise par les moteurs de recherche) -->
+        <div class="price-detail__summary">
+          <p>
+            Le prix d’un taxi moto à Paris dépend du type de trajet. Les aéroports et les gares sont au
+            forfait<template v-if="summary.airport">, à partir de {{ summary.airport }}&nbsp;TTC pour un aéroport</template><template v-if="summary.station"> et {{ summary.station }}&nbsp;TTC pour une gare</template>.
+            La mise à disposition d’un chauffeur se paie à l’heure<template v-if="summary.hour">, à partir de {{ summary.hour }}&nbsp;TTC</template>,
+            et les autres courses selon la distance.
+          </p>
+          <p>
+            Les prix sont affichés TTC, TVA de 10&nbsp;% sur le transport de personnes incluse. La nuit,
+            le dimanche, les jours fériés et pour une réservation à moins d’une heure, une majoration s’applique&nbsp;: une seule
+            à la fois, jamais cumulée. Dans tous les cas, le montant total s’affiche avant de confirmer.
+          </p>
+        </div>
       </div>
 
       <div class="price-detail__grid">
@@ -33,12 +62,8 @@ const example = computed(() => {
           <h3 class="info-card__title">Hors forfaits</h3>
           <dl class="info-card__list">
             <div>
-              <dt>Kilomètre supplémentaire</dt>
-              <dd>{{ prices.setting_prices?.additional_kilometer }}&nbsp;€&nbsp;<small>HT</small></dd>
-            </div>
-            <div>
               <dt>Heure supplémentaire</dt>
-              <dd>{{ prices.setting_prices?.additional_hour }}&nbsp;€&nbsp;<small>HT</small></dd>
+              <dd>{{ formatEuros(Number(prices.setting_prices?.additional_hour)) }}&nbsp;<small>TTC</small></dd>
             </div>
           </dl>
         </article>
@@ -48,28 +73,25 @@ const example = computed(() => {
           <dl class="info-card__list">
             <div>
               <dt>Nuit (de 21h à 7h)</dt>
-              <dd>+{{ prices.setting_prices?.night_surcharge_rate }}&nbsp;%</dd>
+              <dd>{{ surchargeLabel(settings, "night", $isEnglish) }}</dd>
             </div>
             <div>
               <dt>Réservation 1h avant la prise en charge</dt>
-              <dd>+{{ prices.setting_prices?.late_booking_surcharge_rate }}&nbsp;%</dd>
+              <dd>{{ surchargeLabel(settings, "late_booking", $isEnglish) }}</dd>
             </div>
             <div>
-              <dt>Samedi, dimanche et jours fériés</dt>
-              <dd>+{{ prices.setting_prices?.weekend_holiday_surcharge_rate }}&nbsp;%</dd>
+              <dt>Dimanche et jours fériés</dt>
+              <dd>{{ surchargeLabel(settings, "weekend_holiday", $isEnglish) }}</dd>
             </div>
           </dl>
-          <p class="info-card__note">
-            Majorations non cumulables. Retard de 10 minutes offert puis 1&nbsp;€ / min,
-            sauf attentes aéroports et gares.
-          </p>
+          <p class="info-card__note">{{ waitingNote }}</p>
         </article>
 
         <article v-reveal="200" class="info-card">
           <h3 class="info-card__title">Paiement</h3>
           <ul class="info-card__bullets">
             <li>Paiement CB sur place, espèces ou virement pour l’offre Business</li>
-            <li>Tarifs hors taxe, transport de personnes soumis à une TVA de 10&nbsp;%</li>
+            <li>Tarifs TTC, TVA de 10&nbsp;% sur le transport de personnes incluse</li>
             <li>Transport de colis : contactez-nous pour en savoir plus</li>
           </ul>
         </article>
@@ -79,23 +101,22 @@ const example = computed(() => {
       <div v-if="example" v-reveal class="price-example">
         <p class="price-example__label">
           <v-icon icon="mdi-information-outline" size="18" aria-hidden="true" />
-          Exemple&nbsp;: forfait {{ example.route }}, réservé pour un samedi
+          Exemple&nbsp;: forfait {{ example.route }}, réservé pour un dimanche
         </p>
         <ol class="price-example__steps">
           <li>
             <span>Forfait</span>
-            <strong>{{ example.base }} <small>HT</small></strong>
+            <strong>{{ example.base }} <small>TTC</small></strong>
           </li>
           <li aria-hidden="true" class="price-example__op">+</li>
           <li>
-            <span>Week-end</span>
-            <strong>+{{ example.rate }}&nbsp;%</strong>
+            <span>Dimanche</span>
+            <strong>{{ example.surcharge }}</strong>
           </li>
           <li aria-hidden="true" class="price-example__op">=</li>
           <li class="price-example__total">
             <span>Total</span>
-            <strong>{{ example.total }} <small>HT</small></strong>
-            <em>soit {{ example.totalTtc }} TTC</em>
+            <strong>{{ example.total }} <small>TTC</small></strong>
           </li>
         </ol>
       </div>
@@ -104,6 +125,20 @@ const example = computed(() => {
 </template>
 
 <style lang="scss" scoped>
+.price-detail__summary {
+  margin-top: var(--space-3);
+  max-width: 68ch;
+
+  p {
+    line-height: 1.75;
+    color: var(--color-text-muted);
+  }
+
+  p + p {
+    margin-top: var(--space-2);
+  }
+}
+
 /* Cible de la barre d'ancres de la page tarifs : même calage que les sections d'offres (cf. Offers.vue) */
 #informations {
   scroll-margin-top: calc(57px + var(--space-2) - var(--section-padding));
@@ -190,7 +225,7 @@ const example = computed(() => {
 }
 
 .info-card__list dd small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-text-muted);
 }
@@ -239,7 +274,7 @@ const example = computed(() => {
   }
 
   span {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -255,7 +290,7 @@ const example = computed(() => {
 
     small {
       font-family: var(--font-sans);
-      font-size: 11px;
+      font-size: 12px;
       color: var(--color-text-muted);
     }
   }

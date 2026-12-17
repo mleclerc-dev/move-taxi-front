@@ -3,19 +3,20 @@ const commitments = [
   {
     icon: "mdi-tag-check-outline",
     title: "Maîtrise",
-    text: "Prix forfaitaires connus dès la commande. Vous pouvez annuler gratuitement votre commande jusqu’à 24 heures avant la prise en charge.",
-    proof: "Annulation gratuite jusqu’à 24\u00A0h avant",
+    text: "Prix forfaitaires connus dès la commande. Vous pouvez annuler gratuitement votre commande jusqu’à 1 heure avant la prise en charge.",
+    proof: "Annulation gratuite jusqu’à 1\u00A0h avant",
   },
   {
     icon: "mdi-clock-fast",
     title: "Rapidité",
     text: "Grâce à notre expertise de la circulation parisienne, nous anticipons précisément la durée de vos trajets\u00A0: fini les embouteillages et les retards.",
     proof: "Vol ou train suivi en temps réel",
+    link: { to: "/pricing#exemples", label: "Voir des exemples de trajets" },
   },
   {
     icon: "mdi-shield-check-outline",
     title: "Sécurité",
-    text: "Tous nos chauffeurs sont des professionnels expérimentés. Casque, veste, gants et protection anti-pluie sont fournis par Move.",
+    text: "Tous nos chauffeurs sont des professionnels expérimentés. Casque, veste, gants et protection anti-pluie sont fournis par votre chauffeur.",
     proof: "SMS à l’arrivée du chauffeur",
   },
 ];
@@ -49,6 +50,9 @@ const commitments = [
             <v-icon icon="mdi-check" size="16" aria-hidden="true" />
             {{ commitment.proof }}
           </p>
+          <NuxtLink v-if="commitment.link" :to="commitment.link.to" class="commitment__more link-trace">
+            {{ commitment.link.label }}
+          </NuxtLink>
         </li>
       </ul>
     </v-container>
@@ -152,6 +156,14 @@ const commitments = [
 .commitment {
   display: flex;
   flex-direction: column;
+}
+
+.commitment__more {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-brand);
 }
 
 .commitment__proof {

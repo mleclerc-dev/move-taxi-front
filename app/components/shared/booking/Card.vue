@@ -248,7 +248,7 @@ watch(
             </v-col>
           </v-row>
         </template>
-        <template v-if="$route.name == 'booking' && priceEstimation.length > 0">
+        <template v-if="stripLocale($route.path) === '/booking' && priceEstimation.length > 0">
           <div class="my-5 estimation">
             <template v-if="booking.estimation?.distance">
               <v-row no-gutters>
@@ -288,7 +288,7 @@ watch(
               Autoriser Google Maps
             </v-btn>
             <div v-if="showFixedRaces" class="booking-issue__races">
-              <p class="booking-issue__races-title">Nos forfaits (HT)</p>
+              <p class="booking-issue__races-title">Nos forfaits (TTC)</p>
               <ul>
                 <li v-for="race in fixedRaces" :key="race.label">
                   <span>{{ race.label }}</span><span class="booking-issue__races-price">{{ race.price }}</span>
@@ -303,7 +303,7 @@ watch(
         </div>
         <v-row>
           <v-col cols="12">
-            <template v-if="route.name == 'index'">
+            <template v-if="stripLocale(route.path) === '/'">
               <v-btn flat to="/booking" block class="btn btn-primary py-6"
                 >Calculer votre tarif</v-btn
               >

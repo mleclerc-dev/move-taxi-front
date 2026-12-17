@@ -21,9 +21,11 @@ const status = computed(
     }
 );
 
-// Date affichée en français (ex : jeudi 19 novembre 2026), sans dépendance
+// Date affichée dans la langue de la page (ex : jeudi 19 novembre 2026), sans dépendance
+const dateLocale = useNuxtApp().$isEnglish ? "en-GB" : "fr-FR";
+const timeLink = useNuxtApp().$isEnglish ? "at" : "à";
 const date = computed(() =>
-  new Date(`${String(props.order.race_date).substring(0, 10)}T12:00:00`).toLocaleDateString("fr-FR", {
+  new Date(`${String(props.order.race_date).substring(0, 10)}T12:00:00`).toLocaleDateString(dateLocale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -70,16 +72,16 @@ const countdown = computed(() => {
       <ol class="order-card__stops">
         <li>
           <span class="d-sr-only">Départ :</span>
-          {{ order.departure }}
+          <span data-no-i18n>{{ order.departure }}</span>
         </li>
         <li v-if="!isDisposal">
           <span class="d-sr-only">Arrivée :</span>
-          {{ order.arrival || "—" }}
+          <span data-no-i18n>{{ order.arrival || "—" }}</span>
         </li>
       </ol>
       <p v-if="order.ticket_number" class="order-card__ticket">
         <v-icon icon="mdi-ticket-outline" size="16" aria-hidden="true" />
-        Train / vol&nbsp;: {{ order.ticket_number }}
+        Train / vol&nbsp;: <span data-no-i18n>{{ order.ticket_number }}</span>
       </p>
     </div>
 
@@ -87,7 +89,7 @@ const countdown = computed(() => {
       <div class="order-card__when">
         <dt>Prise en charge</dt>
         <dd>
-          <span class="order-card__date">{{ date }}</span> à {{ time }}
+          <span class="order-card__date">{{ date }}</span> {{ timeLink }} {{ time }}
           <span v-if="countdown" class="order-card__countdown">{{ countdown }}</span>
         </dd>
       </div>
@@ -122,10 +124,8 @@ const countdown = computed(() => {
     transform: translateY(-2px);
   }
 
-  // Historique : en retrait par rapport aux courses à venir
+  // Historique : même fond blanc pour rester lisible, montant en retrait par rapport aux courses à venir
   &--past {
-    background: transparent;
-
     .order-card__amount {
       color: var(--color-text);
     }

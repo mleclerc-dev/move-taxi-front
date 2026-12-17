@@ -3,6 +3,6 @@ export default defineNuxtRouteMiddleware(() => {
   const config = useRuntimeConfig();
 
   if (isAuthenticated.value === false) {
-    return navigateTo(config.public.loginUrl, { replace: true });
+    return navigateTo(useNuxtApp().$lp(config.public.loginUrl), { replace: true });
   }
 });

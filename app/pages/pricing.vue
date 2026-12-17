@@ -2,7 +2,7 @@
 
 // Titre et description avec les prix réels TTC (audit SEO, B6) : calculés depuis les forfaits publiés
 const { prices: seoPrices } = usePrice();
-const ttcLabel = (amount: unknown) => formatEuros(Math.round(Number(amount) * 1.1 * 100) / 100);
+const ttcLabel = (amount: unknown) => formatEuros(Number(amount));
 const seoTitle = computed(() => {
   // Titre court (≤ 65 caractères avec la marque) : le prix d’appel aéroport, TTC
   const airports = (seoPrices.value?.airport_prices ?? []).map((race: any) => Number(race.amount));
@@ -34,7 +34,7 @@ useSeoMeta({
 const heroHighlights = [
   { icon: "mdi-tag-check-outline", label: "Prix affiché avant de confirmer" },
   { icon: "mdi-ticket-outline", label: "Forfaits aéroports et gares" },
-  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 24 h avant" },
+  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 1 h avant" },
 ];
 
 // Fiche du hero : forfaits réels publiés dans l’administration
@@ -74,14 +74,14 @@ const heroRows = computed(() => {
         eyebrow="Forfaits au départ de Paris"
         title="Nos tarifs repères"
         :rows="heroRows"
-        note="Montants HT, TVA ajoutée au devis"
+        note="Montants TTC, TVA de 10&nbsp;% incluse · même prix dans les deux sens"
         :link="{ to: '/booking', label: 'Estimer mon trajet' }"
       />
     </template>
   </SharedPageHero>
   <PricingOffers />
+  <PricingTripExamples />
   <PricingPriceDetail />
-  <SharedSectionQuestions />
   <SharedSectionSupport>
     <template #title>Un trajet sur mesure&nbsp;?</template>
   </SharedSectionSupport>

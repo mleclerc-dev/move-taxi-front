@@ -41,14 +41,10 @@ const heroRows = [
   </SharedPageHero>
   <AboutServices />
   <AboutTeam />
+  <HomeGallery />
   <SharedSectionReviews />
   <SharedSectionMoveProposal
     title="Nos services"
   ></SharedSectionMoveProposal>
-  <SharedSectionSupport
-    ><template #title>
-      Vous avez des questions sur nos services&nbsp;?
-    </template></SharedSectionSupport
-  >
 </template>
 

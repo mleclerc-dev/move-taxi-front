@@ -18,8 +18,8 @@ const services = computed(() => [
       "Besoin d’un transport sûr et fiable vers l’aéroport\u00A0? Des forfaits connus à l’avance et des chauffeurs expérimentés.",
     from: airportFrom.value,
     places: airportPlaces.value,
-    image: "/images/home/airport.webp",
-    alt: "Terminal d’aéroport",
+    image: "/images/home/taxi-moto-aeroport-roissy-cdg.webp",
+    alt: "Taxi moto Move garé devant le terminal 2 de l’aéroport Roissy-Charles de Gaulle",
     to: "/pricing#airport",
   },
   {
@@ -29,8 +29,8 @@ const services = computed(() => [
       "Un transport sécurisé et ponctuel jusqu’à votre gare de départ, avec un forfait connu à l’avance.",
     from: stationFrom.value,
     places: stationPlaces.value,
-    image: "/images/home/train.webp",
-    alt: "Quai de gare parisienne",
+    image: "/images/home/taxi-moto-gare-de-l-est.webp",
+    alt: "Goldwing Move Taxi Moto devant la gare de l’Est, à Paris",
     to: "/pricing#train-station",
   },
   {
@@ -42,8 +42,8 @@ const services = computed(() => [
     places: durationRange.value
       ? [`De ${durationRange.value.min}\u00A0h à ${durationRange.value.max}\u00A0h`, "Sur les 2 premières couronnes"]
       : [],
-    image: "/images/home/disposal.webp",
-    alt: "Chauffeur Move Taxi Moto et son passager",
+    image: "/images/home/taxi-moto-quartier-affaires.webp",
+    alt: "Taxi moto Move en attente au pied d’une tour de bureaux",
     to: "/mise-a-disposition-taxi-moto",
   },
 ].filter((service) => service.to !== props.exclude));
@@ -63,8 +63,8 @@ const services = computed(() => [
               class="service-card__image"
               :src="service.image"
               :alt="service.alt"
-              width="414"
-              height="486"
+              width="960"
+              height="1248"
               format="webp"
               sizes="xs:100vw md:33vw lg:414px"
               loading="lazy"
@@ -77,7 +77,7 @@ const services = computed(() => [
               <span v-if="service.from" class="service-card__price">
                 <span class="service-card__price-from">dès</span>
                 {{ formatEuros(service.from) }}
-                <span class="service-card__price-tax">HT</span>
+                <span class="service-card__price-tax">TTC</span>
               </span>
             </div>
             <div class="service-card__body">
@@ -229,7 +229,7 @@ const services = computed(() => [
 .service-card__price-from,
 .service-card__price-tax {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;

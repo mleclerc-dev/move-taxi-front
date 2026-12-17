@@ -14,7 +14,7 @@ const googleUrl = computed(() => ratingSummary.value?.url ?? GOOGLE_BUSINESS.map
 const hasGoogleReviews = computed(() => (reviews.value?.data ?? []).some((review: any) => review.source === "google"));
 
 const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  new Date(date).toLocaleDateString(useNuxtApp().$isEnglish ? "en-GB" : "fr-FR", { month: "long", year: "numeric" });
 
 // Carrousel : défilement natif avec aimantation (glisser au doigt, molette, clavier),
 // complété par des flèches. Pas de défilement automatique : chacun lit à son rythme.
@@ -76,7 +76,7 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
           <div>
             <span class="stars stars--lg" aria-hidden="true" :style="{ '--rating': averageRating }"></span>
             <p class="reviews__score-count">
-              {{ ratingSummary?.count }} avis {{ ratingSummary?.source === "google" ? "sur Google" : "publiés" }}
+              {{ ratingSummary?.count }} {{ ratingSummary?.source === "google" ? "avis sur Google" : "avis publiés" }}
             </p>
             <!-- La fiche Google concentre l’essentiel des avis : lien direct pour les consulter -->
             <a :href="googleUrl" target="_blank" rel="noopener" class="reviews__google-link">
@@ -103,11 +103,11 @@ onBeforeUnmount(() => resizeObserver?.disconnect());
           class="review-card"
         >
           <span class="stars" role="img" :aria-label="`Note : ${review.rating} sur 5`" :style="{ '--rating': Number(review.rating) || 0 }"></span>
-          <blockquote class="review-card__comment">{{ frenchSpacing(review.comment) }}</blockquote>
+          <blockquote class="review-card__comment" data-no-i18n>{{ frenchSpacing(review.comment) }}</blockquote>
           <footer class="review-card__author">
             <span class="review-card__avatar" aria-hidden="true">{{ review.name?.charAt(0) }}</span>
             <span>
-              <strong>{{ review.name }}</strong>
+              <strong data-no-i18n>{{ review.name }}</strong>
               <span v-if="review.created_at" class="review-card__date">{{ formatDate(review.created_at) }}</span>
             </span>
             <span v-if="review.source === 'google'" class="review-card__source">

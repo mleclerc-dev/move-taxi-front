@@ -72,6 +72,9 @@
 .site-header__logo {
   flex-shrink: 0;
   display: inline-flex;
+  align-items: center;
+  // Zone cliquable de 44 px de haut (le logo n'en fait que 22 à 48)
+  min-height: 44px;
 
   img {
     width: 150px;
@@ -231,10 +234,14 @@
 }
 
 // Écrans moyens : navigation resserrée, bouton compte réduit à son icône (libellé conservé pour les lecteurs d'écran)
-@media (min-width: 1024px) and (max-width: 1199px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   .site-header__inner,
   .site-nav ul {
-    gap: 20px;
+    gap: 16px;
+  }
+
+  .site-header__actions {
+    gap: 12px;
   }
 
   .site-header__account {
@@ -250,6 +257,19 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+// Menu complet : plus large que le contenu de la page, sinon « Réserver » sort de l'écran en français
+@media (min-width: 1280px) {
+  .site-header .site-header__inner {
+    max-width: 1524px;
+    padding-inline: 32px;
+  }
+
+  .site-header__inner,
+  .site-nav ul {
+    gap: 20px;
   }
 }
 

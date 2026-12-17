@@ -1,5 +1,6 @@
 <template>
-  <!-- Version claire : photo cadrée dans le conteneur, citation sur une carte blanche qui la chevauche -->
+  <!-- Version claire : citation sur une carte blanche à gauche, photo cadrée sur la moto à droite ;
+       la carte ne mord que sur le décor de la photo, jamais sur la moto ni ses passagers -->
   <section class="section statement">
     <v-container>
       <div class="statement__frame">
@@ -8,28 +9,26 @@
           src="/images/reviews/banner.webp"
           alt="Passager et chauffeur Move Taxi Moto sur un boulevard parisien"
           format="webp"
-          sizes="xs:100vw md:100vw lg:1200px"
+          sizes="xs:100vw md:100vw lg:700px"
           loading="lazy"
         />
 
         <div v-reveal class="statement__card">
           <p class="eyebrow">L’expérience Move</p>
           <p class="statement__quote">
-            Installé à l’arrière de nos Goldwing, laissez le trafic derrière vous.
+            <span class="statement__quote-first">Le trafic ralentit la ville, pas votre journée.</span>
+            À bord de votre Goldwing, nos chauffeurs expérimentés vous conduisent avec discrétion
+            et vous permettent de rejoindre votre rendez-vous en toute sérénité.
           </p>
-          <p class="statement__text">
-            Nos chauffeurs, courtois et discrets, maîtrisent parfaitement la conduite et
-            connaissent Paris par cœur&nbsp;: vous profitez du trajet pour vous détendre avant
-            votre prochain rendez-vous.
-          </p>
-          <ul class="statement__specs" aria-label="À bord">
-            <li>Honda Goldwing 1800</li>
-            <li>Selle passager ergonomique</li>
-            <li>Intercom avec le chauffeur</li>
-            <li>Enceintes passager</li>
+          <ul class="statement__specs" aria-label="Notre service">
+            <li>La moto</li>
+            <li>Les bagages</li>
+            <li>L’équipement</li>
+            <li>L’hygiène</li>
+            <li>La sécurité</li>
           </ul>
-          <v-btn to="/equipments/vehicles" class="btn statement__cta" variant="text" append-icon="mdi-arrow-right">
-            Découvrir nos motos
+          <v-btn to="/equipments/vehicles#notre-service" class="btn statement__cta" variant="text" append-icon="mdi-arrow-right">
+            Découvrir notre service
           </v-btn>
         </div>
       </div>
@@ -48,13 +47,15 @@
   max-width: none;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  object-position: 60% 50%;
+  // La moto et ses deux passagers occupent le centre droit de la photo (35 à 81 % de sa largeur)
+  object-position: 62% 50%;
   border-radius: var(--radius-lg);
 }
 
 .statement__card {
   position: relative;
-  margin: -48px var(--space-2) 0;
+  // Mobile : la carte remonte sur la chaussée, sous les roues
+  margin: -24px var(--space-2) 0;
   padding: var(--space-4) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -64,11 +65,11 @@
 
 .statement__quote {
   font-family: var(--font-display);
-  font-size: clamp(28px, 3.2vw, 42px);
-  line-height: 1.15;
+  font-size: clamp(23px, 2.25vw, 31px);
+  line-height: 1.28;
   letter-spacing: -0.01em;
   color: var(--color-ink);
-  text-wrap: balance;
+  text-wrap: pretty;
 
   &::before {
     content: "“";
@@ -80,34 +81,37 @@
   }
 }
 
+.statement__quote-first {
+  display: block;
+  margin-bottom: 0.4em;
+}
+
 .statement__cta {
   margin-top: var(--space-4);
 }
 
-.statement__text {
-  margin-top: var(--space-3);
-  max-width: 52ch;
-  font-size: 17px;
-  line-height: 1.7;
-  color: var(--color-text-muted);
-}
-
-@media (min-width: 840px) {
+// Ordinateur : carte à gauche (5/12), photo à droite (7/12), chevauchement limité au décor
+@media (min-width: 1024px) {
   .statement__frame {
-    padding-bottom: var(--space-8);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
   }
 
   .statement__image {
-    aspect-ratio: 21 / 9;
+    grid-column: 2;
+    grid-row: 1;
+    // Assez large pour garder toute la moto visible à droite de la carte
+    aspect-ratio: 27 / 20;
+    object-position: 61% 50%;
   }
 
-  // La carte chevauche le bas de la photo, côté gauche
   .statement__card {
-    position: absolute;
-    left: var(--space-6);
-    bottom: 0;
-    width: min(560px, 50%);
-    margin: 0;
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 1;
+    // Mord de 64 px sur le bord gauche de la photo (lampadaire, trottoir), pas sur la moto
+    margin: 0 -64px 0 0;
     padding: var(--space-6) var(--space-6) var(--space-4);
   }
 }

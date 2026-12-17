@@ -45,6 +45,13 @@ export default class AuthService extends ApiServiceBase {
     });
   }
 
+  async setVerificationPhone(phone_number: string, accept_tos: boolean): Promise<any> {
+    return await this.call("/api/auth/verify/phone", {
+      method: "post",
+      body: { phone_number, accept_tos },
+    });
+  }
+
   async verify(code: string): Promise<any> {
     return await this.call("/api/auth/verify", {
       method: "post",

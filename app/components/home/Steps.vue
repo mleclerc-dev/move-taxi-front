@@ -14,7 +14,7 @@ const steps = [
   {
     title: "Arrivez en toute sérénité",
     text: "Nous anticipons précisément la durée de vos trajets pour garantir une arrivée à l’heure désirée.",
-    detail: { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 24\u00A0h avant" },
+    detail: { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 1\u00A0h avant" },
   },
 ];
 
@@ -51,27 +51,29 @@ const ticket = computed(() => {
           <v-btn to="/booking" class="btn btn-primary mt-8" flat>Réserver une course</v-btn>
         </div>
 
-        <div v-reveal="200" class="how-it-works__media" aria-hidden="true">
-          <NuxtImg
-            format="webp"
-            class="how-it-works__image how-it-works__image--main"
-            src="/images/home/working-1.webp"
-            alt=""
-            width="237"
-            height="397"
-            loading="lazy"
-          />
+        <!-- Pas d’aria-hidden sur le bloc : il contient le bouton pause de la vidéo -->
+        <div v-reveal="200" class="how-it-works__media">
+          <!-- « Laissez-vous conduire » : le trajet tel que le voit le passager -->
+          <div class="how-it-works__image how-it-works__image--main how-it-works__video">
+            <SharedAmbientVideo
+              src="/videos/trajet-passager.mp4"
+              poster="/images/home/trajet-passager.webp"
+              label="la vidéo filmée depuis la place passager"
+            />
+          </div>
+          <!-- « Arrivez en toute sérénité » : dépose devant l’aérogare d’Orly -->
           <NuxtImg
             format="webp"
             class="how-it-works__image how-it-works__image--secondary"
-            src="/images/home/working-2.webp"
+            src="/images/home/taxi-moto-orly-depose.webp"
             alt=""
-            width="237"
-            height="375"
+            width="480"
+            height="720"
+            sizes="205px"
             loading="lazy"
           />
           <!-- Billet de course : illustre l’aboutissement des trois étapes -->
-          <div v-if="ticket" class="ride-ticket">
+          <div v-if="ticket" class="ride-ticket" aria-hidden="true">
             <p class="ride-ticket__status">
               <v-icon icon="mdi-check-circle-outline" size="16" />
               Course confirmée
@@ -84,7 +86,7 @@ const ticket = computed(() => {
             <p class="ride-ticket__meta">
               <span>Forfait</span>
               <strong>{{ ticket.amount }}</strong>
-              <span>HT</span>
+              <span>TTC</span>
             </p>
             <p class="ride-ticket__mail">
               <v-icon icon="mdi-email-check-outline" size="14" />
@@ -159,7 +161,17 @@ const ticket = computed(() => {
   line-height: 1.7;
 }
 
-// 410 px : la photo principale (58 % de large) s'affiche à 238 px, la taille de son fichier (237 px)
+// Vidéo (480 × 600) affichée à 238 × 396 px : nette jusqu'à un écran ×2
+.how-it-works__video {
+  overflow: hidden;
+  // Le billet est posé en haut à droite : le bouton pause va en bas à gauche
+  --ambient-toggle-right: auto;
+
+  :deep(.ambient-video__toggle) {
+    left: 12px;
+  }
+}
+
 .how-it-works__media {
   position: relative;
   width: 100%;

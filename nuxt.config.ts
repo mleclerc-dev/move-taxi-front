@@ -1,9 +1,26 @@
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
+import { i18nTemplateTransform } from "./build/i18n-template-transform.mjs";
 
 const PURGE_VUETIFY_UTILITIES = fileURLToPath(new URL("./build/purge-vuetify-utilities.mjs", import.meta.url));
 
+// Origines de l'API autorisées par la CSP : production, et celle de l'environnement de build
+const API_ORIGINS = [
+  ...new Set(
+    ["https://admin.movetaxi.fr", process.env.NUXT_PUBLIC_API_BASE_URL]
+      .filter((url): url is string => Boolean(url))
+      .map((url) => new URL(url).origin)
+  ),
+];
+// Seul attribut de script autorisé : le gestionnaire d'erreur ajouté par @nuxt/image à chaque image
+const NUXT_IMAGE_HANDLER = createHash("sha256").update("this.setAttribute('data-error', 1)").digest("base64");
+
 export default defineNuxtConfig({
+  // En développement, le rechargement à chaud de Vite n'est pas compatible avec la CSP stricte
+  $development: {
+    security: { headers: { contentSecurityPolicy: false } },
+  },
   compatibilityDate: "2026-11-17",
   extends: ["./api"],
   app: {
@@ -25,16 +42,22 @@ export default defineNuxtConfig({
   routeRules: {
     "/account/**": { robots: false },
     "/auth/**": { robots: false },
+    "/en/account/**": { robots: false },
+    "/en/auth/**": { robots: false },
     // « Équipements » n'a pas de page propre : l'adresse renvoie vers la sécurité (évite une 404 indexable)
     "/equipments": { redirect: { to: "/equipments/security", statusCode: 301 } },
+    "/en/equipments": { redirect: { to: "/en/equipments/security", statusCode: 301 } },
     // Photos sources : cache navigateur long (les images optimisées /_ipx sont réglées dans image.ipx)
     "/images/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
+    // Vidéos d'ambiance (hero, galerie) : même cache long ; jamais mises en cache par le service worker (requêtes partielles)
+    "/videos/**": { headers: { "cache-control": "public, max-age=2592000, stale-while-revalidate=86400" } },
   },
   modules: [
     "@nuxt/fonts",
     "@vite-pwa/nuxt",
     "@nuxt/image",
     "nuxt-security",
+    "@nuxtjs/i18n",
     "@nuxtjs/robots",
     "@nuxtjs/sitemap",
     (_options, nuxt) => {
@@ -44,10 +67,54 @@ export default defineNuxtConfig({
       });
     },
   ],
+  hooks: {
+    // Le catalogue anglais n'est téléchargé que sur les pages anglaises
+    "build:manifest": (manifest) => {
+      for (const [key, chunk] of Object.entries(manifest)) {
+        if (key.endsWith("i18n/en.json")) {
+          chunk.prefetch = false;
+          chunk.preload = false;
+        }
+      }
+    },
+  },
+  i18n: {
+    // Français à la racine (URL déjà indexées), anglais sous /en ; aucune redirection selon le navigateur
+    strategy: "prefix_except_default",
+    defaultLocale: "fr",
+    baseUrl: "https://www.movetaxi.fr",
+    detectBrowserLanguage: false,
+    // Les textes sont gérés par app/i18n/en.json : le moteur de messages de vue-i18n n'est pas embarqué
+    bundle: { runtimeOnly: true, dropMessageCompiler: true, fullInstall: false, compositionOnly: true },
+    locales: [
+      { code: "fr", language: "fr-FR", name: "Français" },
+      { code: "en", language: "en", name: "English" },
+    ],
+  },
   security: {
     headers: {
-      // TODO : définir une CSP adaptée (Google Maps, Google Fonts, styles inline Vuetify)
-      contentSecurityPolicy: false,
+      // CSP stricte par nonce, selon la recommandation de Google pour Maps JavaScript API.
+      // Styles inline conservés : Vuetify et l'optimisation du CSS critique en dépendent.
+      contentSecurityPolicy: {
+        "default-src": ["'self'"],
+        "base-uri": ["'self'"],
+        "object-src": ["'none'"],
+        "form-action": ["'self'"],
+        "frame-ancestors": ["'self'"],
+        // 'unsafe-eval' et blob: figurent dans la politique officielle de Google pour Maps
+        "script-src": ["'nonce-{{nonce}}'", "'strict-dynamic'", "https:", "'unsafe-eval'", "blob:"],
+        "script-src-attr": ["'unsafe-hashes'", `'sha256-${NUXT_IMAGE_HANDLER}'`],
+        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        // Google Ads (après accord) : balise gtag.js, pixels de conversion et de remarketing
+        "img-src": ["'self'", "data:", "blob:", "https://*.googleapis.com", "https://*.gstatic.com", "*.google.com", "*.googleusercontent.com", "https://*.google.fr", "https://*.doubleclick.net", "https://www.googleadservices.com", "https://www.googletagmanager.com"],
+        "font-src": ["'self'", "https://fonts.gstatic.com"],
+        "connect-src": ["'self'", ...API_ORIGINS, "https://*.googleapis.com", "*.google.com", "https://*.gstatic.com", "https://*.google.fr", "https://*.doubleclick.net", "https://www.googleadservices.com", "https://www.googletagmanager.com", "data:", "blob:"],
+        "media-src": ["'self'"],
+        "frame-src": ["*.google.com", "https://*.doubleclick.net", "https://www.googletagmanager.com"],
+        "worker-src": ["'self'", "blob:"],
+        "manifest-src": ["'self'"],
+        "upgrade-insecure-requests": false,
+      },
       // Incompatible avec les ressources Google Maps chargées en cross-origin
       crossOriginEmbedderPolicy: false,
       // Le référent est nécessaire aux clés Google Maps restreintes par domaine
@@ -129,14 +196,45 @@ export default defineNuxtConfig({
     ipx: { maxAge: 2592000 },
   },
   sitemap: {
-    exclude: ["/account/**", "/auth/**"],
+    // Un seul fichier /sitemap.xml (adresse déjà déclarée), avec les versions française et anglaise
+    sitemaps: false,
+    exclude: ["/account/**", "/auth/**", "/en/account/**", "/en/auth/**"],
     // Pages de destination générées depuis les forfaits de l’administration (server/api/__sitemap__)
     sources: ["/api/__sitemap__/destinations"],
+    // Photos réelles des courses (Google Images, recherche locale) : fusionnées avec les pages du sitemap
+    urls: (() => {
+      const gallery = ["quai-notre-dame", "opera-garnier", "molitor", "quartier-madeleine", "invalides", "marais-aube"].map(
+        (name) => ({ loc: `/images/gallery/${name}.webp` })
+      );
+      return [
+        {
+          loc: "/",
+          _i18nTransform: true,
+          images: [
+            { loc: "/images/home/taxi-moto-aeroport-roissy-cdg.webp" },
+            { loc: "/images/home/taxi-moto-gare-de-l-est.webp" },
+            { loc: "/images/home/taxi-moto-quartier-affaires.webp" },
+            { loc: "/images/home/taxi-moto-orly-depose.webp" },
+          ],
+        },
+        { loc: "/about", _i18nTransform: true, images: gallery },
+        {
+          loc: "/pricing",
+          _i18nTransform: true,
+          images: ["aeroport-roissy-cdg-terminal-2", "aeroport-orly", "gare-de-l-est", "quartier-opera"].map((name) => ({
+            loc: `/images/pricing/${name}@2x.webp`,
+          })),
+        },
+        { loc: "/mise-a-disposition-taxi-moto", _i18nTransform: true, images: [{ loc: "/images/disposal/taxi-moto-attente-bureaux.webp" }] },
+      ];
+    })(),
   },
   vite: {
     vue: {
       template: {
         transformAssetUrls,
+        // Textes et liens passent par la langue de la page (cf. build/i18n-template-transform.mjs)
+        compilerOptions: { nodeTransforms: [i18nTemplateTransform] },
       },
     },
     ssr: {
@@ -151,6 +249,12 @@ export default defineNuxtConfig({
       verificationUrl: "/auth/verify-account",
       // Surchargé par NUXT_PUBLIC_GOOGLE_MAP_API_KEY
       googleMapApiKey: "",
+      // Bouton « Continuer avec Google » : NUXT_PUBLIC_GOOGLE_LOGIN=true une fois les identifiants OAuth configurés dans l'API
+      googleLogin: false,
+      // Balise Google Ads : NUXT_PUBLIC_GOOGLE_ADS_ID (« AW-… ») et NUXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL
+      // (libellé de la conversion « réservation »). Vides : aucune balise chargée, aucun choix proposé.
+      googleAdsId: "",
+      googleAdsConversionLabel: "",
     },
   },
   postcss: {

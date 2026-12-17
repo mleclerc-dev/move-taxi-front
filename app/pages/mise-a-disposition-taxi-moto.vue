@@ -8,10 +8,8 @@ const { durationScale, amountForHours, durationRange } = usePriceHighlights();
 const { booking } = useBooking();
 const router = useRouter();
 
-const VAT_RATE = 0.1;
 const SITE_URL = "https://www.movetaxi.fr";
 const PAGE_URL = `${SITE_URL}/mise-a-disposition-taxi-moto`;
-const ttc = (amount: number) => Math.round(amount * (1 + VAT_RATE) * 100) / 100;
 
 const firstHour = computed(() => durationScale.value[0] ?? null);
 const halfDay = computed(() => amountForHours(4));
@@ -21,15 +19,23 @@ const extraHour = computed(() => Number(prices.value?.setting_prices?.additional
 // Titre et description avec les prix TTC réels (formule de l’audit)
 const seoTitle = computed(() =>
   firstHour.value
-    ? `Mise à disposition taxi moto : dès ${formatEuros(ttc(firstHour.value.amount))} TTC l’heure`
+    ? // ≤ 65 caractères avec la marque : non tronqué dans les résultats Google
+      `Mise à disposition taxi moto dès ${formatEuros(firstHour.value.amount)} TTC/h`
     : "Mise à disposition d’un taxi moto à Paris"
 );
 const seoDescription = computed(() => {
   const parts = [
-    halfDay.value ? `à la demi-journée (${formatEuros(ttc(halfDay.value))})` : "",
-    fullDay.value ? `à la journée (${formatEuros(ttc(fullDay.value))})` : "",
+    halfDay.value ? `à la demi-journée (${formatEuros(halfDay.value)})` : "",
+    fullDay.value ? `à la journée (${formatEuros(fullDay.value)})` : "",
   ].filter(Boolean);
-  return `Un chauffeur et sa moto à l’heure${parts.length ? `, ${parts.join(" ou ")} TTC` : ""}, à Paris et en Île-de-France. Prix affiché avant de réserver.`;
+  // 140–160 caractères : durée réservable (ou forfaits demi-journée / journée) et usages concrets
+  const range =
+    durationRange.value && durationRange.value.max > durationRange.value.min
+      ? `, de ${durationRange.value.min} à ${durationRange.value.max} heures`
+      : "";
+  return parts.length
+    ? `Un chauffeur et sa Honda Goldwing à l’heure, ${parts.join(" ou ")} TTC, à Paris et en Île-de-France. Prix affiché avant de réserver.`
+    : `Un chauffeur et sa Honda Goldwing à vos côtés${range} : rendez-vous, tournées, journées chargées à Paris et en Île-de-France. Prix connu à la réservation.`;
 });
 
 useSeoMeta({
@@ -52,25 +58,29 @@ const heroRows = computed(() =>
     { hours: 8, label: "Journée · 8 h", amount: fullDay.value },
   ]
     .filter((row) => row.amount)
-    .map((row) => ({ label: row.label, detail: `${formatEuros(row.amount!)} HT`, value: formatEuros(ttc(row.amount!)) }))
+    .map((row) => ({ label: row.label, value: formatEuros(row.amount!) }))
 );
 
-// Barème complet : HT, TTC et prix ramené à l’heure
+// Barème complet : prix TTC et prix ramené à l’heure
 const scale = computed(() =>
   durationScale.value.map((row) => ({
     hours: row.hours,
     label: row.hours === 4 ? "Demi-journée" : row.hours === 8 ? "Journée" : "",
-    ht: formatEuros(row.amount),
-    ttc: formatEuros(ttc(row.amount)),
-    hourly: formatEuros(ttc(Math.round((row.amount / row.hours) * 100) / 100)),
+    price: formatEuros(row.amount),
+    hourly: formatEuros(Math.round((row.amount / row.hours) * 100) / 100),
   }))
 );
 
 const faq = computed(() => [
   {
+    question: "Qu’est-ce que la mise à disposition d’un taxi moto ?",
+    answer:
+      "C’est la réservation d’un chauffeur et de sa moto pour une durée, plutôt que pour un trajet. Pendant tout ce temps, votre chauffeur vous emmène où vous voulez, vous attend pendant vos rendez-vous et repart avec vous dès que vous êtes prêt.",
+  },
+  {
     question: "Combien coûte la mise à disposition d’un taxi moto ?",
     answer: firstHour.value
-      ? `À partir de ${formatEuros(firstHour.value.amount)} HT (${formatEuros(ttc(firstHour.value.amount))} TTC) pour ${firstHour.value.hours} heure${halfDay.value ? `, ${formatEuros(halfDay.value)} HT pour une demi-journée de 4 heures` : ""}${fullDay.value ? ` et ${formatEuros(fullDay.value)} HT pour une journée de 8 heures` : ""}. Le montant exact s’affiche avant de confirmer la réservation.`
+      ? `À partir de ${formatEuros(firstHour.value.amount)} TTC pour ${firstHour.value.hours} heure${halfDay.value ? `, ${formatEuros(halfDay.value)} TTC pour une demi-journée de 4 heures` : ""}${fullDay.value ? ` et ${formatEuros(fullDay.value)} TTC pour une journée de 8 heures` : ""}. Le montant exact s’affiche avant de confirmer la réservation.`
       : "Le prix dépend de la durée réservée ; il s’affiche avant de confirmer.",
   },
   {
@@ -80,8 +90,23 @@ const faq = computed(() => [
   {
     question: "Et si mon programme dure plus longtemps que prévu ?",
     answer: extraHour.value
-      ? `Chaque heure supplémentaire est facturée ${formatEuros(extraHour.value)} HT (${formatEuros(ttc(extraHour.value))} TTC).`
+      ? `Chaque heure supplémentaire est facturée ${formatEuros(extraHour.value)} TTC.`
       : "Prévenez votre chauffeur : la durée peut être prolongée.",
+  },
+  {
+    question: "Que comprend le tarif ?",
+    answer:
+      "Le chauffeur, la moto et tous les trajets effectués pendant la durée réservée, ainsi que l’équipement du passager : casque homologué avec intercom, veste, gants, gilet airbag et protection contre la pluie. Le montant s’affiche avant de confirmer, majorations éventuelles comprises.",
+  },
+  {
+    question: "Pour quels déplacements la réserver ?",
+    answer:
+      "Pour enchaîner plusieurs rendez-vous dans la journée, visiter différents sites d’Île-de-France, rejoindre un salon puis un dîner, ou quitter une réunion sans en connaître l’heure de fin. Dès que vous avez plus d’un trajet à faire, la mise à disposition évite de réserver chaque course séparément.",
+  },
+  {
+    question: "Comment payer une mise à disposition ?",
+    answer:
+      "Par carte sur place ou en espèces. Les entreprises qui souscrivent à l’offre Business peuvent régler par virement.",
   },
   {
     question: "Où la mise à disposition est-elle possible ?",
@@ -89,7 +114,7 @@ const faq = computed(() => [
   },
   {
     question: "Puis-je annuler ma réservation ?",
-    answer: "Oui, l’annulation est gratuite jusqu’à 24 heures avant la prise en charge.",
+    answer: "Oui, l’annulation est gratuite jusqu’à 1 heure avant la prise en charge.",
   },
 ]);
 
@@ -119,8 +144,8 @@ useHead({
                 "@type": "Offer",
                 name: `Mise à disposition ${row.hours} h`,
                 priceCurrency: "EUR",
-                price: ttc(row.amount),
-                priceSpecification: { "@type": "PriceSpecification", price: ttc(row.amount), priceCurrency: "EUR", valueAddedTaxIncluded: true },
+                price: row.amount,
+                priceSpecification: { "@type": "PriceSpecification", price: row.amount, priceCurrency: "EUR", valueAddedTaxIncluded: true },
               })),
             },
             {
@@ -157,7 +182,7 @@ useHead({
         eyebrow="Tarifs TTC"
         title="Formules les plus demandées"
         :rows="heroRows"
-        note="TVA 10 % · majorations non cumulables"
+        note="TVA 10 % incluse · majorations non cumulables"
         :link="{ to: '/booking', label: 'Estimer ma mise à disposition' }"
       />
     </template>
@@ -173,7 +198,7 @@ useHead({
         <h2 class="title">Le prix selon la durée</h2>
         <p class="lead">
           Plus la durée est longue, plus l’heure revient moins cher.
-          <template v-if="extraHour">Au-delà de la durée réservée, l’heure supplémentaire est à {{ formatEuros(extraHour) }} HT.</template>
+          <template v-if="extraHour">Au-delà de la durée réservée, l’heure supplémentaire est à {{ formatEuros(extraHour) }} TTC.</template>
         </p>
       </div>
       <table v-reveal="100" class="scale-table">
@@ -181,8 +206,7 @@ useHead({
         <thead>
           <tr>
             <th scope="col">Durée</th>
-            <th scope="col">Hors taxes</th>
-            <th scope="col">TTC</th>
+            <th scope="col">Prix TTC</th>
             <th scope="col">Soit, par heure</th>
           </tr>
         </thead>
@@ -192,8 +216,7 @@ useHead({
               {{ row.hours }}&nbsp;h
               <span v-if="row.label" class="scale-table__badge">{{ row.label }}</span>
             </th>
-            <td>{{ row.ht }}</td>
-            <td><strong>{{ row.ttc }}</strong></td>
+            <td><strong>{{ row.price }}</strong></td>
             <td>{{ row.hourly }}</td>
           </tr>
         </tbody>
@@ -208,9 +231,22 @@ useHead({
   <!-- FAQ locale -->
   <section class="section disposal-faq">
     <v-container class="disposal-faq__grid">
-      <div v-reveal>
+      <div v-reveal class="disposal-faq__aside">
         <p class="eyebrow">Questions fréquentes</p>
         <h2 class="title">Mise à disposition</h2>
+        <!-- Ordinateur seulement : remplit la colonne de gauche sans rallonger la page sur mobile -->
+        <figure class="disposal-faq__figure">
+          <NuxtImg
+            src="/images/disposal/taxi-moto-attente-bureaux.webp"
+            alt="Goldwing Move Taxi Moto garée devant des bureaux, en fin de journée"
+            format="webp"
+            width="600"
+            height="800"
+            sizes="300px"
+            loading="lazy"
+          />
+          <figcaption>Votre chauffeur patiente pendant vos rendez-vous.</figcaption>
+        </figure>
       </div>
       <div>
         <details v-for="item in faq" :key="item.question" class="disposal-faq__item">
@@ -293,13 +329,6 @@ useHead({
     }
   }
 
-  // Mobile : durée, TTC et prix à l’heure (le hors taxes reste sur ordinateur)
-  @media (max-width: 599.98px) {
-    th:nth-child(2),
-    td:nth-child(2) {
-      display: none;
-    }
-  }
 }
 
 .scale-table__badge {
@@ -309,7 +338,7 @@ useHead({
   border-radius: 999px;
   background: var(--color-brand);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
   vertical-align: 2px;
@@ -334,6 +363,34 @@ useHead({
     grid-template-columns: minmax(0, 0.75fr) minmax(0, 2.25fr);
     gap: var(--space-8);
     align-items: start;
+  }
+}
+
+.disposal-faq__figure {
+  display: none;
+
+  @media (min-width: 1024px) {
+    display: block;
+    margin-top: var(--space-4);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  figcaption {
+    margin-top: 12px;
+    max-width: 30ch;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
   }
 }
 

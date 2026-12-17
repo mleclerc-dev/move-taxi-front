@@ -17,7 +17,7 @@ definePageMeta({
   <SharedSectionSupport
     ><template #title>
       Vous ne trouvez pas votre réponse&nbsp;?<br />
-      Appelez-nous
+      Contactez-nous
     </template></SharedSectionSupport
   >
 </template>

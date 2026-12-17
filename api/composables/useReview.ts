@@ -1,19 +1,20 @@
 import type { ReviewCollection } from "../models/Review";
 
 export const useReview = () => {
-  const { reviewService } = useApi();
+  // Lus via le serveur du site (cache de 5 minutes) : appel interne pendant le rendu serveur
+  const requestFetch = useRequestFetch();
 
   const reviews = useState<ReviewCollection>("review", () => ({ data: [], average_rating: null }));
 
   const fetchReviews = async () => {
-    reviews.value = await reviewService.fetchReviews();
+    reviews.value = await requestFetch<ReviewCollection>("/api/site-reviews");
   };
 
-  // Note affichée sur le site : celle de la fiche Google (l'ensemble des avis) si elle est synchronisée,
-  // sinon la moyenne des avis publiés dans l'administration
+  // Note affichée sur le site : toujours celle de la fiche Google (l'ensemble des avis),
+  // synchronisée si possible, sinon la dernière valeur connue (GOOGLE_BUSINESS)
   const ratingSummary = computed(() => {
-    const google = reviews.value?.google;
-    const formatted = (value: number) => value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const google = reviews.value?.google ?? { rating: GOOGLE_BUSINESS.rating, count: GOOGLE_BUSINESS.reviewCount, url: GOOGLE_BUSINESS.mapsUrl };
+    const formatted = (value: number) => value.toLocaleString(useNuxtApp().$isEnglish ? "en-GB" : "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
     if (google && google.count > 0) {
       return { value: google.rating, average: formatted(google.rating), count: google.count, source: "google" as const, url: google.url };

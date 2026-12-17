@@ -66,6 +66,10 @@ const copyPhone = async () => {
               <v-icon icon="mdi-instagram" size="22" aria-hidden="true" />
             </a>
           </div>
+          <!-- Installation de l'application : seulement si le navigateur le permet (ou iPhone / iPad) -->
+          <ClientOnly>
+            <SharedInstallApp variant="link" class="site-footer__install" />
+          </ClientOnly>
         </div>
 
         <nav v-for="column in columns" :key="column.title" :aria-label="column.title" class="site-footer__column">
@@ -89,7 +93,6 @@ const copyPhone = async () => {
               </button>
               <span class="site-footer__sr-status" role="status">{{ phoneCopied ? "Numéro copié dans le presse-papiers" : "" }}</span>
             </li>
-            <li>Du lundi au samedi<br />de 7h00 à 20h00</li>
           </ul>
         </div>
       </div>
@@ -170,8 +173,13 @@ const copyPhone = async () => {
   display: grid;
   gap: var(--space-6);
 
-  @media (min-width: 840px) {
-    grid-template-columns: 1.4fr repeat(3, 1fr);
+  // Colonnes de liens deux par deux sur tablette, toutes alignées sur ordinateur
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -184,6 +192,10 @@ const copyPhone = async () => {
   margin-top: var(--space-2);
   max-width: 30ch;
   line-height: 1.7;
+}
+
+.site-footer__install {
+  margin-top: var(--space-2);
 }
 
 .site-footer__social {
@@ -273,6 +285,8 @@ const copyPhone = async () => {
 .site-footer__bottom {
   display: flex;
   flex-wrap: wrap;
+  // Copyright aligné sur la ligne des liens légaux (zones tactiles de 44 px)
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   margin-top: var(--space-8);

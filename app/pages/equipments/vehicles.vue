@@ -21,6 +21,34 @@ const heroRows = [
   { label: "Enceintes passager", detail: "Une qualité audio de premier ordre" },
   { label: "Jupe de protection", detail: "Contre la pluie, le vent et les débris de la route" },
 ];
+
+// FAQ véhicules : confort et capacité de la Honda Goldwing, tels que présentés sur le site
+const vehiclesFaq = [
+  {
+    question: "Pourquoi une Honda Goldwing ?",
+    answer:
+      "C’est une moto de grand tourisme pensée pour le passager : selle large et ergonomique, carénage et pare-brise réglable qui limitent le vent et le bruit, et une grande stabilité grâce à son moteur six cylindres à plat de 1 833 cm³. Le trajet est plus confortable que sur un scooter ou une moto classique.",
+  },
+  {
+    question: "Combien de passagers par moto ?",
+    answer: "Un seul passager, installé à l’arrière, derrière le chauffeur.",
+  },
+  {
+    question: "Où ranger mon bagage ?",
+    answer:
+      "Dans les coffres de la Goldwing : un bagage cabine d’environ 10 kg et un petit sac ou une mallette d’ordinateur voyagent avec vous. Pour une valise plus volumineuse, appelez-nous avant de réserver.",
+  },
+  {
+    question: "Puis-je écouter de la musique pendant le trajet ?",
+    answer:
+      "Oui : la Goldwing dispose d’enceintes pour le passager, et l’intercom du casque vous permet aussi de parler avec votre chauffeur.",
+  },
+  {
+    question: "La moto est-elle adaptée aux longs trajets ?",
+    answer:
+      "Oui. La selle ergonomique soutient le passager même sur les trajets vers les aéroports, et le carénage protège du vent. Pour une journée de rendez-vous, la mise à disposition vous garde la même moto et le même chauffeur.",
+  },
+];
 </script>
 
 <template>
@@ -41,10 +69,9 @@ const heroRows = [
     </template>
   </SharedPageHero>
   <EquipmentsVehicles />
+  <EquipmentsOurService />
   <HomeStatement />
-  <SharedSectionMoveProposal
-    title="Nos services"
-  ></SharedSectionMoveProposal>
+  <SharedSectionPageFaq title="Nos Honda Goldwing" :items="vehiclesFaq" sand />
   <SharedSectionSupport>
     <template #title>
       Vous avez des questions sur nos services&nbsp;?

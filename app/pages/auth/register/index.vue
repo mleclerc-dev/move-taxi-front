@@ -51,6 +51,7 @@ const submit = async () => {
           <v-card-title><h1 class="card-heading">Création du compte</h1></v-card-title>
           <hr class="mt-2 mb-4 mx-4" />
           <v-card-text>
+            <SharedAuthGoogleButton />
             <v-form @submit.prevent="submit()" class="py-2">
               <v-row>
                 <v-col cols="12" lg="6">

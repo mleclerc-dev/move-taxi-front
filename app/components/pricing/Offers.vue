@@ -16,7 +16,6 @@ type Offer = {
   amount: number;
   from?: string;
   to?: string;
-  bidirectional?: boolean;
   hours?: number;
   badge?: string;
   hourly?: number;
@@ -29,9 +28,8 @@ const toFixedRaceOffers = (races: any[] | undefined): Offer[] =>
     amount: Number(race.amount),
     from: race.from_location,
     to: race.to_location,
-    bidirectional: Boolean(race.bidirectional),
     // Page dédiée au forfait (/taxi-moto-…) : détail des prix, déroulé, FAQ
-    path: destinationPath(race),
+    path: racePagePath(race) ?? "/booking",
   }));
 
 const DURATION_BADGES: Record<number, string> = { 4: "Demi-journée", 8: "Journée" };
@@ -62,8 +60,8 @@ const sections = computed(() =>
       title: "Taxi moto vers les aéroports",
       text: "Un trajet sûr et fiable vers l’aéroport, avec un forfait connu à l’avance.",
       images: [
-        { src: "/images/pricing/airport-1.webp", alt: "Terminal 1 de l’aéroport Roissy-Charles de Gaulle" },
-        { src: "/images/pricing/airport-2.webp", alt: "Aérogare et tour de contrôle de l’aéroport d’Orly" },
+        { src: "/images/pricing/aeroport-roissy-cdg-terminal-2.webp", retina: "/images/pricing/aeroport-roissy-cdg-terminal-2@2x.webp", alt: "Taxi moto Move devant le terminal 2 de Roissy-Charles de Gaulle" },
+        { src: "/images/pricing/aeroport-orly.webp", retina: "/images/pricing/aeroport-orly@2x.webp", alt: "Taxis motos Move à la dépose de l’aéroport d’Orly" },
         { src: "/images/pricing/airport-3.webp", alt: "Musée de l’Air et de l’Espace, aéroport du Bourget" },
       ],
       offers: toFixedRaceOffers(prices.value?.airport_prices),
@@ -75,7 +73,7 @@ const sections = computed(() =>
       title: "Taxi moto vers les gares",
       text: "Un transport sécurisé et ponctuel jusqu’à votre gare de départ.",
       images: [
-        { src: "/images/pricing/train-station-1.webp", alt: "Façade de la gare du Nord" },
+        { src: "/images/pricing/gare-de-l-est.webp", retina: "/images/pricing/gare-de-l-est@2x.webp", alt: "Taxi moto Move devant la gare de l’Est" },
         { src: "/images/pricing/train-station-2.webp", alt: "Gare de Lyon et sa tour de l’horloge" },
         { src: "/images/pricing/train-station-3.webp", alt: "Quartier Montparnasse et sa tour" },
       ],
@@ -89,7 +87,7 @@ const sections = computed(() =>
       text: "Un chauffeur à votre disposition. Tarifs valables sur les 2 premières couronnes.",
       images: [
         { src: "/images/pricing/disposal-1.webp", alt: "Taxi moto place de l’Étoile" },
-        { src: "/images/pricing/disposal-2.webp", alt: "Taxi moto sur les pavés parisiens" },
+        { src: "/images/pricing/quartier-opera.webp", retina: "/images/pricing/quartier-opera@2x.webp", alt: "Taxi moto Move face à l’Opéra Garnier" },
         { src: "/images/pricing/disposal-3.webp", alt: "Taxi moto sur un pont parisien" },
       ],
       offers: disposalOffers.value,
@@ -114,6 +112,7 @@ const ANCHOR_LABELS: Record<string, string> = {
 
 const anchors = computed(() => [
   ...sections.value.map((section) => ({ id: section.id, label: ANCHOR_LABELS[section.id] ?? section.eyebrow })),
+  { id: "exemples", label: "Exemples de trajets" },
   { id: "informations", label: "Informations utiles" },
 ]);
 
@@ -141,7 +140,7 @@ onMounted(() => nextTick(observeAnchors));
 watch(anchors, () => nextTick(observeAnchors));
 onBeforeUnmount(() => anchorObserver?.disconnect());
 
-// Données structurées : catalogue des offres réelles (prix HT, TVA ajoutée au devis)
+// Données structurées : catalogue des offres réelles (prix TTC)
 useHead({
   script: [
     {
@@ -167,7 +166,7 @@ useHead({
                 "@type": "PriceSpecification",
                 minPrice: offer.amount,
                 priceCurrency: "EUR",
-                valueAddedTaxIncluded: false,
+                valueAddedTaxIncluded: true,
               },
               offeredBy: { "@id": "https://www.movetaxi.fr/#organization" },
             }))
@@ -218,12 +217,14 @@ useHead({
       <!-- Carte des tarifs : bandeau photo, puis une ligne par forfait ou une tuile par durée -->
       <div v-reveal="100" class="fare-panel">
         <!-- Trois vignettes au format natif des photos (416 × 257) : ni recadrage ni agrandissement,
-             fichiers servis tels quels (déjà en WebP, pas de seconde compression) -->
+             fichiers servis tels quels (déjà en WebP, pas de seconde compression) ;
+             les photos Move ont en plus une version ×2 pour les écrans haute densité -->
         <div class="fare-panel__media">
           <img
             v-for="image in section.images"
             :key="image.src"
             :src="image.src"
+            :srcset="image.retina ? `${image.src} 1x, ${image.retina} 2x` : undefined"
             :alt="image.alt"
             width="416"
             height="257"
@@ -233,7 +234,7 @@ useHead({
         </div>
         <ul v-if="section.kind === 'routes'" class="fare-board" :aria-label="`Forfaits ${section.eyebrow}`">
           <li v-for="(offer, index) in section.offers" :key="offer.title" :style="{ '--row': index }">
-            <NuxtLink :to="offer.path!" class="fare-row">
+            <NuxtLink :to="offer.path!" class="fare-row" :class="{ 'fare-row--station': section.id === 'train-station' }">
             <!-- Mini-itinéraire vertical : départ (anneau doré), arrivée (point bordeaux), reliés en pointillé -->
             <span class="fare-row__route">
               <span class="fare-row__stop fare-row__stop--from">
@@ -241,15 +242,14 @@ useHead({
                 {{ offer.from }}
               </span>
               <span class="fare-row__stop fare-row__stop--to">
-                <span class="d-sr-only">{{ offer.bidirectional ? "à, et inversement," : "à" }}</span>
+                <span class="d-sr-only">{{ "à" }}</span>
                 {{ offer.to }}
-                <span v-if="offer.bidirectional" class="fare-row__both" aria-hidden="true">Dans les deux sens</span>
               </span>
             </span>
             <span class="fare-row__price">
               <span class="fare-row__label">Forfait</span>
               <span class="fare-row__amount">{{ euros(offer.amount) }}</span>
-              <span class="fare-row__tax">HT</span>
+              <span class="fare-row__tax">TTC</span>
               <v-icon class="fare-row__go" icon="mdi-arrow-right" size="18" aria-hidden="true" />
             </span>
             </NuxtLink>
@@ -267,7 +267,7 @@ useHead({
           >
             <span v-if="offer.badge" class="fare-tile__badge">{{ offer.badge }}</span>
             <span class="fare-tile__hours">{{ offer.hours }}&nbsp;h</span>
-            <span class="fare-tile__amount">{{ euros(offer.amount) }} <span class="fare-tile__tax">HT</span></span>
+            <span class="fare-tile__amount">{{ euros(offer.amount) }} <span class="fare-tile__tax">TTC</span></span>
             <span v-if="offer.hourly" class="fare-tile__hourly">soit {{ euros(Math.round(offer.hourly * 100) / 100) }}/h</span>
             <span v-else class="fare-tile__hourly">tarif de base</span>
           </li>
@@ -328,6 +328,27 @@ useHead({
 
   &:hover {
     color: var(--color-brand);
+  }
+}
+
+// Ordinateur : barre plus présente, onglets répartis sur toute la largeur du contenu
+@media (min-width: 840px) {
+  .pricing-anchors__inner {
+    gap: var(--space-2);
+    padding-block: 10px;
+  }
+
+  .pricing-anchors__link {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 52px;
+    font-size: 16px;
+    gap: 10px;
+
+    &::before {
+      width: 8px;
+      height: 8px;
+    }
   }
 }
 
@@ -505,19 +526,41 @@ useHead({
   }
 }
 
-.fare-row__both {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  vertical-align: 3px;
-  color: var(--color-accent-strong);
+
+// Gares : le nom de la gare passe en avant, la destination en petites capitales
+.fare-row--station {
+  .fare-row__stop--from {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 28px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text);
+
+    &::before {
+      top: 9px;
+    }
+
+    &::after {
+      top: 20px;
+      bottom: -10px;
+    }
+  }
+
+  .fare-row__stop--to {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+
+    &::before {
+      top: 4px;
+    }
+  }
 }
 
 .fare-row__price {
@@ -592,7 +635,7 @@ useHead({
   border-radius: 999px;
   background: var(--color-brand);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.04em;
 }
@@ -614,7 +657,7 @@ useHead({
 
 .fare-tile__tax {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
 }

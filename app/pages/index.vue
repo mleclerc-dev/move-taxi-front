@@ -8,6 +8,25 @@ useSeoMeta({
   ogDescription: "Move Taxi Moto, votre taxi moto à Paris et en Île-de-France : trajets vers les aéroports et les gares, mise à disposition, tarifs connus dès la réservation.",
 });
 
+// Image LCP du hero, une par format :
+// - téléphone : photo de repli (rue du Marais au petit matin), sans vidéo pour ménager le forfait data ;
+// - tablette et ordinateur : première image de la vidéo, à sa taille native, servie telle quelle.
+// Chaque format ne précharge que sa propre image.
+const img = useImage();
+const HERO_PHONE = "(max-width: 599.98px)";
+const HERO_TABLET = "(min-width: 600px) and (max-width: 1023.98px)";
+// Sous le voile sombre, 828 px suffisent même sur écran ×3 (source légèrement lissée : ~80–110 Ko)
+const heroPhoneSet = [640, 828]
+  .map((width) => `${img("/images/home/hero-marais-haut.webp", { width, format: "webp", quality: 60 })} ${width}w`)
+  .join(", ");
+useHead({
+  link: [
+    { rel: "preload", as: "image", type: "image/webp", imagesrcset: heroPhoneSet, imagesizes: "100vw", media: HERO_PHONE, fetchpriority: "high" },
+    { rel: "preload", as: "image", type: "image/webp", href: "/images/home/hero-trajet-haut.webp", media: HERO_TABLET, fetchpriority: "high" },
+    { rel: "preload", as: "image", type: "image/webp", href: "/images/home/hero-trajet-large.webp", media: "(min-width: 1024px)", fetchpriority: "high" },
+  ],
+});
+
 // Note réelle affichée dans le hero : fiche Google si synchronisée, sinon avis publiés
 const { ratingSummary: rating } = useReview();
 
@@ -28,28 +47,38 @@ onBeforeUnmount(() => heroObserver?.disconnect());
 
 const highlights = [
   { icon: "mdi-tag-check-outline", label: "Prix connu dès la commande" },
-  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 24 h avant" },
+  { icon: "mdi-calendar-remove-outline", label: "Annulation gratuite jusqu’à 1 h avant" },
   { icon: "mdi-shield-check-outline", label: "Casque et équipements de sécurité fournis" },
 ];
 </script>
 
 <template>
   <section ref="hero" class="hero">
-    <div class="hero__media" aria-hidden="true">
-      <!-- Image LCP : préchargée, prioritaire, WebP à la taille de l’écran.
-           Photo 1512 × 902 : assez haute pour couvrir le hero sans être agrandie (l’ancienne,
-           1512 × 528, était étirée ×1,8 sur ordinateur et ×2,9 sur mobile, d’où la pixellisation).
-           Sur mobile, elle ne couvre que le haut du hero (≈ 640 px), d’où une largeur utile de ~1 080 px. -->
-      <NuxtPicture
-        src="/images/auth/banner.webp"
-        alt=""
-        sizes="xs:1080px sm:1080px md:1080px lg:100vw xl:100vw"
-        format="webp"
-        legacy-format="webp"
-        preload
-        loading="eager"
-        fetchpriority="high"
-        :img-attrs="{ class: 'hero__image' }"
+    <!-- Pas d’aria-hidden sur le bloc : il contient le bouton pause de la vidéo (la photo a un alt vide) -->
+    <div class="hero__media">
+      <picture>
+        <source :media="HERO_PHONE" :srcset="heroPhoneSet" sizes="100vw" type="image/webp" width="828" height="1380" />
+        <source :media="HERO_TABLET" srcset="/images/home/hero-trajet-haut.webp" type="image/webp" width="720" height="900" />
+        <img
+          class="hero__image"
+          src="/images/home/hero-trajet-large.webp"
+          alt=""
+          width="1280"
+          height="720"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </picture>
+      <!-- Trajet filmé à la caméra 360° (la moto se faufile dans la circulation) : fondu par-dessus sa première image.
+           À partir de la tablette seulement ; AV1 en 1600 px si le navigateur le lit, H.264 en 1280 px sinon, version verticale sur tablette.
+           Images très détaillées (caméra 360°, mouvement continu) : compression modérée, sinon la route se pixelise. -->
+      <SharedAmbientVideo
+        class="hero__video"
+        :min-width="600"
+        src="/videos/hero-trajet-large.mp4"
+        av1-src="/videos/hero-trajet-large.av1.mp4"
+        mobile-src="/videos/hero-trajet-haut.mp4"
+        label="la vidéo d’un trajet dans Paris"
       />
     </div>
     <v-container class="hero__inner">
@@ -82,14 +111,14 @@ const highlights = [
         >
           <span class="hero__google" aria-hidden="true"><img src="/images/icons/google.svg" alt="" width="16" height="16" /></span>
           <span class="hero__stars" aria-hidden="true">★★★★★</span>
-          <span><strong>{{ rating.average }}/5</strong> · {{ rating.count }} avis {{ rating.source === "google" ? "Google" : "clients" }}</span>
+          <span><strong>{{ rating.average }}/5</strong> · {{ rating.count }} {{ rating.source === "google" ? "avis Google" : "avis clients" }}</span>
           <span class="hero__rating-link">Voir les avis</span>
           <span class="d-sr-only">sur Google (nouvel onglet)</span>
         </a>
         <div class="hero__actions">
           <v-btn to="/pricing" class="btn btn-light" variant="text">Voir les tarifs</v-btn>
-          <a class="hero__phone" href="tel:+33681937825">
-            <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
+          <a class="hero__phone" href="https://wa.me/33681937825" target="_blank" rel="noopener noreferrer" aria-label="Écrire sur WhatsApp au 06 81 93 78 25">
+            <v-icon icon="mdi-whatsapp" size="18" aria-hidden="true" />
             06 81 93 78 25
           </a>
         </div>
@@ -101,13 +130,15 @@ const highlights = [
   </section>
 
   <HomeDestinations />
+  <HomeTagline />
+  <SharedSectionReviews />
   <SharedSectionMoveProposal title="Nos services" />
   <HomeServices />
   <HomeStatement />
   <HomeSteps />
-  <SharedSectionReviews />
+  <!-- Contenu de fond (prix, sécurité, réservation) : répond aux recherches « taxi moto Paris » -->
+  <HomeGuide />
   <HomeCoverage />
-  <SharedSectionQuestions structured-data />
   <SharedSectionSupport>
     <template #title>Une question avant de réserver&nbsp;?</template>
   </SharedSectionSupport>
@@ -154,9 +185,33 @@ const highlights = [
     height: min(100%, 640px);
   }
 
+  // Le voile passe au-dessus de la vidéo, pas le bouton pause (cf. .hero__video)
+  &::after {
+    z-index: 1;
+    pointer-events: none;
+  }
+
   @media (min-width: 1024px) {
     &::after {
-      background: linear-gradient(90deg, rgba(22, 19, 15, 0.78) 0%, rgba(22, 19, 15, 0.45) 45%, rgba(22, 19, 15, 0.08) 100%);
+      // Vidéo plus lumineuse et animée qu'une photo : voile renforcé à gauche (texte) et en haut (menu blanc)
+      background:
+        linear-gradient(180deg, rgba(22, 19, 15, 0.5) 0%, rgba(22, 19, 15, 0) 26%),
+        linear-gradient(90deg, rgba(22, 19, 15, 0.82) 0%, rgba(22, 19, 15, 0.5) 45%, rgba(22, 19, 15, 0.16) 100%);
+    }
+  }
+
+  // Bouton pause au-dessus du voile ; sur mobile, en haut à droite (le bas de la photo est couvert par le texte)
+  .hero__video {
+    --ambient-toggle-right: 16px;
+    --ambient-toggle-bottom: 16px;
+
+    :deep(.ambient-video__toggle) {
+      z-index: 2;
+    }
+
+    @media (max-width: 1023.98px) {
+      --ambient-toggle-top: 88px;
+      --ambient-toggle-bottom: auto;
     }
   }
 
@@ -276,6 +331,13 @@ const highlights = [
 }
 
 .hero__inner {
+  // Les zones vides du conteneur laissent passer les clics vers le bouton pause de la vidéo
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
   display: grid;
   gap: var(--space-6);
   align-items: center;

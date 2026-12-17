@@ -43,6 +43,7 @@ watch(
           <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
           {{ PHONE_LABEL }}
         </a>
+        <LayoutsLanguageSwitch />
         <v-btn to="/booking" class="btn btn-primary" flat>Réserver</v-btn>
         <v-menu location="bottom end" offset="12">
           <template #activator="{ props }">
@@ -86,6 +87,7 @@ watch(
         {{ PHONE_LABEL }}
       </a>
       <v-btn to="/booking" class="btn btn-primary" flat block>Réserver une course</v-btn>
+      <LayoutsLanguageSwitch />
       <v-btn class="btn" variant="text" block prepend-icon="mdi-logout" @click="logout()">Déconnexion</v-btn>
     </div>
   </v-navigation-drawer>

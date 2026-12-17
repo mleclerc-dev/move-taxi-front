@@ -10,18 +10,24 @@ const router = useRouter();
 const useCases = computed(() => [
   {
     icon: "mdi-timer-sand",
+    image: "/images/operation/attente-entree.webp",
+    alt: "Goldwing Move Taxi Moto garée devant l’entrée d’un immeuble, prête à repartir",
     title: "Une moto pour une heure ou plus",
     text: "Vous devez quitter une réunion rapidement sans en connaître l’heure de fin\u00A0? Votre taxi moto vous attend le temps nécessaire et reste disponible dès que vous en avez besoin.",
     formula: { label: "1\u00A0heure", amount: amountForHours(1) },
   },
   {
     icon: "mdi-map-marker-path",
+    image: "/images/operation/plusieurs-sites.webp",
+    alt: "Taxi moto Move au pied d’un immeuble de bureaux contemporain",
     title: "Plutôt que de réserver un trajet",
     text: "Idéal pour des tournées vers différents sites d’Île-de-France ou une journée chargée\u00A0: votre taxi moto reste avec vous jusqu’à ce que vous décidiez de le libérer.",
     formula: { label: "Demi-journée · 4\u00A0h", amount: amountForHours(4) },
   },
   {
     icon: "mdi-briefcase-clock-outline",
+    image: "/images/operation/deux-motos.webp",
+    alt: "Deux Goldwing Move Taxi Moto stationnées côte à côte, prêtes au départ",
     title: "Gagnez du temps dans votre journée",
     text: "Une moto avec chauffeur vous accompagne pendant une heure, une demi-journée ou plus lors de vos déplacements professionnels à Paris et en région parisienne.",
     formula: { label: "Journée · 8\u00A0h", amount: amountForHours(8) },
@@ -94,6 +100,17 @@ const reserve = () => {
       <h3 class="operation__subtitle">Pour quels besoins&nbsp;?</h3>
       <ul class="operation__grid">
         <li v-for="(useCase, index) in useCases" :key="useCase.title" v-reveal="index * 120" class="use-case">
+          <!-- Photo réelle en tête de carte, pictogramme posé à cheval sur son bord -->
+          <NuxtImg
+            class="use-case__photo"
+            :src="useCase.image"
+            :alt="useCase.alt"
+            format="webp"
+            width="960"
+            height="600"
+            sizes="xs:100vw md:50vw lg:380px"
+            loading="lazy"
+          />
           <span class="use-case__icon" aria-hidden="true">
             <v-icon :icon="useCase.icon" size="26" />
           </span>
@@ -105,7 +122,7 @@ const reserve = () => {
             <span class="use-case__formula-value">
               {{ useCase.formula.label }}
               <strong>{{ formatEuros(useCase.formula.amount) }}</strong>
-              <span class="use-case__formula-tax">HT</span>
+              <span class="use-case__formula-tax">TTC</span>
             </span>
           </p>
         </li>
@@ -255,11 +272,38 @@ const reserve = () => {
   background: #fff;
 }
 
+.use-case {
+  overflow: hidden;
+}
+
+// Photo pleine largeur en haut de la carte (déborde du padding de la carte)
+.use-case__photo {
+  display: block;
+  width: calc(100% + 2 * var(--space-4));
+  max-width: none;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  object-fit: cover;
+  transition: transform 700ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .use-case:hover .use-case__photo {
+    transform: scale(1.03);
+  }
+}
+
 .use-case__icon {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 56px;
   height: 56px;
+  // À cheval sur le bas de la photo
+  margin-top: -28px;
+  border: 4px solid #fff;
   border-radius: 50%;
   background: var(--color-brand-soft);
   color: var(--color-brand);

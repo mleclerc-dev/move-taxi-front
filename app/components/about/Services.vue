@@ -36,17 +36,34 @@ const values = [
       </ul>
     </v-container>
 
-    <v-container>
-      <div v-reveal class="about-intro__quote">
-        <span class="about-intro__ornament" aria-hidden="true" />
-        <p>
-          Chaque trajet est une opportunité de vous offrir un service exceptionnel. Que vous
-          soyez un voyageur fréquent ou occasionnel, vous méritez un service de première
-          classe à chaque fois que vous montez à bord de nos moto-taxis.
+    <!-- Citation : extrait filmé par nos chauffeurs (pluie d’automne, tablier de protection en place) à gauche -->
+    <v-container class="about-intro__story">
+      <figure v-reveal class="about-intro__media">
+        <div class="about-intro__frame">
+          <SharedAmbientVideo
+            src="/videos/pluie-automne.mp4"
+            poster="/images/about/pluie-automne.webp"
+            label="la vidéo d’une Goldwing sous la pluie d’automne"
+          />
+        </div>
+        <figcaption>
+          <v-icon icon="mdi-weather-pouring" size="16" aria-hidden="true" />
+          Par tous les temps&nbsp;: tablier de protection et vêtements de pluie fournis
+        </figcaption>
+      </figure>
+      <div v-reveal="120" class="about-intro__quote">
+        <!-- L’eyebrow porte déjà le filet « point – route – point » : pas de second ornement -->
+        <p class="eyebrow">Notre promesse</p>
+        <!-- Accroche courte en grand, le développement en texte courant -->
+        <p class="about-intro__quote-title">Un service de première classe, à chaque trajet.</p>
+        <p class="about-intro__quote-sub">
+          Que vous voyagiez avec nous chaque semaine ou pour la première fois, chaque course compte
+          autant&nbsp;: un chauffeur ponctuel, une Honda Goldwing entretenue et un équipement complet,
+          même sous la pluie.
         </p>
         <p class="about-intro__quote-sub">
-          Notre équipe de chauffeurs professionnels et notre support client sont là pour
-          vous garantir un voyage sans stress, confortable et sûr.
+          Nos chauffeurs et notre service client sont là pour que chaque trajet se passe sans stress,
+          confortablement et en sécurité.
         </p>
       </div>
     </v-container>
@@ -103,41 +120,74 @@ const values = [
 }
 
 // Citation centrée, ouverte par l'ornement « point – route – point »
-.about-intro__quote {
-  max-width: 880px;
-  margin: var(--space-12) auto 0;
-  text-align: center;
+// Récit : vidéo portrait à gauche, citation à droite (empilées sur mobile)
+.about-intro__story {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+  margin-top: var(--space-12);
 
-  p {
-    margin-inline: auto;
-    max-width: 34ch;
+  @media (min-width: 840px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+  }
+}
+
+.about-intro__media {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+
+  .about-intro__frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    background: var(--color-sand);
+    box-shadow: var(--shadow-raised);
+  }
+
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+
+    .v-icon {
+      flex: none;
+      color: var(--color-accent-strong);
+    }
+  }
+}
+
+.about-intro__quote {
+  max-width: 56ch;
+
+  .eyebrow {
+    margin-bottom: var(--space-2);
+  }
+
+  // Accroche : grande sans écraser la vidéo voisine
+  .about-intro__quote-title {
     font-family: var(--font-display);
-    font-size: clamp(26px, 3vw, 38px);
-    line-height: 1.3;
+    font-size: clamp(26px, 2.4vw, 32px);
+    line-height: 1.25;
     color: var(--color-ink);
+    text-wrap: balance;
   }
 
   .about-intro__quote-sub {
-    max-width: 56ch;
-    margin-top: var(--space-3);
-    font-family: var(--font-sans);
+    margin-top: var(--space-2);
     font-size: 17px;
-    line-height: 1.7;
+    line-height: 1.75;
     color: var(--color-text-muted);
   }
 }
 
-.about-intro__ornament {
-  position: relative;
-  display: block;
-  width: 96px;
-  height: 8px;
-  margin: 0 auto var(--space-4);
-  background:
-    radial-gradient(circle at 4px 50%, var(--color-brand) 3.5px, transparent 4px),
-    radial-gradient(circle at calc(100% - 4px) 50%, var(--color-accent) 3.5px, transparent 4px),
-    linear-gradient(var(--color-accent), var(--color-accent)) center / calc(100% - 16px) 1px no-repeat;
-}
 .about-intro__proof {
   display: block;
   margin-top: 2px;

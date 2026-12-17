@@ -7,13 +7,16 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "pages:defaults": "node scripts/export-page-defaults.mjs"
   },
   "devDependencies": {
     "@googlemaps/js-api-loader": "^2.1.3",
     "@mdi/js": "^7.4.47",
     "@nuxt/fonts": "^1.2.0",
     "@nuxt/image": "^2.2.1",
+    "@nuxtjs/i18n": "^10.6.0",
     "@nuxtjs/robots": "^7.0.2",
     "@nuxtjs/sitemap": "^9.1.0",
     "@types/google.maps": "^3.66.10",

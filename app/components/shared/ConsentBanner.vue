@@ -4,6 +4,8 @@
  * à tout moment (« Gérer les cookies » en pied de page) et conservé 6 mois.
  */
 const { decided, consent, panelOpen, save } = useConsent();
+// Choix Google Ads proposé seulement quand la balise est configurée
+const { configured: adsConfigured } = useGoogleAds();
 
 // Affiché après hydratation : n’interfère ni avec le rendu serveur ni avec le premier affichage (LCP)
 const mounted = ref(false);
@@ -12,10 +14,12 @@ onMounted(() => (mounted.value = true));
 const visible = computed(() => mounted.value && (!decided.value || panelOpen.value));
 const customizing = ref(false);
 const mapsChoice = ref(false);
+const adsChoice = ref(false);
 
 watch(visible, (isVisible) => {
   if (isVisible) {
     mapsChoice.value = !!consent.value?.maps;
+    adsChoice.value = !!consent.value?.ads;
     customizing.value = panelOpen.value;
   }
 });
@@ -45,6 +49,9 @@ const close = () => {
         Nous utilisons uniquement les cookies nécessaires au site (connexion, sécurité). Avec votre accord,
         nous chargeons aussi <strong>Google Maps</strong> pour afficher la carte et calculer votre trajet :
         Google peut alors déposer ses propres cookies.
+        <template v-if="adsConfigured">
+          Nous mesurons aussi, avec votre accord, les réservations issues de nos annonces <strong>Google Ads</strong>.
+        </template>
         <a href="/files/rgpd.pdf" target="_blank" rel="noopener">Politique de cookies</a>
       </p>
 
@@ -63,15 +70,22 @@ const close = () => {
           </div>
           <v-switch v-model="mapsChoice" color="primary" inset hide-details aria-labelledby="consent-maps" />
         </li>
+        <li v-if="adsConfigured">
+          <div>
+            <p id="consent-ads" class="consent__choice-title">Google Ads</p>
+            <p class="consent__choice-text">Mesure des réservations issues de nos annonces Google.</p>
+          </div>
+          <v-switch v-model="adsChoice" color="primary" inset hide-details aria-labelledby="consent-ads" />
+        </li>
       </ul>
 
       <div class="consent__actions">
         <template v-if="customizing">
-          <v-btn class="btn" variant="text" @click="save(mapsChoice)">Enregistrer mes choix</v-btn>
+          <v-btn class="btn" variant="text" @click="save(mapsChoice, adsChoice)">Enregistrer mes choix</v-btn>
         </template>
         <template v-else>
-          <v-btn class="btn" variant="text" @click="save(false)">Tout refuser</v-btn>
-          <v-btn class="btn" variant="text" @click="save(true)">Tout accepter</v-btn>
+          <v-btn class="btn" variant="text" @click="save(false, false)">Tout refuser</v-btn>
+          <v-btn class="btn" variant="text" @click="save(true, adsConfigured)">Tout accepter</v-btn>
           <button type="button" class="consent__customize" @click="customizing = true">Personnaliser</button>
         </template>
       </div>

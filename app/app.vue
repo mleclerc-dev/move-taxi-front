@@ -8,10 +8,14 @@ const DEFAULT_DESCRIPTION =
 const OG_IMAGE = `${SITE_URL}/images/og-image.jpg`;
 
 // URL canonique réactive (mise à jour à chaque navigation)
+// Langues : attribut lang et liens hreflang (français, anglais, x-default)
+const localeHead = useLocaleHead({ seo: true });
+const alternateLinks = computed(() => (localeHead.value.link ?? []).filter((link) => link.rel === "alternate"));
+
 const canonicalUrl = computed(() => `${SITE_URL}${route.path === "/" ? "/" : route.path.replace(/\/$/, "")}`);
 
 useHead({
-  htmlAttrs: { lang: "fr" },
+  htmlAttrs: { lang: computed(() => localeHead.value.htmlAttrs?.lang ?? "fr") },
   titleTemplate: (title) => (title && title !== SITE_NAME ? `${title} | ${SITE_NAME}` : `${SITE_NAME} : taxi moto à Paris`),
   link: [
     { rel: "icon", href: "/favicon.ico" },
@@ -19,6 +23,8 @@ useHead({
     { rel: "canonical", href: canonicalUrl },
   ],
 });
+
+useHead(() => ({ link: alternateLinks.value }));
 
 useSeoMeta({
   description: DEFAULT_DESCRIPTION,
@@ -70,7 +76,13 @@ useHead({
             alternateName: "Move Taxi",
             url: SITE_URL,
             logo: `${SITE_URL}/images/logo.png`,
-            image: OG_IMAGE,
+            // Photos réelles des courses (mêmes visuels que la fiche Google et le site)
+            image: [
+              OG_IMAGE,
+              `${SITE_URL}/images/home/taxi-moto-aeroport-roissy-cdg.webp`,
+              `${SITE_URL}/images/gallery/opera-garnier.webp`,
+              `${SITE_URL}/images/gallery/invalides.webp`,
+            ],
             description: DEFAULT_DESCRIPTION,
             telephone: "+33681937825",
             priceRange: "€€",

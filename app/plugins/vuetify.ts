@@ -60,7 +60,7 @@ export default defineNuxtPlugin((app) => {
       VBtn: { class: "text-uppercase" },
     },
     locale: {
-      locale: "fr",
+      locale: isEnglishPath(useRequestURL().pathname) ? "en" : "fr",
       fallback: "en",
       messages: { fr, en },
     },

@@ -1,5 +1,6 @@
 export const useOrder = () => {
   const { orderService } = useApi();
+  const { trackBooking } = useGoogleAds();
 
   const orders = useState<Array<any>>("orders", () => []);
 
@@ -11,6 +12,8 @@ export const useOrder = () => {
     const data = await orderService.storeOrder(order);
 
     orders.value.unshift(data);
+    // Conversion Google Ads (sans effet si la balise n’est pas configurée ou refusée)
+    trackBooking(data);
   };
 
   return {

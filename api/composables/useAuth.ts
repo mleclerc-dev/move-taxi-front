@@ -53,6 +53,11 @@ export const useAuth = () => {
     await authenticationService.forgotPassword(email);
   }
 
+  async function setVerificationPhone(phone: string, acceptTos: boolean): Promise<any> {
+    await authenticationService.setVerificationPhone(phone, acceptTos);
+    await fetchUser();
+  }
+
   async function verifyAccount(code: string): Promise<any> {
     await authenticationService.verify(code);
     await fetchUser();
@@ -80,6 +85,7 @@ export const useAuth = () => {
     forgotPassword,
     resetPassword,
     sendVerificationCode,
+    setVerificationPhone,
     verifyAccount,
     logout,
   };

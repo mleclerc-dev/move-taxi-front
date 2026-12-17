@@ -49,11 +49,16 @@ await callOnce("account-orders", () => fetchOrders().catch(() => undefined), { m
         <v-icon icon="mdi-phone-outline" size="18" aria-hidden="true" />
         <span>
           Un changement de programme&nbsp;? Appelez-nous au
-          <a href="tel:+33681937825">06&nbsp;81&nbsp;93&nbsp;78&nbsp;25</a>. L’annulation est gratuite jusqu’à 24&nbsp;h
+          <a href="tel:+33681937825">06&nbsp;81&nbsp;93&nbsp;78&nbsp;25</a>. L’annulation est gratuite jusqu’à 1&nbsp;h
           avant la prise en charge.
         </span>
       </p>
     </section>
+
+    <!-- Clients qui ont déjà un compte : le bon moment pour proposer l'application -->
+    <ClientOnly>
+      <SharedInstallApp variant="card" class="account-install" />
+    </ClientOnly>
 
     <section v-if="pastOrders.length" class="account-section" aria-labelledby="past-title">
       <h2 id="past-title" class="account-section__title">
@@ -73,6 +78,15 @@ await callOnce("account-orders", () => fetchOrders().catch(() => undefined), { m
 
 .account-section + .account-section {
   margin-top: var(--space-8);
+}
+
+// Encart « application » entre les courses à venir et l’historique
+.account-install {
+  margin-top: var(--space-6);
+
+  + .account-section {
+    margin-top: var(--space-8);
+  }
 }
 
 .account-section__title {

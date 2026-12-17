@@ -1,9 +1,10 @@
 /**
  * Choix de l’utilisateur sur les traceurs facultatifs (CNIL).
  * Les cookies nécessaires (connexion, sécurité) ne demandent pas de consentement.
- * Seul service tiers concerné aujourd’hui : Google Maps (carte, autocomplétion et calcul d’itinéraire).
+ * Services tiers concernés : Google Maps (carte, autocomplétion et calcul d’itinéraire)
+ * et, une fois configurée, la mesure des conversions Google Ads.
  */
-type Consent = { maps: boolean; date: string };
+type Consent = { maps: boolean; ads?: boolean; date: string };
 
 // Durée de conservation du choix : 6 mois (recommandation CNIL), puis la question est reposée
 const CONSENT_MAX_AGE = 60 * 60 * 24 * 182;
@@ -21,11 +22,13 @@ export const useConsent = () => {
 
   const decided = computed(() => consent.value !== null && consent.value !== undefined);
   const mapsAllowed = computed(() => !!consent.value?.maps);
+  const adsAllowed = computed(() => !!consent.value?.ads);
 
-  const save = (maps: boolean): void => {
-    consent.value = { maps, date: new Date().toISOString() };
+  // Sans précision, le choix Google Ads déjà fait est conservé (accord donné depuis le formulaire de réservation)
+  const save = (maps: boolean, ads: boolean = !!consent.value?.ads): void => {
+    consent.value = { maps, ads, date: new Date().toISOString() };
     panelOpen.value = false;
   };
 
-  return { consent, decided, mapsAllowed, panelOpen, save, open: () => (panelOpen.value = true) };
+  return { consent, decided, mapsAllowed, adsAllowed, panelOpen, save, open: () => (panelOpen.value = true) };
 };

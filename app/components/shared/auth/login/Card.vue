@@ -18,6 +18,21 @@ const config = useRuntimeConfig();
 const router = useRouter();
 const route = useRoute();
 
+// Retour de la connexion avec Google
+const GOOGLE_MESSAGES: Record<string, string> = {
+  google_denied: "La connexion avec Google a été annulée.",
+  google_email: "Votre compte Google ne fournit pas d’adresse e-mail vérifiée.",
+  google_failed: "La connexion avec Google a échoué. Réessayez ou utilisez votre e-mail.",
+  google_unavailable: "La connexion avec Google n’est pas disponible pour le moment.",
+};
+const googleError = computed(() => GOOGLE_MESSAGES[String(route.query.error ?? "")] ?? null);
+const googleLink = computed(() => route.query.google === "link");
+const nextPath = computed(() => {
+  const redirect = route.query.redirect;
+
+  return typeof redirect === "string" && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : undefined;
+});
+
 const submit = async () => {
   try {
     formErrors.value = { credentials: null, email: null, password: null };
@@ -53,6 +68,13 @@ const submit = async () => {
     >
     <hr class="mt-2 mx-4" />
     <v-card-text>
+      <v-alert v-if="googleError" class="mb-2" variant="outlined" type="error" color="primary" border="top" role="alert">
+        {{ googleError }}
+      </v-alert>
+      <v-alert v-else-if="googleLink" class="mb-2" variant="outlined" type="info" color="primary" border="top">
+        Un compte existe déjà avec cette adresse e-mail. Connectez-vous une fois avec votre mot de passe pour le relier à Google.
+      </v-alert>
+      <SharedAuthGoogleButton v-if="!googleLink" :next="nextPath" />
       <template v-if="formErrors?.credentials">
         <v-alert variant="outlined" type="error" color="primary" border="top">
           Identifiants invalides

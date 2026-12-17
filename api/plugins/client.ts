@@ -22,6 +22,8 @@ export default defineNuxtPlugin(async () => {
   const config = useRuntimeConfig();
   const apiConfig = config.public.api;
   const { user } = useUser();
+  // La langue de la page est transmise à l'API (messages d'erreur)
+  const english = isEnglishPath(useRequestURL().pathname);
 
   /**
    * Request authenticated user from the API and set it to the state
@@ -84,12 +86,14 @@ export default defineNuxtPlugin(async () => {
     credentials: "include",
     headers: {
       Accept: "application/json",
+      "Accept-Language": english ? "en" : "fr",
     },
     retry: false,
 
     async onRequest({ options }) {
       if (import.meta.server) {
         options.headers = new Headers(buildServerHeaders(options.headers));
+        options.headers.set("Accept-Language", english ? "en" : "fr");
       }
 
       if (import.meta.client) {
@@ -100,6 +104,7 @@ export default defineNuxtPlugin(async () => {
         }
 
         options.headers = new Headers(await buildClientHeaders(options.headers));
+        options.headers.set("Accept-Language", english ? "en" : "fr");
       }
     },
 
@@ -128,7 +133,7 @@ export default defineNuxtPlugin(async () => {
         apiConfig.redirectUnauthenticated &&
         UNAUTHENTICATED_STATUSES.has(response.status)
       ) {
-        await navigateTo(config.public.loginUrl);
+        await navigateTo(localizePath(config.public.loginUrl, english));
 
         return;
       }
@@ -137,7 +142,7 @@ export default defineNuxtPlugin(async () => {
         apiConfig.redirectUnverified &&
         response.status === UNVERIFIED_USER_STATUS
       ) {
-        await navigateTo(config.public.verificationUrl);
+        await navigateTo(localizePath(config.public.verificationUrl, english));
 
         return;
       }

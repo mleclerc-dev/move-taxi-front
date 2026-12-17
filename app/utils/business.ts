@@ -5,6 +5,9 @@
 export const GOOGLE_BUSINESS = {
   // Lien stable vers la fiche (identifiant CID)
   mapsUrl: "https://www.google.com/maps?cid=1327785116827488863",
+  // Note de la fiche, utilisée tant que la synchronisation Google n’alimente pas l’API
+  rating: 5,
+  reviewCount: 33,
   latitude: 48.83301,
   longitude: 2.725079,
 };

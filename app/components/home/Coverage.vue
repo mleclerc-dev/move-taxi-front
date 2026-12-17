@@ -9,7 +9,7 @@ const places = computed(() => {
     const matches = races.filter(
       (race) => shortPlace(race.to_location) === place || shortPlace(race.from_location) === place
     );
-    return matches.length === 1 ? destinationPath(matches[0]!) : undefined;
+    return matches.length === 1 ? racePagePath(matches[0]!) : undefined;
   };
   return [
     ...new Set(["Paris intra-muros", ...airportPlaces.value, ...stationPlaces.value, ...stationDestinations.value, "Toute l’Île-de-France"]),
@@ -149,6 +149,7 @@ const topics = [
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   margin-top: var(--space-1);
   font-weight: 500;
   color: var(--color-brand);

@@ -1,25 +1,18 @@
 <script setup lang="ts">
+// Trajets fréquents donnés par le client, prix TTC
 const { prices } = usePrice();
-
-type Destination = { label: string; price: string; to: string };
-
-const formatPrice = (amount: number | string) =>
-  Number(amount).toLocaleString("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-  });
-
-// Forfaits publiés (aéroports et gares), issus de l’API
-const destinations = computed<Destination[]>(() =>
-  [...(prices.value?.airport_prices ?? []), ...(prices.value?.train_station_prices ?? [])].map(
-    (price: any) => ({
-      label: raceLabel(price),
-      price: formatPrice(price.amount),
-      // Chaque forfait mène à sa page dédiée
-      to: destinationPath(price),
-    })
-  )
+const { $isEnglish } = useNuxtApp();
+const destinations = computed(() =>
+  listPopularTrips(prices.value).map((trip) => {
+    const to = tripPlace(trip.to, trip.to_en, $isEnglish);
+    const from = trip.from ? tripPlace(trip.from, trip.from_en, $isEnglish) : null;
+    return {
+      // « Paris vers CDG » / « Paris to CDG » : composé ici pour les trajets ajoutés dans l’administration
+      label: from ? `${from} ${$isEnglish ? "to" : "vers"} ${to}` : to,
+      price: formatEuros(trip.amount),
+      to: trip.path ?? "/pricing#exemples",
+    };
+  })
 );
 
 // Liste dupliquée pour un défilement continu
@@ -27,8 +20,8 @@ const loop = computed(() => [...destinations.value, ...destinations.value]);
 </script>
 
 <template>
-  <section v-if="destinations.length" class="destinations" aria-label="Nos forfaits">
-    <p class="destinations__label">Forfaits</p>
+  <section class="destinations" aria-label="Exemples de trajets">
+    <p class="destinations__label">Trajets</p>
     <div class="destinations__viewport">
       <ul class="destinations__track">
         <li
@@ -36,9 +29,10 @@ const loop = computed(() => [...destinations.value, ...destinations.value]);
           :key="`${destination.label}-${index}`"
           :aria-hidden="index >= destinations.length"
         >
-          <NuxtLink :to="destination.to" class="destination">
+          <!-- Copie de la boucle : masquée aux lecteurs d’écran, donc hors de l’ordre de tabulation -->
+          <NuxtLink :to="destination.to" class="destination" :tabindex="index >= destinations.length ? -1 : undefined">
             <span class="destination__route">{{ destination.label }}</span>
-            <span class="destination__price">dès {{ destination.price }}</span>
+            <span class="destination__price">dès {{ destination.price }} TTC</span>
           </NuxtLink>
         </li>
       </ul>
@@ -119,11 +113,33 @@ const loop = computed(() => [...destinations.value, ...destinations.value]);
   }
 }
 
+// Animations réduites : liste fixe, sans la copie servant à la boucle, qui passe à la ligne
 @media (prefers-reduced-motion: reduce) {
+  .destinations {
+    flex-wrap: wrap;
+    gap: 8px var(--space-3);
+    padding-right: var(--space-3);
+  }
+
+  .destinations__viewport {
+    flex-basis: 100%;
+    mask-image: none;
+
+    @media (min-width: 840px) {
+      flex-basis: 0;
+    }
+  }
+
   .destinations__track {
     animation: none;
     flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px var(--space-4);
     width: auto;
+
+    li[aria-hidden="true"] {
+      display: none;
+    }
   }
 }
 </style>
